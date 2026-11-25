@@ -37,16 +37,17 @@
 package org.opensearch.client.opensearch.nodes.info;
 
 import jakarta.json.stream.JsonGenerator;
+import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
 import org.opensearch.client.json.PlainJsonSerializable;
-import org.opensearch.client.util.ApiTypeHelper;
 import org.opensearch.client.util.CopyableBuilder;
 import org.opensearch.client.util.ObjectBuilder;
 import org.opensearch.client.util.ObjectBuilderBase;
@@ -61,13 +62,17 @@ import org.opensearch.client.util.ToCopyableBuilder;
 @Generated("org.opensearch.client.codegen.CodeGenerator")
 public class NodeInfoBootstrap implements PlainJsonSerializable, ToCopyableBuilder<NodeInfoBootstrap.Builder, NodeInfoBootstrap> {
 
-    @Nonnull
-    private final String memoryLock;
+    @Nullable
+    private final Boolean memoryLock;
+
+    @Nullable
+    private final Boolean serialFilter;
 
     // ---------------------------------------------------------------------------------------------
 
     private NodeInfoBootstrap(Builder builder) {
-        this.memoryLock = ApiTypeHelper.requireNonNull(builder.memoryLock, this, "memoryLock");
+        this.memoryLock = builder.memoryLock;
+        this.serialFilter = builder.serialFilter;
     }
 
     public static NodeInfoBootstrap of(Function<NodeInfoBootstrap.Builder, ObjectBuilder<NodeInfoBootstrap>> fn) {
@@ -75,14 +80,25 @@ public class NodeInfoBootstrap implements PlainJsonSerializable, ToCopyableBuild
     }
 
     /**
-     * Required - The memory lock setting for the bootstrap process.
+     * The memory lock setting for the bootstrap process.
      * <p>
      * API name: {@code memory_lock}
      * </p>
      */
-    @Nonnull
-    public final String memoryLock() {
+    @Nullable
+    public final Boolean memoryLock() {
         return this.memoryLock;
+    }
+
+    /**
+     * The serial filter setting for the bootstrap process.
+     * <p>
+     * API name: {@code serial_filter}
+     * </p>
+     */
+    @Nullable
+    public final Boolean serialFilter() {
+        return this.serialFilter;
     }
 
     /**
@@ -96,8 +112,15 @@ public class NodeInfoBootstrap implements PlainJsonSerializable, ToCopyableBuild
     }
 
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
-        generator.writeKey("memory_lock");
-        generator.write(this.memoryLock);
+        if (this.memoryLock != null) {
+            generator.writeKey("memory_lock");
+            generator.write(this.memoryLock);
+        }
+
+        if (this.serialFilter != null) {
+            generator.writeKey("serial_filter");
+            generator.write(this.serialFilter);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -117,16 +140,21 @@ public class NodeInfoBootstrap implements PlainJsonSerializable, ToCopyableBuild
      * Builder for {@link NodeInfoBootstrap}.
      */
     public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, NodeInfoBootstrap> {
-        private String memoryLock;
+        @Nullable
+        private Boolean memoryLock;
+        @Nullable
+        private Boolean serialFilter;
 
         public Builder() {}
 
         private Builder(NodeInfoBootstrap o) {
             this.memoryLock = o.memoryLock;
+            this.serialFilter = o.serialFilter;
         }
 
         private Builder(Builder o) {
             this.memoryLock = o.memoryLock;
+            this.serialFilter = o.serialFilter;
         }
 
         @Override
@@ -136,14 +164,26 @@ public class NodeInfoBootstrap implements PlainJsonSerializable, ToCopyableBuild
         }
 
         /**
-         * Required - The memory lock setting for the bootstrap process.
+         * The memory lock setting for the bootstrap process.
          * <p>
          * API name: {@code memory_lock}
          * </p>
          */
         @Nonnull
-        public final Builder memoryLock(String value) {
+        public final Builder memoryLock(@Nullable Boolean value) {
             this.memoryLock = value;
+            return this;
+        }
+
+        /**
+         * The serial filter setting for the bootstrap process.
+         * <p>
+         * API name: {@code serial_filter}
+         * </p>
+         */
+        @Nonnull
+        public final Builder serialFilter(@Nullable Boolean value) {
+            this.serialFilter = value;
             return this;
         }
 
@@ -172,13 +212,15 @@ public class NodeInfoBootstrap implements PlainJsonSerializable, ToCopyableBuild
     );
 
     protected static void setupNodeInfoBootstrapDeserializer(ObjectDeserializer<NodeInfoBootstrap.Builder> op) {
-        op.add(Builder::memoryLock, JsonpDeserializer.stringDeserializer(), "memory_lock");
+        op.add(Builder::memoryLock, JsonpDeserializer.booleanDeserializer(), "memory_lock");
+        op.add(Builder::serialFilter, JsonpDeserializer.booleanDeserializer(), "serial_filter");
     }
 
     @Override
     public int hashCode() {
         int result = 17;
-        result = 31 * result + this.memoryLock.hashCode();
+        result = 31 * result + Objects.hashCode(this.memoryLock);
+        result = 31 * result + Objects.hashCode(this.serialFilter);
         return result;
     }
 
@@ -187,6 +229,6 @@ public class NodeInfoBootstrap implements PlainJsonSerializable, ToCopyableBuild
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         NodeInfoBootstrap other = (NodeInfoBootstrap) o;
-        return this.memoryLock.equals(other.memoryLock);
+        return Objects.equals(this.memoryLock, other.memoryLock) && Objects.equals(this.serialFilter, other.serialFilter);
     }
 }

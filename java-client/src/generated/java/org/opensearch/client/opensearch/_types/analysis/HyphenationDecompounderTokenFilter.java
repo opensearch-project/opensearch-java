@@ -37,9 +37,11 @@
 package org.opensearch.client.opensearch._types.analysis;
 
 import jakarta.json.stream.JsonGenerator;
+import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
@@ -58,10 +60,18 @@ public class HyphenationDecompounderTokenFilter extends CompoundWordTokenFilterB
         TokenFilterDefinitionVariant,
         ToCopyableBuilder<HyphenationDecompounderTokenFilter.Builder, HyphenationDecompounderTokenFilter> {
 
+    @Nullable
+    private final Boolean noOverlappingMatches;
+
+    @Nullable
+    private final Boolean noSubMatches;
+
     // ---------------------------------------------------------------------------------------------
 
     private HyphenationDecompounderTokenFilter(Builder builder) {
         super(builder);
+        this.noOverlappingMatches = builder.noOverlappingMatches;
+        this.noSubMatches = builder.noSubMatches;
     }
 
     public static HyphenationDecompounderTokenFilter of(
@@ -78,9 +88,40 @@ public class HyphenationDecompounderTokenFilter extends CompoundWordTokenFilterB
         return TokenFilterDefinition.Kind.HyphenationDecompounder;
     }
 
+    /**
+     * If <code>true</code>, subwords that overlap with another subword are not emitted.
+     * <p>
+     * API name: {@code no_overlapping_matches}
+     * </p>
+     */
+    @Nullable
+    public final Boolean noOverlappingMatches() {
+        return this.noOverlappingMatches;
+    }
+
+    /**
+     * If <code>true</code>, subwords that are contained in a longer subword are not emitted.
+     * <p>
+     * API name: {@code no_sub_matches}
+     * </p>
+     */
+    @Nullable
+    public final Boolean noSubMatches() {
+        return this.noSubMatches;
+    }
+
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
         generator.write("type", "hyphenation_decompounder");
         super.serializeInternal(generator, mapper);
+        if (this.noOverlappingMatches != null) {
+            generator.writeKey("no_overlapping_matches");
+            generator.write(this.noOverlappingMatches);
+        }
+
+        if (this.noSubMatches != null) {
+            generator.writeKey("no_sub_matches");
+            generator.write(this.noSubMatches);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -102,15 +143,23 @@ public class HyphenationDecompounderTokenFilter extends CompoundWordTokenFilterB
     public static class Builder extends CompoundWordTokenFilterBase.AbstractBuilder<Builder>
         implements
             CopyableBuilder<Builder, HyphenationDecompounderTokenFilter> {
+        @Nullable
+        private Boolean noOverlappingMatches;
+        @Nullable
+        private Boolean noSubMatches;
 
         public Builder() {}
 
         private Builder(HyphenationDecompounderTokenFilter o) {
             super(o);
+            this.noOverlappingMatches = o.noOverlappingMatches;
+            this.noSubMatches = o.noSubMatches;
         }
 
         private Builder(Builder o) {
             super(o);
+            this.noOverlappingMatches = o.noOverlappingMatches;
+            this.noSubMatches = o.noSubMatches;
         }
 
         @Override
@@ -122,6 +171,30 @@ public class HyphenationDecompounderTokenFilter extends CompoundWordTokenFilterB
         @Override
         @Nonnull
         protected Builder self() {
+            return this;
+        }
+
+        /**
+         * If <code>true</code>, subwords that overlap with another subword are not emitted.
+         * <p>
+         * API name: {@code no_overlapping_matches}
+         * </p>
+         */
+        @Nonnull
+        public final Builder noOverlappingMatches(@Nullable Boolean value) {
+            this.noOverlappingMatches = value;
+            return this;
+        }
+
+        /**
+         * If <code>true</code>, subwords that are contained in a longer subword are not emitted.
+         * <p>
+         * API name: {@code no_sub_matches}
+         * </p>
+         */
+        @Nonnull
+        public final Builder noSubMatches(@Nullable Boolean value) {
+            this.noSubMatches = value;
             return this;
         }
 
@@ -153,6 +226,8 @@ public class HyphenationDecompounderTokenFilter extends CompoundWordTokenFilterB
         ObjectDeserializer<HyphenationDecompounderTokenFilter.Builder> op
     ) {
         setupCompoundWordTokenFilterBaseDeserializer(op);
+        op.add(Builder::noOverlappingMatches, JsonpDeserializer.booleanDeserializer(), "no_overlapping_matches");
+        op.add(Builder::noSubMatches, JsonpDeserializer.booleanDeserializer(), "no_sub_matches");
 
         op.ignore("type");
     }
@@ -160,6 +235,8 @@ public class HyphenationDecompounderTokenFilter extends CompoundWordTokenFilterB
     @Override
     public int hashCode() {
         int result = super.hashCode();
+        result = 31 * result + Objects.hashCode(this.noOverlappingMatches);
+        result = 31 * result + Objects.hashCode(this.noSubMatches);
         return result;
     }
 
@@ -170,6 +247,8 @@ public class HyphenationDecompounderTokenFilter extends CompoundWordTokenFilterB
         }
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
-        return true;
+        HyphenationDecompounderTokenFilter other = (HyphenationDecompounderTokenFilter) o;
+        return Objects.equals(this.noOverlappingMatches, other.noOverlappingMatches)
+            && Objects.equals(this.noSubMatches, other.noSubMatches);
     }
 }

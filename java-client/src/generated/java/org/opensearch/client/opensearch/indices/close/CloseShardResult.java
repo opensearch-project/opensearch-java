@@ -47,7 +47,7 @@ import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
 import org.opensearch.client.json.PlainJsonSerializable;
-import org.opensearch.client.opensearch._types.ShardFailure;
+import org.opensearch.client.opensearch._types.CloseShardFailure;
 import org.opensearch.client.util.ApiTypeHelper;
 import org.opensearch.client.util.CopyableBuilder;
 import org.opensearch.client.util.ObjectBuilder;
@@ -64,7 +64,7 @@ import org.opensearch.client.util.ToCopyableBuilder;
 public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilder<CloseShardResult.Builder, CloseShardResult> {
 
     @Nonnull
-    private final List<ShardFailure> failures;
+    private final List<CloseShardFailure> failures;
 
     // ---------------------------------------------------------------------------------------------
 
@@ -83,7 +83,7 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
      * </p>
      */
     @Nonnull
-    public final List<ShardFailure> failures() {
+    public final List<CloseShardFailure> failures() {
         return this.failures;
     }
 
@@ -100,7 +100,7 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
         generator.writeKey("failures");
         generator.writeStartArray();
-        for (ShardFailure item0 : this.failures) {
+        for (CloseShardFailure item0 : this.failures) {
             item0.serialize(generator, mapper);
         }
         generator.writeEnd();
@@ -123,7 +123,7 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
      * Builder for {@link CloseShardResult}.
      */
     public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, CloseShardResult> {
-        private List<ShardFailure> failures;
+        private List<CloseShardFailure> failures;
 
         public Builder() {}
 
@@ -152,7 +152,7 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
          * </p>
          */
         @Nonnull
-        public final Builder failures(List<ShardFailure> list) {
+        public final Builder failures(List<CloseShardFailure> list) {
             this.failures = _listAddAll(this.failures, list);
             return this;
         }
@@ -168,7 +168,7 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
          * </p>
          */
         @Nonnull
-        public final Builder failures(ShardFailure value, ShardFailure... values) {
+        public final Builder failures(CloseShardFailure value, CloseShardFailure... values) {
             this.failures = _listAdd(this.failures, value, values);
             return this;
         }
@@ -184,8 +184,8 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
          * </p>
          */
         @Nonnull
-        public final Builder failures(Function<ShardFailure.Builder, ObjectBuilder<ShardFailure>> fn) {
-            return failures(fn.apply(new ShardFailure.Builder()).build());
+        public final Builder failures(Function<CloseShardFailure.Builder, ObjectBuilder<CloseShardFailure>> fn) {
+            return failures(fn.apply(new CloseShardFailure.Builder()).build());
         }
 
         /**
@@ -213,7 +213,7 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
     );
 
     protected static void setupCloseShardResultDeserializer(ObjectDeserializer<CloseShardResult.Builder> op) {
-        op.add(Builder::failures, JsonpDeserializer.arrayDeserializer(ShardFailure._DESERIALIZER), "failures");
+        op.add(Builder::failures, JsonpDeserializer.arrayDeserializer(CloseShardFailure._DESERIALIZER), "failures");
     }
 
     @Override

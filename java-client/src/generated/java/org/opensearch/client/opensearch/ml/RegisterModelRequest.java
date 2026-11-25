@@ -72,6 +72,9 @@ public final class RegisterModelRequest extends RequestBase
     private final String name;
 
     @Nullable
+    private final String provisionedBy;
+
+    @Nullable
     private final String url;
 
     @Nullable
@@ -89,6 +92,7 @@ public final class RegisterModelRequest extends RequestBase
         this.modelFormat = builder.modelFormat;
         this.modelGroupId = builder.modelGroupId;
         this.name = ApiTypeHelper.requireNonNull(builder.name, this, "name");
+        this.provisionedBy = builder.provisionedBy;
         this.url = builder.url;
         this.version = builder.version;
     }
@@ -177,6 +181,18 @@ public final class RegisterModelRequest extends RequestBase
     }
 
     /**
+     * An optional attribution tag identifying the plugin or client that registered the model (for example, <code>flow-framework</code>).
+     * Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+     * <p>
+     * API name: {@code provisioned_by}
+     * </p>
+     */
+    @Nullable
+    public final String provisionedBy() {
+        return this.provisionedBy;
+    }
+
+    /**
      * The model URL.
      * <p>
      * API name: {@code url}
@@ -244,6 +260,11 @@ public final class RegisterModelRequest extends RequestBase
         generator.writeKey("name");
         generator.write(this.name);
 
+        if (this.provisionedBy != null) {
+            generator.writeKey("provisioned_by");
+            generator.write(this.provisionedBy);
+        }
+
         if (this.url != null) {
             generator.writeKey("url");
             generator.write(this.url);
@@ -288,6 +309,8 @@ public final class RegisterModelRequest extends RequestBase
         private String modelGroupId;
         private String name;
         @Nullable
+        private String provisionedBy;
+        @Nullable
         private String url;
         @Nullable
         private String version;
@@ -304,6 +327,7 @@ public final class RegisterModelRequest extends RequestBase
             this.modelFormat = o.modelFormat;
             this.modelGroupId = o.modelGroupId;
             this.name = o.name;
+            this.provisionedBy = o.provisionedBy;
             this.url = o.url;
             this.version = o.version;
         }
@@ -318,6 +342,7 @@ public final class RegisterModelRequest extends RequestBase
             this.modelFormat = o.modelFormat;
             this.modelGroupId = o.modelGroupId;
             this.name = o.name;
+            this.provisionedBy = o.provisionedBy;
             this.url = o.url;
             this.version = o.version;
         }
@@ -430,6 +455,19 @@ public final class RegisterModelRequest extends RequestBase
         }
 
         /**
+         * An optional attribution tag identifying the plugin or client that registered the model (for example,
+         * <code>flow-framework</code>). Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+         * <p>
+         * API name: {@code provisioned_by}
+         * </p>
+         */
+        @Nonnull
+        public final Builder provisionedBy(@Nullable String value) {
+            this.provisionedBy = value;
+            return this;
+        }
+
+        /**
          * The model URL.
          * <p>
          * API name: {@code url}
@@ -483,6 +521,7 @@ public final class RegisterModelRequest extends RequestBase
         op.add(Builder::modelFormat, ModelFormat._DESERIALIZER, "model_format");
         op.add(Builder::modelGroupId, JsonpDeserializer.stringDeserializer(), "model_group_id");
         op.add(Builder::name, JsonpDeserializer.stringDeserializer(), "name");
+        op.add(Builder::provisionedBy, JsonpDeserializer.stringDeserializer(), "provisioned_by");
         op.add(Builder::url, JsonpDeserializer.stringDeserializer(), "url");
         op.add(Builder::version, JsonpDeserializer.stringDeserializer(), "version");
     }
@@ -519,6 +558,7 @@ public final class RegisterModelRequest extends RequestBase
         result = 31 * result + Objects.hashCode(this.modelFormat);
         result = 31 * result + Objects.hashCode(this.modelGroupId);
         result = 31 * result + this.name.hashCode();
+        result = 31 * result + Objects.hashCode(this.provisionedBy);
         result = 31 * result + Objects.hashCode(this.url);
         result = 31 * result + Objects.hashCode(this.version);
         return result;
@@ -537,6 +577,7 @@ public final class RegisterModelRequest extends RequestBase
             && Objects.equals(this.modelFormat, other.modelFormat)
             && Objects.equals(this.modelGroupId, other.modelGroupId)
             && this.name.equals(other.name)
+            && Objects.equals(this.provisionedBy, other.provisionedBy)
             && Objects.equals(this.url, other.url)
             && Objects.equals(this.version, other.version);
     }

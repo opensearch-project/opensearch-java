@@ -69,6 +69,9 @@ public final class CreateConnectorRequest extends RequestBase
     @Nonnull
     private final ConnectorProtocol protocol;
 
+    @Nullable
+    private final String provisionedBy;
+
     private final int version;
 
     // ---------------------------------------------------------------------------------------------
@@ -82,6 +85,7 @@ public final class CreateConnectorRequest extends RequestBase
         this.name = ApiTypeHelper.requireNonNull(builder.name, this, "name");
         this.parameters = ApiTypeHelper.requireNonNull(builder.parameters, this, "parameters");
         this.protocol = ApiTypeHelper.requireNonNull(builder.protocol, this, "protocol");
+        this.provisionedBy = builder.provisionedBy;
         this.version = ApiTypeHelper.requireNonNull(builder.version, this, "version");
     }
 
@@ -146,6 +150,18 @@ public final class CreateConnectorRequest extends RequestBase
     }
 
     /**
+     * An optional attribution tag identifying the plugin or client that created the connector (for example, <code>flow-framework</code>).
+     * Set at creation time only; ignored by the Update Connector API.
+     * <p>
+     * API name: {@code provisioned_by}
+     * </p>
+     */
+    @Nullable
+    public final String provisionedBy() {
+        return this.provisionedBy;
+    }
+
+    /**
      * Required - API name: {@code version}
      */
     public final int version() {
@@ -190,6 +206,11 @@ public final class CreateConnectorRequest extends RequestBase
         generator.writeKey("protocol");
         this.protocol.serialize(generator, mapper);
 
+        if (this.provisionedBy != null) {
+            generator.writeKey("provisioned_by");
+            generator.write(this.provisionedBy);
+        }
+
         generator.writeKey("version");
         generator.write(this.version);
     }
@@ -219,6 +240,8 @@ public final class CreateConnectorRequest extends RequestBase
         private String name;
         private Parameters parameters;
         private ConnectorProtocol protocol;
+        @Nullable
+        private String provisionedBy;
         private Integer version;
 
         public Builder() {}
@@ -232,6 +255,7 @@ public final class CreateConnectorRequest extends RequestBase
             this.name = o.name;
             this.parameters = o.parameters;
             this.protocol = o.protocol;
+            this.provisionedBy = o.provisionedBy;
             this.version = o.version;
         }
 
@@ -244,6 +268,7 @@ public final class CreateConnectorRequest extends RequestBase
             this.name = o.name;
             this.parameters = o.parameters;
             this.protocol = o.protocol;
+            this.provisionedBy = o.provisionedBy;
             this.version = o.version;
         }
 
@@ -376,6 +401,19 @@ public final class CreateConnectorRequest extends RequestBase
         }
 
         /**
+         * An optional attribution tag identifying the plugin or client that created the connector (for example,
+         * <code>flow-framework</code>). Set at creation time only; ignored by the Update Connector API.
+         * <p>
+         * API name: {@code provisioned_by}
+         * </p>
+         */
+        @Nonnull
+        public final Builder provisionedBy(@Nullable String value) {
+            this.provisionedBy = value;
+            return this;
+        }
+
+        /**
          * Required - API name: {@code version}
          */
         @Nonnull
@@ -416,6 +454,7 @@ public final class CreateConnectorRequest extends RequestBase
         op.add(Builder::name, JsonpDeserializer.stringDeserializer(), "name");
         op.add(Builder::parameters, Parameters._DESERIALIZER, "parameters");
         op.add(Builder::protocol, ConnectorProtocol._DESERIALIZER, "protocol");
+        op.add(Builder::provisionedBy, JsonpDeserializer.stringDeserializer(), "provisioned_by");
         op.add(Builder::version, JsonpDeserializer.integerDeserializer(), "version");
     }
 
@@ -450,6 +489,7 @@ public final class CreateConnectorRequest extends RequestBase
         result = 31 * result + this.name.hashCode();
         result = 31 * result + this.parameters.hashCode();
         result = 31 * result + this.protocol.hashCode();
+        result = 31 * result + Objects.hashCode(this.provisionedBy);
         result = 31 * result + Integer.hashCode(this.version);
         return result;
     }
@@ -466,6 +506,7 @@ public final class CreateConnectorRequest extends RequestBase
             && this.name.equals(other.name)
             && this.parameters.equals(other.parameters)
             && this.protocol.equals(other.protocol)
+            && Objects.equals(this.provisionedBy, other.provisionedBy)
             && this.version == other.version;
     }
 }

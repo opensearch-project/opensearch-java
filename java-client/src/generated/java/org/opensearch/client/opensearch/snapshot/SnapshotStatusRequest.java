@@ -70,6 +70,9 @@ public final class SnapshotStatusRequest extends RequestBase
     @Nullable
     private final Boolean ignoreUnavailable;
 
+    @Nonnull
+    private final List<String> index;
+
     @Deprecated
     @Nullable
     private final Time masterTimeout;
@@ -86,6 +89,7 @@ public final class SnapshotStatusRequest extends RequestBase
         super(builder);
         this.clusterManagerTimeout = builder.clusterManagerTimeout;
         this.ignoreUnavailable = builder.ignoreUnavailable;
+        this.index = ApiTypeHelper.unmodifiable(builder.index);
         this.masterTimeout = builder.masterTimeout;
         this.repository = builder.repository;
         this.snapshot = ApiTypeHelper.unmodifiable(builder.snapshot);
@@ -116,6 +120,17 @@ public final class SnapshotStatusRequest extends RequestBase
     @Nullable
     public final Boolean ignoreUnavailable() {
         return this.ignoreUnavailable;
+    }
+
+    /**
+     * A comma-separated list of index names for which to return snapshot status information.
+     * <p>
+     * API name: {@code index}
+     * </p>
+     */
+    @Nonnull
+    public final List<String> index() {
+        return this.index;
     }
 
     /**
@@ -174,6 +189,8 @@ public final class SnapshotStatusRequest extends RequestBase
         @Nullable
         private Boolean ignoreUnavailable;
         @Nullable
+        private List<String> index;
+        @Nullable
         private Time masterTimeout;
         @Nullable
         private String repository;
@@ -186,6 +203,7 @@ public final class SnapshotStatusRequest extends RequestBase
             super(o);
             this.clusterManagerTimeout = o.clusterManagerTimeout;
             this.ignoreUnavailable = o.ignoreUnavailable;
+            this.index = _listCopy(o.index);
             this.masterTimeout = o.masterTimeout;
             this.repository = o.repository;
             this.snapshot = _listCopy(o.snapshot);
@@ -195,6 +213,7 @@ public final class SnapshotStatusRequest extends RequestBase
             super(o);
             this.clusterManagerTimeout = o.clusterManagerTimeout;
             this.ignoreUnavailable = o.ignoreUnavailable;
+            this.index = _listCopy(o.index);
             this.masterTimeout = o.masterTimeout;
             this.repository = o.repository;
             this.snapshot = _listCopy(o.snapshot);
@@ -246,6 +265,38 @@ public final class SnapshotStatusRequest extends RequestBase
         @Nonnull
         public final Builder ignoreUnavailable(@Nullable Boolean value) {
             this.ignoreUnavailable = value;
+            return this;
+        }
+
+        /**
+         * A comma-separated list of index names for which to return snapshot status information.
+         * <p>
+         * API name: {@code index}
+         * </p>
+         *
+         * <p>
+         * Adds all elements of <code>list</code> to <code>index</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder index(List<String> list) {
+            this.index = _listAddAll(this.index, list);
+            return this;
+        }
+
+        /**
+         * A comma-separated list of index names for which to return snapshot status information.
+         * <p>
+         * API name: {@code index}
+         * </p>
+         *
+         * <p>
+         * Adds one or more values to <code>index</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder index(String value, String... values) {
+            this.index = _listAdd(this.index, value, values);
             return this;
         }
 
@@ -356,11 +407,13 @@ public final class SnapshotStatusRequest extends RequestBase
         request -> "GET",
         // Request path
         request -> {
-            final int _repository = 1 << 0;
-            final int _snapshot = 1 << 1;
+            final int _index = 1 << 0;
+            final int _repository = 1 << 1;
+            final int _snapshot = 1 << 2;
 
             int propsSet = 0;
 
+            if (ApiTypeHelper.isDefined(request.index())) propsSet |= _index;
             if (request.repository() != null) propsSet |= _repository;
             if (ApiTypeHelper.isDefined(request.snapshot())) propsSet |= _snapshot;
 
@@ -383,6 +436,17 @@ public final class SnapshotStatusRequest extends RequestBase
                 buf.append("/_status");
                 return buf.toString();
             }
+            if (propsSet == (_repository | _snapshot | _index)) {
+                StringBuilder buf = new StringBuilder();
+                buf.append("/_snapshot/");
+                SimpleEndpoint.pathEncode(request.repository, buf);
+                buf.append("/");
+                SimpleEndpoint.pathEncode(String.join(",", request.snapshot), buf);
+                buf.append("/");
+                SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
+                buf.append("/_status");
+                return buf.toString();
+            }
 
             throw SimpleEndpoint.noPathTemplateFound("path");
         },
@@ -402,6 +466,7 @@ public final class SnapshotStatusRequest extends RequestBase
         int result = 17;
         result = 31 * result + Objects.hashCode(this.clusterManagerTimeout);
         result = 31 * result + Objects.hashCode(this.ignoreUnavailable);
+        result = 31 * result + Objects.hashCode(this.index);
         result = 31 * result + Objects.hashCode(this.masterTimeout);
         result = 31 * result + Objects.hashCode(this.repository);
         result = 31 * result + Objects.hashCode(this.snapshot);
@@ -415,6 +480,7 @@ public final class SnapshotStatusRequest extends RequestBase
         SnapshotStatusRequest other = (SnapshotStatusRequest) o;
         return Objects.equals(this.clusterManagerTimeout, other.clusterManagerTimeout)
             && Objects.equals(this.ignoreUnavailable, other.ignoreUnavailable)
+            && Objects.equals(this.index, other.index)
             && Objects.equals(this.masterTimeout, other.masterTimeout)
             && Objects.equals(this.repository, other.repository)
             && Objects.equals(this.snapshot, other.snapshot);

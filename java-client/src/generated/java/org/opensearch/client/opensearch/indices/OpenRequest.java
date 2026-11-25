@@ -104,7 +104,7 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
         this.clusterManagerTimeout = builder.clusterManagerTimeout;
         this.expandWildcards = ApiTypeHelper.unmodifiable(builder.expandWildcards);
         this.ignoreUnavailable = builder.ignoreUnavailable;
-        this.index = ApiTypeHelper.unmodifiableRequired(builder.index, this, "index");
+        this.index = ApiTypeHelper.unmodifiable(builder.index);
         this.masterTimeout = builder.masterTimeout;
         this.taskExecutionTimeout = builder.taskExecutionTimeout;
         this.timeout = builder.timeout;
@@ -164,10 +164,10 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
     }
 
     /**
-     * Required - A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards
-     * (<code>*</code>). By default, you must explicitly name the indexes you using to limit the request. To limit a request using
-     * <code>_all</code>, <code>*</code>, or other wildcard expressions, change the <code>action.destructive_requires_name</code> setting to
-     * false. You can update this setting in the <code>opensearch.yml</code> file or using the cluster update settings API.
+     * A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards (<code>*</code>). By
+     * default, you must explicitly name the indexes you using to limit the request. To limit a request using <code>_all</code>,
+     * <code>*</code>, or other wildcard expressions, change the <code>action.destructive_requires_name</code> setting to false. You can
+     * update this setting in the <code>opensearch.yml</code> file or using the cluster update settings API.
      * <p>
      * API name: {@code index}
      * </p>
@@ -260,6 +260,7 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
         private List<ExpandWildcard> expandWildcards;
         @Nullable
         private Boolean ignoreUnavailable;
+        @Nullable
         private List<String> index;
         @Nullable
         private Time masterTimeout;
@@ -399,10 +400,10 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
         }
 
         /**
-         * Required - A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards
-         * (<code>*</code>). By default, you must explicitly name the indexes you using to limit the request. To limit a request using
-         * <code>_all</code>, <code>*</code>, or other wildcard expressions, change the <code>action.destructive_requires_name</code>
-         * setting to false. You can update this setting in the <code>opensearch.yml</code> file or using the cluster update settings API.
+         * A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards (<code>*</code>). By
+         * default, you must explicitly name the indexes you using to limit the request. To limit a request using <code>_all</code>,
+         * <code>*</code>, or other wildcard expressions, change the <code>action.destructive_requires_name</code> setting to false. You can
+         * update this setting in the <code>opensearch.yml</code> file or using the cluster update settings API.
          * <p>
          * API name: {@code index}
          * </p>
@@ -418,10 +419,10 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
         }
 
         /**
-         * Required - A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards
-         * (<code>*</code>). By default, you must explicitly name the indexes you using to limit the request. To limit a request using
-         * <code>_all</code>, <code>*</code>, or other wildcard expressions, change the <code>action.destructive_requires_name</code>
-         * setting to false. You can update this setting in the <code>opensearch.yml</code> file or using the cluster update settings API.
+         * A comma-separated list of data streams, indexes, and aliases used to limit the request. Supports wildcards (<code>*</code>). By
+         * default, you must explicitly name the indexes you using to limit the request. To limit a request using <code>_all</code>,
+         * <code>*</code>, or other wildcard expressions, change the <code>action.destructive_requires_name</code> setting to false. You can
+         * update this setting in the <code>opensearch.yml</code> file or using the cluster update settings API.
          * <p>
          * API name: {@code index}
          * </p>
@@ -602,11 +603,24 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
         request -> "POST",
         // Request path
         request -> {
-            StringBuilder buf = new StringBuilder();
-            buf.append("/");
-            SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
-            buf.append("/_open");
-            return buf.toString();
+            final int _index = 1 << 0;
+
+            int propsSet = 0;
+
+            if (ApiTypeHelper.isDefined(request.index())) propsSet |= _index;
+
+            if (propsSet == 0) {
+                return "/_open";
+            }
+            if (propsSet == (_index)) {
+                StringBuilder buf = new StringBuilder();
+                buf.append("/");
+                SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
+                buf.append("/_open");
+                return buf.toString();
+            }
+
+            throw SimpleEndpoint.noPathTemplateFound("path");
         },
         // Request parameters
         request -> {
@@ -626,7 +640,7 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
         result = 31 * result + Objects.hashCode(this.clusterManagerTimeout);
         result = 31 * result + Objects.hashCode(this.expandWildcards);
         result = 31 * result + Objects.hashCode(this.ignoreUnavailable);
-        result = 31 * result + this.index.hashCode();
+        result = 31 * result + Objects.hashCode(this.index);
         result = 31 * result + Objects.hashCode(this.masterTimeout);
         result = 31 * result + Objects.hashCode(this.taskExecutionTimeout);
         result = 31 * result + Objects.hashCode(this.timeout);
@@ -644,7 +658,7 @@ public final class OpenRequest extends RequestBase implements ToCopyableBuilder<
             && Objects.equals(this.clusterManagerTimeout, other.clusterManagerTimeout)
             && Objects.equals(this.expandWildcards, other.expandWildcards)
             && Objects.equals(this.ignoreUnavailable, other.ignoreUnavailable)
-            && this.index.equals(other.index)
+            && Objects.equals(this.index, other.index)
             && Objects.equals(this.masterTimeout, other.masterTimeout)
             && Objects.equals(this.taskExecutionTimeout, other.taskExecutionTimeout)
             && Objects.equals(this.timeout, other.timeout)

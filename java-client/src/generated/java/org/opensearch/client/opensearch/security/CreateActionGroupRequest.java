@@ -88,9 +88,6 @@ public final class CreateActionGroupRequest extends RequestBase
     private final Boolean reserved;
 
     @Nullable
-    private final Boolean static_;
-
-    @Nullable
     private final String type;
 
     // ---------------------------------------------------------------------------------------------
@@ -102,7 +99,6 @@ public final class CreateActionGroupRequest extends RequestBase
         this.description = builder.description;
         this.hidden = builder.hidden;
         this.reserved = builder.reserved;
-        this.static_ = builder.static_;
         this.type = builder.type;
     }
 
@@ -138,7 +134,11 @@ public final class CreateActionGroupRequest extends RequestBase
     }
 
     /**
+     * Whether the action group is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.15 and
+     * later.
+     * <p>
      * API name: {@code hidden}
+     * </p>
      */
     @Nullable
     public final Boolean hidden() {
@@ -146,19 +146,15 @@ public final class CreateActionGroupRequest extends RequestBase
     }
 
     /**
+     * Whether the action group is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as
+     * an invalid key.
+     * <p>
      * API name: {@code reserved}
+     * </p>
      */
     @Nullable
     public final Boolean reserved() {
         return this.reserved;
-    }
-
-    /**
-     * API name: {@code static}
-     */
-    @Nullable
-    public final Boolean static_() {
-        return this.static_;
     }
 
     /**
@@ -204,11 +200,6 @@ public final class CreateActionGroupRequest extends RequestBase
             generator.write(this.reserved);
         }
 
-        if (this.static_ != null) {
-            generator.writeKey("static");
-            generator.write(this.static_);
-        }
-
         if (this.type != null) {
             generator.writeKey("type");
             generator.write(this.type);
@@ -242,8 +233,6 @@ public final class CreateActionGroupRequest extends RequestBase
         @Nullable
         private Boolean reserved;
         @Nullable
-        private Boolean static_;
-        @Nullable
         private String type;
 
         public Builder() {}
@@ -255,7 +244,6 @@ public final class CreateActionGroupRequest extends RequestBase
             this.description = o.description;
             this.hidden = o.hidden;
             this.reserved = o.reserved;
-            this.static_ = o.static_;
             this.type = o.type;
         }
 
@@ -266,7 +254,6 @@ public final class CreateActionGroupRequest extends RequestBase
             this.description = o.description;
             this.hidden = o.hidden;
             this.reserved = o.reserved;
-            this.static_ = o.static_;
             this.type = o.type;
         }
 
@@ -330,7 +317,11 @@ public final class CreateActionGroupRequest extends RequestBase
         }
 
         /**
+         * Whether the action group is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.15 and
+         * later.
+         * <p>
          * API name: {@code hidden}
+         * </p>
          */
         @Nonnull
         public final Builder hidden(@Nullable Boolean value) {
@@ -339,20 +330,15 @@ public final class CreateActionGroupRequest extends RequestBase
         }
 
         /**
+         * Whether the action group is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise
+         * rejected as an invalid key.
+         * <p>
          * API name: {@code reserved}
+         * </p>
          */
         @Nonnull
         public final Builder reserved(@Nullable Boolean value) {
             this.reserved = value;
-            return this;
-        }
-
-        /**
-         * API name: {@code static}
-         */
-        @Nonnull
-        public final Builder static_(@Nullable Boolean value) {
-            this.static_ = value;
             return this;
         }
 
@@ -394,7 +380,6 @@ public final class CreateActionGroupRequest extends RequestBase
         op.add(Builder::description, JsonpDeserializer.stringDeserializer(), "description");
         op.add(Builder::hidden, JsonpDeserializer.booleanDeserializer(), "hidden");
         op.add(Builder::reserved, JsonpDeserializer.booleanDeserializer(), "reserved");
-        op.add(Builder::static_, JsonpDeserializer.booleanDeserializer(), "static");
         op.add(Builder::type, JsonpDeserializer.stringDeserializer(), "type");
     }
 
@@ -432,7 +417,6 @@ public final class CreateActionGroupRequest extends RequestBase
         result = 31 * result + Objects.hashCode(this.description);
         result = 31 * result + Objects.hashCode(this.hidden);
         result = 31 * result + Objects.hashCode(this.reserved);
-        result = 31 * result + Objects.hashCode(this.static_);
         result = 31 * result + Objects.hashCode(this.type);
         return result;
     }
@@ -447,7 +431,6 @@ public final class CreateActionGroupRequest extends RequestBase
             && Objects.equals(this.description, other.description)
             && Objects.equals(this.hidden, other.hidden)
             && Objects.equals(this.reserved, other.reserved)
-            && Objects.equals(this.static_, other.static_)
             && Objects.equals(this.type, other.type);
     }
 }

@@ -59,6 +59,9 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
     private final ConnectorProtocol protocol;
 
     @Nullable
+    private final String provisionedBy;
+
+    @Nullable
     private final String version;
 
     // ---------------------------------------------------------------------------------------------
@@ -71,6 +74,7 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
         this.name = builder.name;
         this.parameters = builder.parameters;
         this.protocol = builder.protocol;
+        this.provisionedBy = builder.provisionedBy;
         this.version = builder.version;
     }
 
@@ -144,6 +148,17 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
     }
 
     /**
+     * An optional attribution tag identifying the plugin or client that created the connector (for example, <code>flow-framework</code>).
+     * <p>
+     * API name: {@code provisioned_by}
+     * </p>
+     */
+    @Nullable
+    public final String provisionedBy() {
+        return this.provisionedBy;
+    }
+
+    /**
      * API name: {@code version}
      */
     @Nullable
@@ -201,6 +216,11 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
             this.protocol.serialize(generator, mapper);
         }
 
+        if (this.provisionedBy != null) {
+            generator.writeKey("provisioned_by");
+            generator.write(this.provisionedBy);
+        }
+
         if (this.version != null) {
             generator.writeKey("version");
             generator.write(this.version);
@@ -239,6 +259,8 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
         @Nullable
         private ConnectorProtocol protocol;
         @Nullable
+        private String provisionedBy;
+        @Nullable
         private String version;
 
         public Builder() {}
@@ -251,6 +273,7 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
             this.name = o.name;
             this.parameters = o.parameters;
             this.protocol = o.protocol;
+            this.provisionedBy = o.provisionedBy;
             this.version = o.version;
         }
 
@@ -262,6 +285,7 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
             this.name = o.name;
             this.parameters = o.parameters;
             this.protocol = o.protocol;
+            this.provisionedBy = o.provisionedBy;
             this.version = o.version;
         }
 
@@ -381,6 +405,19 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
         }
 
         /**
+         * An optional attribution tag identifying the plugin or client that created the connector (for example,
+         * <code>flow-framework</code>).
+         * <p>
+         * API name: {@code provisioned_by}
+         * </p>
+         */
+        @Nonnull
+        public final Builder provisionedBy(@Nullable String value) {
+            this.provisionedBy = value;
+            return this;
+        }
+
+        /**
          * API name: {@code version}
          */
         @Nonnull
@@ -421,6 +458,7 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
         op.add(Builder::name, JsonpDeserializer.stringDeserializer(), "name");
         op.add(Builder::parameters, Parameters._DESERIALIZER, "parameters");
         op.add(Builder::protocol, ConnectorProtocol._DESERIALIZER, "protocol");
+        op.add(Builder::provisionedBy, JsonpDeserializer.stringDeserializer(), "provisioned_by");
         op.add(Builder::version, JsonpDeserializer.stringDeserializer(), "version");
     }
 
@@ -434,6 +472,7 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
         result = 31 * result + Objects.hashCode(this.name);
         result = 31 * result + Objects.hashCode(this.parameters);
         result = 31 * result + Objects.hashCode(this.protocol);
+        result = 31 * result + Objects.hashCode(this.provisionedBy);
         result = 31 * result + Objects.hashCode(this.version);
         return result;
     }
@@ -450,6 +489,7 @@ public class GetConnectorResponse implements PlainJsonSerializable, ToCopyableBu
             && Objects.equals(this.name, other.name)
             && Objects.equals(this.parameters, other.parameters)
             && Objects.equals(this.protocol, other.protocol)
+            && Objects.equals(this.provisionedBy, other.provisionedBy)
             && Objects.equals(this.version, other.version);
     }
 }

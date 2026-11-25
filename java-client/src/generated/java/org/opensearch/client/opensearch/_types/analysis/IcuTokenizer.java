@@ -37,15 +37,16 @@
 package org.opensearch.client.opensearch._types.analysis;
 
 import jakarta.json.stream.JsonGenerator;
+import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
-import org.opensearch.client.util.ApiTypeHelper;
 import org.opensearch.client.util.CopyableBuilder;
 import org.opensearch.client.util.ObjectBuilder;
 import org.opensearch.client.util.ToCopyableBuilder;
@@ -60,14 +61,14 @@ public class IcuTokenizer extends TokenizerBase
         TokenizerDefinitionVariant,
         ToCopyableBuilder<IcuTokenizer.Builder, IcuTokenizer> {
 
-    @Nonnull
+    @Nullable
     private final String ruleFiles;
 
     // ---------------------------------------------------------------------------------------------
 
     private IcuTokenizer(Builder builder) {
         super(builder);
-        this.ruleFiles = ApiTypeHelper.requireNonNull(builder.ruleFiles, this, "ruleFiles");
+        this.ruleFiles = builder.ruleFiles;
     }
 
     public static IcuTokenizer of(Function<IcuTokenizer.Builder, ObjectBuilder<IcuTokenizer>> fn) {
@@ -91,9 +92,9 @@ public class IcuTokenizer extends TokenizerBase
     }
 
     /**
-     * Required - API name: {@code rule_files}
+     * API name: {@code rule_files}
      */
-    @Nonnull
+    @Nullable
     public final String ruleFiles() {
         return this.ruleFiles;
     }
@@ -101,8 +102,10 @@ public class IcuTokenizer extends TokenizerBase
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
         generator.write("type", "icu_tokenizer");
         super.serializeInternal(generator, mapper);
-        generator.writeKey("rule_files");
-        generator.write(this.ruleFiles);
+        if (this.ruleFiles != null) {
+            generator.writeKey("rule_files");
+            generator.write(this.ruleFiles);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -122,6 +125,7 @@ public class IcuTokenizer extends TokenizerBase
      * Builder for {@link IcuTokenizer}.
      */
     public static class Builder extends TokenizerBase.AbstractBuilder<Builder> implements CopyableBuilder<Builder, IcuTokenizer> {
+        @Nullable
         private String ruleFiles;
 
         public Builder() {}
@@ -149,10 +153,10 @@ public class IcuTokenizer extends TokenizerBase
         }
 
         /**
-         * Required - API name: {@code rule_files}
+         * API name: {@code rule_files}
          */
         @Nonnull
-        public final Builder ruleFiles(String value) {
+        public final Builder ruleFiles(@Nullable String value) {
             this.ruleFiles = value;
             return this;
         }
@@ -191,7 +195,7 @@ public class IcuTokenizer extends TokenizerBase
     @Override
     public int hashCode() {
         int result = super.hashCode();
-        result = 31 * result + this.ruleFiles.hashCode();
+        result = 31 * result + Objects.hashCode(this.ruleFiles);
         return result;
     }
 
@@ -203,6 +207,6 @@ public class IcuTokenizer extends TokenizerBase
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         IcuTokenizer other = (IcuTokenizer) o;
-        return this.ruleFiles.equals(other.ruleFiles);
+        return Objects.equals(this.ruleFiles, other.ruleFiles);
     }
 }

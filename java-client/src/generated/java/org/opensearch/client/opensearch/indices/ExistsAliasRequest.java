@@ -92,7 +92,7 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
         this.ignoreUnavailable = builder.ignoreUnavailable;
         this.index = ApiTypeHelper.unmodifiable(builder.index);
         this.local = builder.local;
-        this.name = ApiTypeHelper.unmodifiableRequired(builder.name, this, "name");
+        this.name = ApiTypeHelper.unmodifiable(builder.name);
     }
 
     public static ExistsAliasRequest of(Function<ExistsAliasRequest.Builder, ObjectBuilder<ExistsAliasRequest>> fn) {
@@ -159,7 +159,7 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
     }
 
     /**
-     * Required - A comma-separated list of aliases to check. Supports wildcards (<code>*</code>).
+     * A comma-separated list of aliases to check. Supports wildcards (<code>*</code>).
      * <p>
      * API name: {@code name}
      * </p>
@@ -196,6 +196,7 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
         private List<String> index;
         @Nullable
         private Boolean local;
+        @Nullable
         private List<String> name;
 
         public Builder() {}
@@ -341,7 +342,7 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
         }
 
         /**
-         * Required - A comma-separated list of aliases to check. Supports wildcards (<code>*</code>).
+         * A comma-separated list of aliases to check. Supports wildcards (<code>*</code>).
          * <p>
          * API name: {@code name}
          * </p>
@@ -357,7 +358,7 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
         }
 
         /**
-         * Required - A comma-separated list of aliases to check. Supports wildcards (<code>*</code>).
+         * A comma-separated list of aliases to check. Supports wildcards (<code>*</code>).
          * <p>
          * API name: {@code name}
          * </p>
@@ -419,8 +420,15 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
             int propsSet = 0;
 
             if (ApiTypeHelper.isDefined(request.index())) propsSet |= _index;
-            propsSet |= _name;
+            if (ApiTypeHelper.isDefined(request.name())) propsSet |= _name;
 
+            if (propsSet == (_index)) {
+                StringBuilder buf = new StringBuilder();
+                buf.append("/");
+                SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
+                buf.append("/_alias");
+                return buf.toString();
+            }
             if (propsSet == (_index | _name)) {
                 StringBuilder buf = new StringBuilder();
                 buf.append("/");
@@ -455,7 +463,7 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
         result = 31 * result + Objects.hashCode(this.ignoreUnavailable);
         result = 31 * result + Objects.hashCode(this.index);
         result = 31 * result + Objects.hashCode(this.local);
-        result = 31 * result + this.name.hashCode();
+        result = 31 * result + Objects.hashCode(this.name);
         return result;
     }
 
@@ -469,6 +477,6 @@ public final class ExistsAliasRequest extends RequestBase implements ToCopyableB
             && Objects.equals(this.ignoreUnavailable, other.ignoreUnavailable)
             && Objects.equals(this.index, other.index)
             && Objects.equals(this.local, other.local)
-            && this.name.equals(other.name);
+            && Objects.equals(this.name, other.name);
     }
 }

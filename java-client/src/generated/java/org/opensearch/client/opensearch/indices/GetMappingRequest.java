@@ -471,7 +471,7 @@ public final class GetMappingRequest extends RequestBase implements ToCopyableBu
                 StringBuilder buf = new StringBuilder();
                 buf.append("/");
                 SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
-                buf.append("/_mapping");
+                buf.append("/_mappings");
                 return buf.toString();
             }
 

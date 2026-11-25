@@ -61,7 +61,7 @@ import org.opensearch.client.util.TaggedUnionUtils;
 
 @JsonpDeserializable
 @Generated("org.opensearch.client.codegen.CodeGenerator")
-public class Query implements TaggedUnion<Query.Kind, Object>, PlainJsonSerializable {
+public class Query implements TaggedUnion<Query.Kind, Object>, TermsLookupVariant, PlainJsonSerializable {
     /**
      * {@link Query} variant kinds.
      */
@@ -137,6 +137,14 @@ public class Query implements TaggedUnion<Query.Kind, Object>, PlainJsonSerializ
         public String jsonValue() {
             return jsonValue;
         }
+    }
+
+    /**
+     * {@link TermsLookup} variant kind.
+     */
+    @Override
+    public TermsLookup.Kind _termsLookupKind() {
+        return TermsLookup.Kind.Query;
     }
 
     private final Kind _kind;

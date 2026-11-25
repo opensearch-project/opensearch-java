@@ -52,6 +52,9 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
     @Nullable
     private final String name;
 
+    @Nullable
+    private final String provisionedBy;
+
     @Nonnull
     private final List<ToolItems> tools;
 
@@ -66,6 +69,7 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
         this.isHidden = builder.isHidden;
         this.lastUpdatedTime = builder.lastUpdatedTime;
         this.name = builder.name;
+        this.provisionedBy = builder.provisionedBy;
         this.tools = ApiTypeHelper.unmodifiable(builder.tools);
         this.type = builder.type;
     }
@@ -127,6 +131,18 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
     }
 
     /**
+     * An optional attribution tag identifying the plugin or client that registered the agent (for example, <code>flow-framework</code>).
+     * Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+     * <p>
+     * API name: {@code provisioned_by}
+     * </p>
+     */
+    @Nullable
+    public final String provisionedBy() {
+        return this.provisionedBy;
+    }
+
+    /**
      * API name: {@code tools}
      */
     @Nonnull
@@ -178,6 +194,11 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
             generator.write(this.name);
         }
 
+        if (this.provisionedBy != null) {
+            generator.writeKey("provisioned_by");
+            generator.write(this.provisionedBy);
+        }
+
         if (ApiTypeHelper.isDefined(this.tools)) {
             generator.writeKey("tools");
             generator.writeStartArray();
@@ -221,6 +242,8 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
         @Nullable
         private String name;
         @Nullable
+        private String provisionedBy;
+        @Nullable
         private List<ToolItems> tools;
         @Nullable
         private AgentType type;
@@ -233,6 +256,7 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
             this.isHidden = o.isHidden;
             this.lastUpdatedTime = o.lastUpdatedTime;
             this.name = o.name;
+            this.provisionedBy = o.provisionedBy;
             this.tools = _listCopy(o.tools);
             this.type = o.type;
         }
@@ -243,6 +267,7 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
             this.isHidden = o.isHidden;
             this.lastUpdatedTime = o.lastUpdatedTime;
             this.name = o.name;
+            this.provisionedBy = o.provisionedBy;
             this.tools = _listCopy(o.tools);
             this.type = o.type;
         }
@@ -307,6 +332,19 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
         @Nonnull
         public final Builder name(@Nullable String value) {
             this.name = value;
+            return this;
+        }
+
+        /**
+         * An optional attribution tag identifying the plugin or client that registered the agent (for example,
+         * <code>flow-framework</code>). Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+         * <p>
+         * API name: {@code provisioned_by}
+         * </p>
+         */
+        @Nonnull
+        public final Builder provisionedBy(@Nullable String value) {
+            this.provisionedBy = value;
             return this;
         }
 
@@ -387,6 +425,7 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
         op.add(Builder::isHidden, JsonpDeserializer.booleanDeserializer(), "is_hidden");
         op.add(Builder::lastUpdatedTime, JsonpDeserializer.longDeserializer(), "last_updated_time");
         op.add(Builder::name, JsonpDeserializer.stringDeserializer(), "name");
+        op.add(Builder::provisionedBy, JsonpDeserializer.stringDeserializer(), "provisioned_by");
         op.add(Builder::tools, JsonpDeserializer.arrayDeserializer(ToolItems._DESERIALIZER), "tools");
         op.add(Builder::type, AgentType._DESERIALIZER, "type");
     }
@@ -399,6 +438,7 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
         result = 31 * result + Objects.hashCode(this.isHidden);
         result = 31 * result + Objects.hashCode(this.lastUpdatedTime);
         result = 31 * result + Objects.hashCode(this.name);
+        result = 31 * result + Objects.hashCode(this.provisionedBy);
         result = 31 * result + Objects.hashCode(this.tools);
         result = 31 * result + Objects.hashCode(this.type);
         return result;
@@ -414,6 +454,7 @@ public class GetAgentResponse implements PlainJsonSerializable, ToCopyableBuilde
             && Objects.equals(this.isHidden, other.isHidden)
             && Objects.equals(this.lastUpdatedTime, other.lastUpdatedTime)
             && Objects.equals(this.name, other.name)
+            && Objects.equals(this.provisionedBy, other.provisionedBy)
             && Objects.equals(this.tools, other.tools)
             && Objects.equals(this.type, other.type);
     }
