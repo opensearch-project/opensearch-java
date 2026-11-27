@@ -115,6 +115,11 @@ class FnCondition {
             }
 
             if (canRun != null && !canRun.getAsBoolean()) {
+                if (!firstLoop) {
+                    // We were woken up but will not use the readiness: pass the signal on to another waiter,
+                    // otherwise it would keep waiting although the condition is ready.
+                    condition.signal();
+                }
                 return null;
             }
 

@@ -74,6 +74,13 @@ import org.opensearch.client.util.ObjectBuilder;
  *   <li>Time interval (flushInterval)</li>
  * </ul>
  * <p>
+ * The operations and size thresholds are each controlled by a {@link SizingPolicy}. A single value, such as
+ * {@code maxOperations(1000)}, sets a fixed limit ({@link StaticSizing}). An initial value and an upper bound,
+ * such as {@code maxOperations(1000, 100_000)}, make the limit adaptive ({@link AdaptiveSizing}): it is tuned at
+ * runtime from the {@code took} time of bulk responses to maximize throughput, and decreased when OpenSearch
+ * rejects operations with HTTP 429 or a request fails. Only one of the two thresholds can be adaptive; the other
+ * one's default is disabled unless it is set explicitly. A custom {@link SizingPolicy} can also be provided.
+ * <p>
  * It also provides:
  * <ul>
  *   <li>Backpressure control via maxConcurrentRequests to prevent overwhelming the cluster</li>
@@ -99,6 +106,14 @@ import org.opensearch.client.util.ObjectBuilder;
  * // Close when done (flushes remaining operations)
  * ingester.close();
  * }</pre>
+ * <p>
+ * Adaptive sizing example, starting at 1000 operations per request and adapting up to 100_000:
+ * <pre>{@code
+ * BulkIngester<Void> ingester = BulkIngester.of(b -> b
+ *     .client(client)
+ *     .maxOperations(1000, 100_000)
+ * );
+ * }</pre>
  *
  * @param <Context> optional context type to associate with each bulk operation
  */
@@ -109,12 +124,19 @@ public class BulkIngester<Context> implements AutoCloseable {
     // Instance counter, to name the flush thread if we create one
     private static final AtomicInteger idCounter = new AtomicInteger();
 
+    // Defaults for thresholds that are not set
+    private static final int DEFAULT_MAX_OPERATIONS = 1000;
+    private static final long DEFAULT_MAX_SIZE = 5 * 1024 * 1024;
+
     // Configuration
     private final OpenSearchAsyncClient client;
     private final @Nullable BulkRequest globalSettings;
     private final int maxRequests;
-    private final long maxSize;
-    private final int maxOperations;
+    private final SizingPolicy maxSizePolicy;
+    private final SizingPolicy maxOperationsPolicy;
+    // Current limits, refreshed from the sizing policies after every bulk response
+    private volatile long maxSize;
+    private volatile int maxOperations;
     private final @Nullable BulkListener<Context> listener;
     private final Long flushIntervalMillis;
 
@@ -129,10 +151,12 @@ public class BulkIngester<Context> implements AutoCloseable {
     private long currentSize;
     private int requestsInFlightCount;
     private volatile boolean isClosed = false;
+    // Set when a sizing policy shrank a limit below what is already buffered: the next producer flushes
+    private boolean shrinkFlushNeeded = false;
 
     // Synchronization objects
     private final ReentrantLock lock = new ReentrantLock();
-    private final FnCondition addCondition = new FnCondition(lock, this::canAddOperation);
+    private final FnCondition addCondition = new FnCondition(lock, () -> canAddOperation() || shrinkFlushNeeded);
     private final FnCondition sendRequestCondition = new FnCondition(lock, this::canSendRequest);
     private final FnCondition closeCondition = new FnCondition(lock, this::closedAndFlushed);
     private final AtomicInteger listenerInProgressCount = new AtomicInteger();
@@ -143,12 +167,30 @@ public class BulkIngester<Context> implements AutoCloseable {
         public final BulkRequest request;
         public final List<Context> contexts;
         public final CompletionStage<BulkResponse> futureResponse;
+        // Sent amounts and sizing limits at send time, reported to the sizing policies
+        public final int operationsCount;
+        public final long sizeInBytes;
+        public final long maxOperationsLimit;
+        public final long maxSizeLimit;
 
-        RequestExecution(long id, BulkRequest request, List<Context> contexts, CompletionStage<BulkResponse> futureResponse) {
+        RequestExecution(
+            long id,
+            BulkRequest request,
+            List<Context> contexts,
+            CompletionStage<BulkResponse> futureResponse,
+            int operationsCount,
+            long sizeInBytes,
+            long maxOperationsLimit,
+            long maxSizeLimit
+        ) {
             this.id = id;
             this.request = request;
             this.contexts = contexts;
             this.futureResponse = futureResponse;
+            this.operationsCount = operationsCount;
+            this.sizeInBytes = sizeInBytes;
+            this.maxOperationsLimit = maxOperationsLimit;
+            this.maxSizeLimit = maxSizeLimit;
         }
     }
 
@@ -157,8 +199,9 @@ public class BulkIngester<Context> implements AutoCloseable {
         this.client = ApiTypeHelper.requireNonNull(builder.client, this, "client");
         this.globalSettings = builder.globalSettings;
         this.maxRequests = builder.maxConcurrentRequests;
-        this.maxSize = builder.bulkSize < 0 ? Long.MAX_VALUE : builder.bulkSize;
-        this.maxOperations = builder.bulkOperations < 0 ? Integer.MAX_VALUE : builder.bulkOperations;
+        this.maxSizePolicy = builder.bulkSize;
+        this.maxOperationsPolicy = builder.bulkOperations;
+        updateLimits();
         this.listener = builder.listener;
         this.backoffPolicy = builder.backoffPolicy;
         this.flushIntervalMillis = builder.flushIntervalMillis;
@@ -201,15 +244,17 @@ public class BulkIngester<Context> implements AutoCloseable {
     // ----- Getters
 
     /**
-     * The configured max operations to buffer in a single bulk request.
+     * The max operations to buffer in a single bulk request. With an adaptive {@link SizingPolicy}
+     * this is the current value, which changes at runtime.
      */
     public int maxOperations() {
         return this.maxOperations;
     }
 
     /**
-     * The configured maximum size in bytes for a bulk request. Operations are added to the request until
-     * adding an operation leads the request to exceed this size.
+     * The maximum size in bytes for a bulk request. Operations are added to the request until
+     * adding an operation leads the request to exceed this size. With an adaptive {@link SizingPolicy}
+     * this is the current value, which changes at runtime.
      */
     public long maxSize() {
         return this.maxSize;
@@ -311,6 +356,39 @@ public class BulkIngester<Context> implements AutoCloseable {
             && retriesInProgressCount.get() == 0;
     }
 
+    // ----- Sizing
+
+    private void updateLimits() {
+        long size = maxSizePolicy.limit();
+        long ops = maxOperationsPolicy.limit();
+        this.maxSize = size < 0 ? Long.MAX_VALUE : size;
+        this.maxOperations = ops < 0 ? Integer.MAX_VALUE : (int) Math.min(ops, Integer.MAX_VALUE);
+    }
+
+    /**
+     * Reports a completed request to the sizing policies and refreshes the limits. Must be called under the lock.
+     * <p>
+     * This runs on the transport's response thread, so it must not send requests: if a limit shrank below what
+     * is already buffered, it wakes a producer to flush instead.
+     */
+    private void afterBulkSizing(RequestExecution<Context> exec, @Nullable BulkResponse resp, @Nullable Throwable thr) {
+        long previousMaxSize = maxSize;
+        int previousMaxOperations = maxOperations;
+        try {
+            maxOperationsPolicy.afterBulk(exec.operationsCount, exec.maxOperationsLimit, resp, thr);
+            maxSizePolicy.afterBulk(exec.sizeInBytes, exec.maxSizeLimit, resp, thr);
+        } catch (RuntimeException e) {
+            logger.error("Error in sizing policy", e);
+        }
+        updateLimits();
+        boolean shrunk = maxSize < previousMaxSize || maxOperations < previousMaxOperations;
+        if (shrunk && !canAddOperation() && !operations.isEmpty()) {
+            shrinkFlushNeeded = true;
+        }
+        // Wake up a producer if limits grew, or to flush if they shrank
+        addCondition.signalIfReady();
+    }
+
     // ----- Ingester logic
 
     private BulkRequest.Builder newRequest() {
@@ -362,6 +440,7 @@ public class BulkIngester<Context> implements AutoCloseable {
             // Dividing actual operations from contexts
             List<BulkOperation> immediateOps = new ArrayList<>();
             List<Context> contexts = new ArrayList<>();
+            long sentBytes = 0;
 
             for (Iterator<IngesterOperation<Context>> it = operations.iterator(); it.hasNext();) {
                 IngesterOperation<Context> op = it.next();
@@ -371,6 +450,7 @@ public class BulkIngester<Context> implements AutoCloseable {
 
                     sentRequests.add(op);
                     currentSize -= op.size();
+                    sentBytes += op.size();
                     it.remove();
                 }
             }
@@ -401,7 +481,16 @@ public class BulkIngester<Context> implements AutoCloseable {
                 request = null;
             }
 
-            return new RequestExecution<>(id, request, contexts, result);
+            return new RequestExecution<>(
+                id,
+                request,
+                contexts,
+                result,
+                immediateOps.size(),
+                sentBytes,
+                maxOperationsPolicy.limit(),
+                maxSizePolicy.limit()
+            );
         });
 
         if (exec != null) {
@@ -478,6 +567,7 @@ public class BulkIngester<Context> implements AutoCloseable {
 
                 sendRequestCondition.signalIfReadyAfter(() -> {
                     requestsInFlightCount--;
+                    afterBulkSizing(exec, resp, thr);
                     closeCondition.signalAllIfReady();
                 });
                 return null;
@@ -593,6 +683,10 @@ public class BulkIngester<Context> implements AutoCloseable {
         IngesterOperation<Context> ingestOp = IngesterOperation.of(repeatableOp, client._transport().jsonpMapper());
 
         addCondition.whenReady(() -> {
+            if (shrinkFlushNeeded) {
+                shrinkFlushNeeded = false;
+                flush();
+            }
             operations.add(ingestOp);
             currentSize += ingestOp.size();
 
@@ -682,8 +776,9 @@ public class BulkIngester<Context> implements AutoCloseable {
     public static class Builder<Context> implements ObjectBuilder<BulkIngester<Context>> {
         private OpenSearchAsyncClient client;
         private BulkRequest globalSettings;
-        private int bulkOperations = 1000;
-        private long bulkSize = 5 * 1024 * 1024;
+        // null until set: the default is chosen in build(), as it depends on whether the other one is adaptive
+        private SizingPolicy bulkOperations;
+        private SizingPolicy bulkSize;
         private int maxConcurrentRequests = 1;
         private Long flushIntervalMillis;
         private BulkListener<Context> listener;
@@ -707,6 +802,8 @@ public class BulkIngester<Context> implements AutoCloseable {
          * Sets when to flush a new bulk request based on the number of operations currently added.
          * Defaults to
          * {@code 1000}. Can be set to {@code -1} to disable it.
+         * <p>
+         * If {@code maxSize} is adaptive and this is not set, the default is disabled.
          *
          * @throws IllegalArgumentException if less than -1.
          */
@@ -714,7 +811,35 @@ public class BulkIngester<Context> implements AutoCloseable {
             if (count < -1) {
                 throw new IllegalArgumentException("Max operations should be at least -1");
             }
-            this.bulkOperations = count;
+            this.bulkOperations = new StaticSizing(count);
+            return this;
+        }
+
+        /**
+         * Sets when to flush a new bulk request based on the number of operations currently added, adapting
+         * that number at runtime: it starts at {@code initial} and is tuned up to {@code max} to maximize
+         * indexing throughput, and decreased when OpenSearch rejects requests with HTTP 429.
+         * See {@link AdaptiveSizing} for details.
+         * <p>
+         * Only one of {@code maxOperations} and {@code maxSize} can be adaptive. If the other one is not set,
+         * its default is disabled so that every request is sized by the adaptive threshold; if it is set
+         * explicitly, whichever threshold is reached first flushes the request.
+         *
+         * @throws IllegalArgumentException if {@code initial < 1} or {@code max < initial}.
+         */
+        public Builder<Context> maxOperations(int initial, int max) {
+            return maxOperations(new AdaptiveSizing(initial, max));
+        }
+
+        /**
+         * Sets when to flush a new bulk request based on the number of operations currently added, using
+         * a custom {@link SizingPolicy}.
+         * <p>
+         * A policy other than {@link StaticSizing} is adaptive: it cannot be combined with an adaptive
+         * {@code maxSize}, and if {@code maxSize} is not set, its default is disabled.
+         */
+        public Builder<Context> maxOperations(SizingPolicy policy) {
+            this.bulkOperations = ApiTypeHelper.requireNonNull(policy, this, "maxOperations");
             return this;
         }
 
@@ -722,6 +847,8 @@ public class BulkIngester<Context> implements AutoCloseable {
          * Sets when to flush a new bulk request based on the size in bytes of actions currently added. A
          * request is sent
          * once that size has been exceeded. Defaults to 5 megabytes. Can be set to {@code -1} to disable it.
+         * <p>
+         * If {@code maxOperations} is adaptive and this is not set, the default is disabled.
          *
          * @throws IllegalArgumentException if less than -1.
          */
@@ -729,7 +856,35 @@ public class BulkIngester<Context> implements AutoCloseable {
             if (bytes < -1) {
                 throw new IllegalArgumentException("Max size should be at least -1");
             }
-            this.bulkSize = bytes;
+            this.bulkSize = new StaticSizing(bytes);
+            return this;
+        }
+
+        /**
+         * Sets when to flush a new bulk request based on the size in bytes of actions currently added, adapting
+         * that size at runtime: it starts at {@code initial} and is tuned up to {@code max} to maximize
+         * indexing throughput, and decreased when OpenSearch rejects requests with HTTP 429.
+         * See {@link AdaptiveSizing} for details.
+         * <p>
+         * Only one of {@code maxOperations} and {@code maxSize} can be adaptive. If the other one is not set,
+         * its default is disabled so that every request is sized by the adaptive threshold; if it is set
+         * explicitly, whichever threshold is reached first flushes the request.
+         *
+         * @throws IllegalArgumentException if {@code initial < 1} or {@code max < initial}.
+         */
+        public Builder<Context> maxSize(long initial, long max) {
+            return maxSize(new AdaptiveSizing(initial, max));
+        }
+
+        /**
+         * Sets when to flush a new bulk request based on the size in bytes of actions currently added, using
+         * a custom {@link SizingPolicy}.
+         * <p>
+         * A policy other than {@link StaticSizing} is adaptive: it cannot be combined with an adaptive
+         * {@code maxOperations}, and if {@code maxOperations} is not set, its default is disabled.
+         */
+        public Builder<Context> maxSize(SizingPolicy policy) {
+            this.bulkSize = ApiTypeHelper.requireNonNull(policy, this, "maxSize");
             return this;
         }
 
@@ -809,8 +964,23 @@ public class BulkIngester<Context> implements AutoCloseable {
 
         @Override
         public BulkIngester<Context> build() {
+            boolean adaptiveOperations = this.bulkOperations != null && !(this.bulkOperations instanceof StaticSizing);
+            boolean adaptiveSize = this.bulkSize != null && !(this.bulkSize instanceof StaticSizing);
+            if (adaptiveOperations && adaptiveSize) {
+                throw new IllegalArgumentException(
+                    "maxOperations and maxSize cannot both be adaptive. Make one of them adaptive and disable the other with -1."
+                );
+            }
+            // Defaults for thresholds not set. Disabled when the other one is adaptive, so they don't cap its requests.
+            if (this.bulkOperations == null) {
+                this.bulkOperations = new StaticSizing(adaptiveSize ? -1 : DEFAULT_MAX_OPERATIONS);
+            }
+            if (this.bulkSize == null) {
+                this.bulkSize = new StaticSizing(adaptiveOperations ? -1 : DEFAULT_MAX_SIZE);
+            }
+
             // Ensure some chunking criteria are defined
-            boolean hasCriteria = this.bulkOperations >= 0 || this.bulkSize >= 0 || this.flushIntervalMillis != null;
+            boolean hasCriteria = this.bulkOperations.limit() >= 0 || this.bulkSize.limit() >= 0 || this.flushIntervalMillis != null;
 
             if (!hasCriteria) {
                 throw new IllegalStateException("No bulk operation chunking criteria have been set.");

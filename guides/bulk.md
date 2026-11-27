@@ -44,6 +44,36 @@ ingester.close();
 
 You can find a working sample of the above code in [BulkIngesterBasics.java](../samples/samples-java/src/main/java/org/opensearch/client/samples/BulkIngesterBasics.java).
 
+### Adaptive sizing
+
+Instead of a fixed value, `maxOperations` or `maxSize` can be tuned at runtime. Pass an initial value and an upper bound:
+
+```java
+BulkIngester<Void> ingester = BulkIngester.of(b -> b
+    .client(client)
+    .maxOperations(1000, 100_000)   // start at 1000 operations, adapt up to 100_000
+);
+```
+
+After every bulk response, the ingester computes the throughput of the request from `took` and grows the limit while throughput keeps improving (by more than 0.5% per step). When OpenSearch rejects operations with HTTP 429 or a request fails, the limit is reduced by 25% and the search restarts from the lower value. `maxSize(initial, max)` works the same way, measured in bytes.
+
+Only one of `maxOperations` and `maxSize` can be adaptive; building an ingester with both throws `IllegalArgumentException`. When one is adaptive and the other is not set, the other one's default (5 MB for `maxSize`, 1000 for `maxOperations`) is disabled, so every request is sized by the adaptive threshold. If you set the other one explicitly, it still applies: whichever threshold is reached first flushes the request.
+
+The two-argument form uses `AdaptiveSizing` with default tuning. Use `AdaptiveSizing.builder(initial, max)` to change the tuning, or implement `SizingPolicy` to provide your own algorithm:
+
+```java
+AdaptiveSizing policy = AdaptiveSizing.builder(1000, 100_000)
+    .decreaseFactor(0.5)
+    .build();
+
+BulkIngester<Void> ingester = BulkIngester.of(b -> b
+    .client(client)
+    .maxOperations(policy)
+);
+```
+
+You can find a working sample in [AdaptiveBulkIngesterSample.java](../samples/samples-java/src/main/java/org/opensearch/client/samples/AdaptiveBulkIngesterSample.java).
+
 
 ## Bulk requests
 

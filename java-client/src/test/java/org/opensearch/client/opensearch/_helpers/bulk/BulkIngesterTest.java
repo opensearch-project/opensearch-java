@@ -482,6 +482,115 @@ public class BulkIngesterTest extends Assert {
         } catch (IllegalStateException e) {
             // Expected
         }
+
+        try {
+            b.maxOperations(10, 100).maxSize(10, 100).build();
+            fail("Expected IllegalArgumentException");
+        } catch (IllegalArgumentException e) {
+            // Expected
+        }
+    }
+
+    @Test
+    public void adaptiveDisablesOtherDefaultThreshold() {
+        OpenSearchAsyncClient client = new OpenSearchAsyncClient(new TestTransport());
+
+        // Adaptive maxOperations, maxSize not set: its 5 MB default is disabled
+        BulkIngester<?> ingester = BulkIngester.of(b -> b.client(client).maxOperations(10, 100));
+        assertEquals(Long.MAX_VALUE, ingester.maxSize());
+        ingester.close();
+
+        // Adaptive maxSize, maxOperations not set: its 1000 default is disabled
+        ingester = BulkIngester.of(b -> b.client(client).maxSize(1024, 10 * 1024));
+        assertEquals(Integer.MAX_VALUE, ingester.maxOperations());
+        ingester.close();
+
+        // Explicitly set values are kept
+        ingester = BulkIngester.of(b -> b.client(client).maxSize(2048).maxOperations(10, 100));
+        assertEquals(2048, ingester.maxSize());
+        ingester.close();
+
+        ingester = BulkIngester.of(b -> b.client(client).maxOperations(500).maxSize(1024, 10 * 1024));
+        assertEquals(500, ingester.maxOperations());
+        ingester.close();
+
+        // A custom (non-static) policy counts as adaptive
+        SizingPolicy custom = new SizingPolicy() {
+            @Override
+            public long limit() {
+                return 10;
+            }
+
+            @Override
+            public void afterBulk(long sent, long limit, BulkResponse response, Throwable failure) {}
+        };
+        ingester = BulkIngester.of(b -> b.client(client).maxOperations(custom));
+        assertEquals(10, ingester.maxOperations());
+        assertEquals(Long.MAX_VALUE, ingester.maxSize());
+        ingester.close();
+
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new BulkIngester.Builder<Void>().client(client).maxOperations(custom).maxSize(1024, 10 * 1024).build()
+        );
+
+        // Static configuration keeps both defaults
+        ingester = BulkIngester.of(b -> b.client(client));
+        assertEquals(1000, ingester.maxOperations());
+        assertEquals(5 * 1024 * 1024, ingester.maxSize());
+        ingester.close();
+    }
+
+    @Test
+    public void adaptiveMaxOperations() throws Exception {
+        TestTransport transport = new TestTransport();
+        AdaptiveSizing policy = new AdaptiveSizing(10, 100);
+
+        // Constant took: throughput grows with request size, so the limit climbs to max
+        BulkIngester<?> ingester = BulkIngester.of(b -> b.client(new OpenSearchAsyncClient(transport)).maxSize(-1).maxOperations(policy));
+        assertEquals(10, ingester.maxOperations());
+
+        for (int i = 0; i < 5000; i++) {
+            ingester.add(operation);
+        }
+        ingester.close();
+        transport.close();
+
+        assertEquals(100, policy.limit());
+        assertEquals(100, ingester.maxOperations());
+        assertEquals(5000, transport.operations.get());
+    }
+
+    @Test
+    public void shrinkingLimitFlushesBufferedOperations() throws Exception {
+        TestTransport transport = new TestTransport();
+        // A policy that drops the limit from 10 to 2 after the first response
+        SizingPolicy policy = new SizingPolicy() {
+            private volatile long limit = 10;
+
+            @Override
+            public long limit() {
+                return limit;
+            }
+
+            @Override
+            public void afterBulk(long sent, long limit, BulkResponse response, Throwable failure) {
+                this.limit = 2;
+            }
+        };
+
+        BulkIngester<?> ingester = BulkIngester.of(
+            b -> b.client(new OpenSearchAsyncClient(transport)).maxSize(-1).maxOperations(policy).maxConcurrentRequests(1)
+        );
+
+        for (int i = 0; i < 100; i++) {
+            ingester.add(operation);
+        }
+        ingester.close();
+        transport.close();
+
+        assertEquals(2, ingester.maxOperations());
+        assertEquals(100, transport.operations.get());
     }
 
     // -----------------------------------------------------------------------------------------------------------------
