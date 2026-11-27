@@ -129,6 +129,32 @@ public class AdaptiveSizingTest extends Assert {
     }
 
     @Test
+    public void singleSlowResponsesDoNotCountAsRegression() {
+        // alpha = 1: the EWMA is the last sample, so each response is judged on its own
+        AdaptiveSizing policy = AdaptiveSizing.builder(100, 100_000).ewmaAlpha(1).build();
+
+        policy.afterBulk(100, 100, ok(1), null);           // 100k ops/s: best, limit -> 200
+        assertEquals(200, policy.limit());
+
+        policy.afterBulk(200, 200, ok(100), null);         // 2k ops/s: 1st drop, held
+        assertEquals(200, policy.limit());
+        assertEquals(AdaptiveSizing.State.HOLD, policy.state());
+        policy.afterBulk(200, 200, ok(100), null);         // 2nd consecutive drop, held
+        assertEquals(200, policy.limit());
+        assertEquals(0, policy.decreases());
+
+        policy.afterBulk(200, 200, ok(1), null);           // 200k ops/s: improving, resets the count
+        assertEquals(300, policy.limit());
+
+        policy.afterBulk(300, 300, ok(100), null);         // drops start again from 1
+        policy.afterBulk(300, 300, ok(100), null);
+        assertEquals(0, policy.decreases());
+        policy.afterBulk(300, 300, ok(100), null);         // 3rd consecutive drop: regression
+        assertEquals(1, policy.decreases());
+        assertEquals(250, policy.limit());                 // best (200) + halved step (50)
+    }
+
+    @Test
     public void validation() {
         assertThrows(IllegalArgumentException.class, () -> new AdaptiveSizing(0, 10));
         assertThrows(IllegalArgumentException.class, () -> new AdaptiveSizing(10, 5));
@@ -137,5 +163,6 @@ public class AdaptiveSizingTest extends Assert {
         assertThrows(IllegalArgumentException.class, () -> AdaptiveSizing.builder(10, 100).dropThreshold(1).build());
         assertThrows(IllegalArgumentException.class, () -> AdaptiveSizing.builder(10, 100).decreaseFactor(1).build());
         assertThrows(IllegalArgumentException.class, () -> AdaptiveSizing.builder(10, 100).ewmaAlpha(0).build());
+        assertThrows(IllegalArgumentException.class, () -> AdaptiveSizing.builder(10, 100).regressionSamples(0).build());
     }
 }

@@ -27,9 +27,10 @@ import org.opensearch.client.opensearch.core.bulk.BulkResponseItem;
  *       best limit, and the limit grows by {@code step}.</li>
  *   <li><b>Plateau</b> (between the two thresholds): the limit is held ({@link State#HOLD}) and climbing
  *       resumes if throughput improves again.</li>
- *   <li><b>Regression</b> (more than {@code dropThreshold} below the best): the step halves and the next
- *       probe starts from the best limit. Once the step reaches {@code minStep}, the limit is pinned at the
- *       best limit ({@link State#CONVERGED}).</li>
+ *   <li><b>Regression</b> (more than {@code dropThreshold} below the best for {@code regressionSamples}
+ *       consecutive responses): the step halves and the next probe starts from the best limit. Once the step
+ *       reaches {@code minStep}, the limit is pinned at the best limit ({@link State#CONVERGED}). Fewer
+ *       consecutive drops, such as a single slow response, hold the limit instead.</li>
  *   <li><b>Overload</b> (a request failed or an item was rejected with HTTP 429): the limit is multiplied by
  *       {@code decreaseFactor} and the hill climb restarts from the lower value, including from
  *       {@link State#CONVERGED}. Signals from requests sent before an earlier decrease are ignored, so a
@@ -64,6 +65,7 @@ public final class AdaptiveSizing implements SizingPolicy {
     private final double dropThreshold;
     private final double decreaseFactor;
     private final double ewmaAlpha;
+    private final int regressionSamples;
 
     // State. Single writer: only afterBulk (and decrease) mutates it, always under the ingester lock,
     // so read-modify-write updates are safe. Volatile only for visibility to the observability getters.
@@ -75,6 +77,8 @@ public final class AdaptiveSizing implements SizingPolicy {
     private volatile long increases;
     private volatile long decreases;
     private long step;
+    // Consecutive responses more than dropThreshold below the best throughput
+    private int belowCount;
 
     /**
      * Creates an adaptive policy with default tuning.
@@ -117,6 +121,9 @@ public final class AdaptiveSizing implements SizingPolicy {
         if (builder.ewmaAlpha <= 0 || builder.ewmaAlpha > 1) {
             throw new IllegalArgumentException("EWMA alpha should be in (0, 1]");
         }
+        if (builder.regressionSamples < 1) {
+            throw new IllegalArgumentException("Regression samples should be at least 1");
+        }
 
         this.min = min;
         this.max = builder.max;
@@ -126,6 +133,7 @@ public final class AdaptiveSizing implements SizingPolicy {
         this.dropThreshold = builder.dropThreshold;
         this.decreaseFactor = builder.decreaseFactor;
         this.ewmaAlpha = builder.ewmaAlpha;
+        this.regressionSamples = builder.regressionSamples;
 
         this.current = builder.initial;
         this.best = builder.initial;
@@ -162,6 +170,7 @@ public final class AdaptiveSizing implements SizingPolicy {
 
         if (throughput > bestThroughput * (1 + minImprovement)) {
             // Still improving: remember the best, increase the limit
+            belowCount = 0;
             bestThroughput = throughput;
             best = current;
             long next = Math.min(current + step, max);
@@ -175,6 +184,12 @@ public final class AdaptiveSizing implements SizingPolicy {
                 state = State.HOLD;
             }
         } else if (throughput < bestThroughput * (1 - dropThreshold)) {
+            if (++belowCount < regressionSamples) {
+                // Possibly a single slow response: hold until the drop persists
+                state = State.HOLD;
+                return;
+            }
+            belowCount = 0;
             // Regression: halve the step and probe again from the best limit
             decreases++;
             step = Math.max(minStep, step / 2);
@@ -189,6 +204,7 @@ public final class AdaptiveSizing implements SizingPolicy {
             }
         } else {
             // Plateau: neither improving enough nor dropping, hold the current limit
+            belowCount = 0;
             state = State.HOLD;
         }
     }
@@ -201,6 +217,7 @@ public final class AdaptiveSizing implements SizingPolicy {
         bestThroughput = 0;
         throughput = 0;
         step = Math.max(minStep, initialStep);
+        belowCount = 0;
         state = State.CLIMBING;
         decreases++;
     }
@@ -280,6 +297,7 @@ public final class AdaptiveSizing implements SizingPolicy {
         private double dropThreshold = 0.10;
         private double decreaseFactor = 0.75;
         private double ewmaAlpha = 0.3;
+        private int regressionSamples = 3;
 
         private AdaptiveSizingBuilder(long initial, long max) {
             this.initial = initial;
@@ -325,6 +343,15 @@ public final class AdaptiveSizing implements SizingPolicy {
         /** EWMA smoothing coefficient for throughput samples, in {@code (0, 1]}. Defaults to {@code 0.3}. */
         public AdaptiveSizingBuilder ewmaAlpha(double ewmaAlpha) {
             this.ewmaAlpha = ewmaAlpha;
+            return this;
+        }
+
+        /**
+         * Number of consecutive responses more than {@code dropThreshold} below the best throughput needed to
+         * count as a regression. Defaults to {@code 3}.
+         */
+        public AdaptiveSizingBuilder regressionSamples(int regressionSamples) {
+            this.regressionSamples = regressionSamples;
             return this;
         }
 
