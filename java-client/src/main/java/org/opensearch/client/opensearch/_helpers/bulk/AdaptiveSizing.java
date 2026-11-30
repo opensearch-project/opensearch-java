@@ -27,10 +27,11 @@ import org.opensearch.client.opensearch.core.bulk.BulkResponseItem;
  *       best limit, and the limit grows by {@code step}.</li>
  *   <li><b>Plateau</b> (between the two thresholds): the limit is held ({@link State#HOLD}) and climbing
  *       resumes if throughput improves again.</li>
- *   <li><b>Regression</b> (more than {@code dropThreshold} below the best for {@code regressionSamples}
- *       consecutive responses): the step halves and the next probe starts from the best limit. Once the step
- *       reaches {@code minStep}, the limit is pinned at the best limit ({@link State#CONVERGED}). Fewer
- *       consecutive drops, such as a single slow response, hold the limit instead.</li>
+ *   <li><b>Regression</b> (more than {@code dropThreshold} below the mean throughput of the requests sent at
+ *       the best limit, for {@code regressionSamples} consecutive responses): the step halves and the next probe
+ *       starts from the best limit. Once the step reaches {@code minStep}, the limit is pinned at the best limit
+ *       ({@link State#CONVERGED}). Fewer consecutive drops, such as a single slow response, hold the limit
+ *       instead.</li>
  *   <li><b>Overload</b> (a request failed or an item was rejected with HTTP 429): the limit is multiplied by
  *       {@code decreaseFactor} and the hill climb restarts from the lower value, including from
  *       {@link State#CONVERGED}. Signals from requests sent before an earlier decrease are ignored, so a
@@ -77,8 +78,13 @@ public final class AdaptiveSizing implements SizingPolicy {
     private volatile long increases;
     private volatile long decreases;
     private long step;
-    // Consecutive responses more than dropThreshold below the best throughput
+    // Consecutive responses more than dropThreshold below the best limit's mean throughput
     private int belowCount;
+    // Throughput samples of the requests sent at the best limit and at the current limit
+    private double bestSum;
+    private long bestCount;
+    private double currentSum;
+    private long currentCount;
 
     /**
      * Creates an adaptive policy with default tuning.
@@ -162,6 +168,14 @@ public final class AdaptiveSizing implements SizingPolicy {
 
         double sample = sent * 1000.0 / response.took();
         throughput = ewmaAlpha * sample + (1 - ewmaAlpha) * throughput;
+        if (limit == best) {
+            bestSum += sample;
+            bestCount++;
+        }
+        if (limit == current) {
+            currentSum += sample;
+            currentCount++;
+        }
 
         if (state == State.CONVERGED) {
             // Stay converged until an overload signal resets the search
@@ -173,17 +187,19 @@ public final class AdaptiveSizing implements SizingPolicy {
             belowCount = 0;
             bestThroughput = throughput;
             best = current;
+            bestSum = currentSum;
+            bestCount = currentCount;
             long next = Math.min(current + step, max);
             if (next != current) {
                 logger.debug("adaptive sizing: throughput " + throughput + " improving, limit " + current + " -> " + next);
-                current = next;
+                setCurrent(next);
                 increases++;
                 state = State.CLIMBING;
             } else {
                 // Already at the maximum
                 state = State.HOLD;
             }
-        } else if (throughput < bestThroughput * (1 - dropThreshold)) {
+        } else if (throughput < bestMeanThroughput() * (1 - dropThreshold)) {
             if (++belowCount < regressionSamples) {
                 // Possibly a single slow response: hold until the drop persists
                 state = State.HOLD;
@@ -195,10 +211,12 @@ public final class AdaptiveSizing implements SizingPolicy {
             step = Math.max(minStep, step / 2);
             if (step <= minStep) {
                 current = best;
+                currentSum = bestSum;
+                currentCount = bestCount;
                 state = State.CONVERGED;
                 logger.debug("adaptive sizing: converged at limit " + best + ", throughput " + bestThroughput);
             } else {
-                current = Math.min(best + step, max);
+                setCurrent(Math.min(best + step, max));
                 state = State.CLIMBING;
                 logger.debug("adaptive sizing: throughput " + throughput + " regressed, limit -> " + current + ", step " + step);
             }
@@ -209,11 +227,28 @@ public final class AdaptiveSizing implements SizingPolicy {
         }
     }
 
+    private void setCurrent(long next) {
+        current = next;
+        currentSum = 0;
+        currentCount = 0;
+    }
+
+    /**
+     * The mean throughput of the requests sent at the best limit, used as the reference for regressions. The best
+     * throughput itself is the EWMA when the best limit was recorded, which is biased high: an improvement is
+     * declared precisely when the EWMA is high. Falls back to it until a request sent at the best limit completes.
+     */
+    private double bestMeanThroughput() {
+        return bestCount > 0 ? bestSum / bestCount : bestThroughput;
+    }
+
     private void decrease(String reason) {
         long next = Math.max(min, (long) (current * decreaseFactor));
         logger.debug("adaptive sizing: " + reason + ", limit " + current + " -> " + next);
-        current = next;
+        setCurrent(next);
         best = next;
+        bestSum = 0;
+        bestCount = 0;
         bestThroughput = 0;
         throughput = 0;
         step = Math.max(minStep, initialStep);
@@ -347,8 +382,8 @@ public final class AdaptiveSizing implements SizingPolicy {
         }
 
         /**
-         * Number of consecutive responses more than {@code dropThreshold} below the best throughput needed to
-         * count as a regression. Defaults to {@code 3}.
+         * Number of consecutive responses more than {@code dropThreshold} below the mean throughput at the best
+         * limit needed to count as a regression. Defaults to {@code 3}.
          */
         public AdaptiveSizingBuilder regressionSamples(int regressionSamples) {
             this.regressionSamples = regressionSamples;

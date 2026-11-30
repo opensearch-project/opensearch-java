@@ -155,6 +155,30 @@ public class AdaptiveSizingTest extends Assert {
     }
 
     @Test
+    public void regressionIsRelativeToTheMeanAtTheBestLimitNotThePeak() {
+        // alpha = 1: the EWMA is the last sample
+        AdaptiveSizing policy = AdaptiveSizing.builder(1000, 100_000).ewmaAlpha(1).build();
+
+        policy.afterBulk(1000, 1000, ok(10), null);        // 100k ops/s: best limit 1000 (peak 100k), limit -> 2000
+        assertEquals(2000, policy.limit());
+        policy.afterBulk(1000, 1000, ok(16), null);        // in-flight request at 1000: 62.5k, mean at best = 81.25k
+
+        // 76.9k at the new limit: below the peak by more than 10%, but within 10% of the mean at the best limit
+        for (int i = 0; i < 3; i++) {
+            policy.afterBulk(2000, 2000, ok(26), null);
+        }
+        assertEquals(0, policy.decreases());
+        assertEquals(2000, policy.limit());
+
+        // 50k, well below the mean: still a regression after 3 responses
+        for (int i = 0; i < 3; i++) {
+            policy.afterBulk(2000, 2000, ok(40), null);
+        }
+        assertEquals(1, policy.decreases());
+        assertEquals(1500, policy.limit());                // best (1000) + halved step (500)
+    }
+
+    @Test
     public void validation() {
         assertThrows(IllegalArgumentException.class, () -> new AdaptiveSizing(0, 10));
         assertThrows(IllegalArgumentException.class, () -> new AdaptiveSizing(10, 5));
