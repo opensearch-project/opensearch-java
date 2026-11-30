@@ -59,6 +59,13 @@ After every bulk response, the ingester computes the throughput of the request f
 
 Only one of `maxOperations` and `maxSize` can be adaptive; building an ingester with both throws `IllegalArgumentException`. When one is adaptive and the other is not set, the other one's default (5 MB for `maxSize`, 1000 for `maxOperations`) is disabled, so every request is sized by the adaptive threshold. If you set the other one explicitly, it still applies: whichever threshold is reached first flushes the request.
 
+Choose `max` with care, because requests may grow up to it:
+
+- The client holds up to `maxConcurrentRequests` in-flight requests plus the buffer being filled, so memory use can reach about `(maxConcurrentRequests + 1) × max` request size.
+- OpenSearch holds each request in memory while indexing it. Large requests count against indexing pressure (`indexing_pressure.memory.limit`, 10% of the heap by default) and are rejected with HTTP 429 when it is exceeded.
+- A request larger than `http.max_content_length` (100 MB by default) is rejected as a whole with HTTP 413. Its operations are not indexed and not retried. The limit is decreased, but it may climb back to the same size.
+- A number of operations does not bound the size in bytes. With large documents, `maxOperations(initial, max)` can produce requests of hundreds of MB: prefer `maxSize(initial, max)`, or keep `max` times the document size well below these limits.
+
 The two-argument form uses `AdaptiveSizing` with default tuning. Use `AdaptiveSizing.builder(initial, max)` to change the tuning, or implement `SizingPolicy` to provide your own algorithm:
 
 ```java

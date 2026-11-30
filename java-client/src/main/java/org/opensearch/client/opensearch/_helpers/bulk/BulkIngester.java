@@ -824,6 +824,15 @@ public class BulkIngester<Context> implements AutoCloseable {
          * Only one of {@code maxOperations} and {@code maxSize} can be adaptive. If the other one is not set,
          * its default is disabled so that every request is sized by the adaptive threshold; if it is set
          * explicitly, whichever threshold is reached first flushes the request.
+         * <p>
+         * Choose {@code max} with care: requests may grow up to it. The client holds up to
+         * {@code maxConcurrentRequests} in-flight requests plus the buffer being filled, and OpenSearch holds
+         * each request in memory while indexing it. Too large a value can exhaust the client heap, trigger
+         * 429 rejections from indexing pressure, or exceed {@code http.max_content_length} (100 MB by default),
+         * which rejects the whole request with HTTP 413. Operations of a rejected request are not indexed and
+         * not retried; the limit is decreased but may climb back to the same size. A number of operations does
+         * not bound the size in bytes: with large documents, prefer {@link #maxSize(long, long)}, or keep
+         * {@code max} times the document size well below these limits.
          *
          * @throws IllegalArgumentException if {@code initial < 1} or {@code max < initial}.
          */
@@ -869,6 +878,14 @@ public class BulkIngester<Context> implements AutoCloseable {
          * Only one of {@code maxOperations} and {@code maxSize} can be adaptive. If the other one is not set,
          * its default is disabled so that every request is sized by the adaptive threshold; if it is set
          * explicitly, whichever threshold is reached first flushes the request.
+         * <p>
+         * Choose {@code max} with care: requests may grow up to it. The client holds up to
+         * {@code maxConcurrentRequests} in-flight requests plus the buffer being filled, and OpenSearch holds
+         * each request in memory while indexing it. Too large a value can exhaust the client heap, trigger
+         * 429 rejections from indexing pressure, or exceed {@code http.max_content_length} (100 MB by default),
+         * which rejects the whole request with HTTP 413. Operations of a rejected request are not indexed and
+         * not retried; the limit is decreased but may climb back to the same size. Keep {@code max} well below
+         * {@code http.max_content_length}.
          *
          * @throws IllegalArgumentException if {@code initial < 1} or {@code max < initial}.
          */
