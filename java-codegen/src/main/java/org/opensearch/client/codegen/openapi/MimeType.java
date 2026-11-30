@@ -21,7 +21,7 @@ public enum MimeType {
     Smile("application/smile"),
     TextPlain("text/plain"),
     Yaml("application/yaml"),
-    ImageXIcon("image/x-icon");
+    ImageIcon("image/x-icon");
 
     private static final Map<String, MimeType> VALUES = Maps.createLookupOf(values(), MimeType::toString);
 
