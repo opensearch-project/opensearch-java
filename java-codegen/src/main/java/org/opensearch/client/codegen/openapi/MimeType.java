@@ -20,7 +20,8 @@ public enum MimeType {
     NdJson("application/x-ndjson"),
     Smile("application/smile"),
     TextPlain("text/plain"),
-    Yaml("application/yaml");
+    Yaml("application/yaml"),
+    ImageIcon("image/x-icon");
 
     private static final Map<String, MimeType> VALUES = Maps.createLookupOf(values(), MimeType::toString);
 
