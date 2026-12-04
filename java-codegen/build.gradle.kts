@@ -24,7 +24,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.0")
+        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.1")
     }
 }
 
