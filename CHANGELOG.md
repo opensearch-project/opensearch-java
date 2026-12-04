@@ -27,6 +27,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Restore the typed buckets of the `terms` aggregates (`StringTermsAggregate` etc. extended `TermsAggregateBase<JsonData>` since the October regeneration) by binding a generic type parameter from the narrowed union branch of an instantiation; `TermsBucketBase` regains `doc_count_error_upper_bound` ([#2302](https://github.com/opensearch-project/opensearch-java/issues/2302))
 - Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
 - Make `AwsSdk2Transport` and the gRPC `GrpcSigV4Interceptor` work with AWS SDK versions older than 2.26.0, where they failed with `NoSuchMethodError: ContentStreamProvider.fromByteArrayUnsafe`, and document the supported AWS SDK versions ([#2339](https://github.com/opensearch-project/opensearch-java/issues/2339))
+- Keep unions labeled `x-union-kind: presence` (e.g. `TermsLookup`'s "exactly one of `id` or `query`") as plain classes in the code generator instead of generating tagged unions from them ([#2345](https://github.com/opensearch-project/opensearch-java/pull/2345))
 
 ### Security
 
