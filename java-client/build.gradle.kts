@@ -272,7 +272,7 @@ dependencies {
 
     // EPL-2.0 OR BSD-3-Clause
     // https://eclipse-ee4j.github.io/yasson/
-    implementation("org.eclipse", "yasson", "2.0.2")
+    implementation("org.eclipse.yasson", "yasson", "2.0.5")
 
     // https://github.com/classgraph/classgraph
     testImplementation("io.github.classgraph:classgraph:5.0.0")
