@@ -9,6 +9,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Extend MimeType with `image/x-icon` ([#2342](https://github.com/opensearch-project/opensearch-java/issues/2342))⁠
 
 ### Dependencies
+- Bump Yasson to 2.0.5 ([#2361](https://github.com/opensearch-project/opensearch-java/pull/2361))
 
 ### Changed
 
