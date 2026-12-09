@@ -371,7 +371,11 @@ public class GetAgenticMemoryResponse
             generator.writeKey("memory_embedding");
             generator.writeStartArray();
             for (Double item0 : this.memoryEmbedding) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -385,7 +389,11 @@ public class GetAgenticMemoryResponse
             generator.writeKey("messages");
             generator.writeStartArray();
             for (Message item0 : this.messages) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -239,7 +239,11 @@ public class MultiTermsAggregationFields
         generator.writeKey("terms");
         generator.writeStartArray();
         for (MultiTermLookup item0 : this.terms) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

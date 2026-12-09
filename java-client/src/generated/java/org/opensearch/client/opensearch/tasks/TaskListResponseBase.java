@@ -130,7 +130,11 @@ public abstract class TaskListResponseBase implements PlainJsonSerializable {
             generator.writeKey("node_failures");
             generator.writeStartArray();
             for (ErrorCause item0 : this.nodeFailures) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -149,7 +153,11 @@ public abstract class TaskListResponseBase implements PlainJsonSerializable {
             generator.writeKey("task_failures");
             generator.writeStartArray();
             for (TaskFailure item0 : this.taskFailures) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

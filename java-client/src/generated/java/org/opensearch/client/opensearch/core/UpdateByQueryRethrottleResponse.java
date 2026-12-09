@@ -117,7 +117,11 @@ public class UpdateByQueryRethrottleResponse
             generator.writeKey("node_failures");
             generator.writeStartArray();
             for (ErrorCause item0 : this.nodeFailures) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

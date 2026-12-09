@@ -114,7 +114,11 @@ public class FetchProfileDebug implements PlainJsonSerializable, ToCopyableBuild
             generator.writeKey("stored_fields");
             generator.writeStartArray();
             for (String item0 : this.storedFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

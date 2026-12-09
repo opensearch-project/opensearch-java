@@ -231,7 +231,11 @@ public final class PredictModelRequest extends RequestBase
             generator.writeKey("text_docs");
             generator.writeStartArray();
             for (String item0 : this.textDocs) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

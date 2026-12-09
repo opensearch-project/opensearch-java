@@ -162,7 +162,11 @@ public class ClusterJvm implements PlainJsonSerializable, ToCopyableBuilder<Clus
             generator.writeKey("versions");
             generator.writeStartArray();
             for (ClusterJvmVersion item0 : this.versions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

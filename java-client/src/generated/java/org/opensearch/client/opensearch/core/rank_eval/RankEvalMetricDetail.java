@@ -145,7 +145,11 @@ public class RankEvalMetricDetail implements PlainJsonSerializable, ToCopyableBu
         generator.writeKey("hits");
         generator.writeStartArray();
         for (RankEvalHitItem item0 : this.hits) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
@@ -168,7 +172,11 @@ public class RankEvalMetricDetail implements PlainJsonSerializable, ToCopyableBu
         generator.writeKey("unrated_docs");
         generator.writeStartArray();
         for (UnratedDocument item0 : this.unratedDocs) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

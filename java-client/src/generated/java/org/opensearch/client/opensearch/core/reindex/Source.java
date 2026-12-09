@@ -175,7 +175,11 @@ public class Source implements PlainJsonSerializable, ToCopyableBuilder<Source.B
         generator.writeKey("index");
         generator.writeStartArray();
         for (String item0 : this.index) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 
@@ -203,7 +207,11 @@ public class Source implements PlainJsonSerializable, ToCopyableBuilder<Source.B
             generator.writeKey("sort");
             generator.writeStartArray();
             for (SortOptions item0 : this.sort) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -212,7 +220,11 @@ public class Source implements PlainJsonSerializable, ToCopyableBuilder<Source.B
             generator.writeKey("_source");
             generator.writeStartArray();
             for (String item0 : this.sourceFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

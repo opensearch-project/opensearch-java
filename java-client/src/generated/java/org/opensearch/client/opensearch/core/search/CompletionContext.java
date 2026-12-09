@@ -154,7 +154,11 @@ public class CompletionContext implements PlainJsonSerializable, ToCopyableBuild
             generator.writeKey("neighbours");
             generator.writeStartArray();
             for (GeoHashPrecision item0 : this.neighbours) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

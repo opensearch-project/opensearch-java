@@ -116,7 +116,11 @@ public class MultiTermsBucket extends MultiBucketBase implements ToCopyableBuild
         generator.writeKey("key");
         generator.writeStartArray();
         for (FieldValue item0 : this.key) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

@@ -114,7 +114,11 @@ public class InputQuery implements PlainJsonSerializable, ToCopyableBuilder<Inpu
             generator.writeKey("_source");
             generator.writeStartArray();
             for (String item0 : this.source) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

@@ -155,7 +155,11 @@ public class DateProcessor extends ProcessorBase implements ProcessorVariant, To
         generator.writeKey("formats");
         generator.writeStartArray();
         for (String item0 : this.formats) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

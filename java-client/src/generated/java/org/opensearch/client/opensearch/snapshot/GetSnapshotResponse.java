@@ -94,7 +94,11 @@ public class GetSnapshotResponse implements PlainJsonSerializable, ToCopyableBui
         generator.writeKey("snapshots");
         generator.writeStartArray();
         for (SnapshotInfo item0 : this.snapshots) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

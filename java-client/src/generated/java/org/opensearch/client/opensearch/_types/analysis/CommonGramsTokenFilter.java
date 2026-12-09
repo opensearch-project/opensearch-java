@@ -135,7 +135,11 @@ public class CommonGramsTokenFilter extends TokenFilterBase
             generator.writeKey("common_words");
             generator.writeStartArray();
             for (String item0 : this.commonWords) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

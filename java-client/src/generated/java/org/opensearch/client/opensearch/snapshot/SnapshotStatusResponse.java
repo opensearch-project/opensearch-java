@@ -97,7 +97,11 @@ public class SnapshotStatusResponse
         generator.writeKey("snapshots");
         generator.writeStartArray();
         for (SnapshotStatus item0 : this.snapshots) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

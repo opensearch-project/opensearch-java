@@ -134,7 +134,11 @@ public class ReservedSize implements PlainJsonSerializable, ToCopyableBuilder<Re
         generator.writeKey("shards");
         generator.writeStartArray();
         for (String item0 : this.shards) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

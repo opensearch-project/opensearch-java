@@ -97,7 +97,11 @@ public class BucketMetricValueAggregate extends SingleMetricAggregateBase
         generator.writeKey("keys");
         generator.writeStartArray();
         for (String item0 : this.keys) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
     }

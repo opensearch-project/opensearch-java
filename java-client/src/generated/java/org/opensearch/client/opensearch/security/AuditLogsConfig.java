@@ -241,7 +241,11 @@ public class AuditLogsConfig implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("disabled_categories");
             generator.writeStartArray();
             for (String item0 : this.disabledCategories) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -250,7 +254,11 @@ public class AuditLogsConfig implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("disabled_rest_categories");
             generator.writeStartArray();
             for (String item0 : this.disabledRestCategories) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -259,7 +267,11 @@ public class AuditLogsConfig implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("disabled_transport_categories");
             generator.writeStartArray();
             for (String item0 : this.disabledTransportCategories) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -283,7 +295,11 @@ public class AuditLogsConfig implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("ignore_headers");
             generator.writeStartArray();
             for (String item0 : this.ignoreHeaders) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -292,7 +308,11 @@ public class AuditLogsConfig implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("ignore_requests");
             generator.writeStartArray();
             for (String item0 : this.ignoreRequests) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -301,7 +321,11 @@ public class AuditLogsConfig implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("ignore_url_params");
             generator.writeStartArray();
             for (String item0 : this.ignoreUrlParams) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -310,7 +334,11 @@ public class AuditLogsConfig implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("ignore_users");
             generator.writeStartArray();
             for (String item0 : this.ignoreUsers) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

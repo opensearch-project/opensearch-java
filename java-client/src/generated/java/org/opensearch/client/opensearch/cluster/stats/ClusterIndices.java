@@ -279,7 +279,11 @@ public class ClusterIndices implements PlainJsonSerializable, ToCopyableBuilder<
             generator.writeKey("versions");
             generator.writeStartArray();
             for (IndicesVersions item0 : this.versions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -94,7 +94,11 @@ public class RerankContext implements PlainJsonSerializable, ToCopyableBuilder<R
         generator.writeKey("document_fields");
         generator.writeStartArray();
         for (String item0 : this.documentFields) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
     }

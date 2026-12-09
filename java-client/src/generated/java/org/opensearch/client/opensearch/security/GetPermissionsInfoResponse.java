@@ -146,7 +146,11 @@ public class GetPermissionsInfoResponse
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (String item1 : item0.getValue()) {
-                        generator.write(item1);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
                     }
                 }
                 generator.writeEnd();

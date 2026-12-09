@@ -190,7 +190,11 @@ public class FieldCapability implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("indices");
             generator.writeStartArray();
             for (String item0 : this.indices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -203,7 +207,11 @@ public class FieldCapability implements PlainJsonSerializable, ToCopyableBuilder
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (String item1 : item0.getValue()) {
-                        generator.write(item1);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
                     }
                 }
                 generator.writeEnd();
@@ -220,7 +228,11 @@ public class FieldCapability implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("non_aggregatable_indices");
             generator.writeStartArray();
             for (String item0 : this.nonAggregatableIndices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -229,7 +241,11 @@ public class FieldCapability implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("non_searchable_indices");
             generator.writeStartArray();
             for (String item0 : this.nonSearchableIndices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

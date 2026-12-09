@@ -271,7 +271,11 @@ public final class CreateSnapshotRequest extends RequestBase
             generator.writeKey("feature_states");
             generator.writeStartArray();
             for (String item0 : this.featureStates) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -290,7 +294,11 @@ public final class CreateSnapshotRequest extends RequestBase
             generator.writeKey("indices");
             generator.writeStartArray();
             for (String item0 : this.indices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

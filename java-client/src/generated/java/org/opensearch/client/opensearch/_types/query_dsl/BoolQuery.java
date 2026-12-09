@@ -178,7 +178,11 @@ public class BoolQuery extends QueryBase implements QueryVariant, ToCopyableBuil
             generator.writeKey("filter");
             generator.writeStartArray();
             for (Query item0 : this.filter) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -192,7 +196,11 @@ public class BoolQuery extends QueryBase implements QueryVariant, ToCopyableBuil
             generator.writeKey("must");
             generator.writeStartArray();
             for (Query item0 : this.must) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -201,7 +209,11 @@ public class BoolQuery extends QueryBase implements QueryVariant, ToCopyableBuil
             generator.writeKey("must_not");
             generator.writeStartArray();
             for (Query item0 : this.mustNot) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -210,7 +222,11 @@ public class BoolQuery extends QueryBase implements QueryVariant, ToCopyableBuil
             generator.writeKey("should");
             generator.writeStartArray();
             for (Query item0 : this.should) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

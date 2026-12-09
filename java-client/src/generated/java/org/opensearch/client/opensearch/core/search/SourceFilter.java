@@ -109,7 +109,11 @@ public class SourceFilter implements PlainJsonSerializable, ToCopyableBuilder<So
             generator.writeKey("excludes");
             generator.writeStartArray();
             for (String item0 : this.excludes) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -118,7 +122,11 @@ public class SourceFilter implements PlainJsonSerializable, ToCopyableBuilder<So
             generator.writeKey("includes");
             generator.writeStartArray();
             for (String item0 : this.includes) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

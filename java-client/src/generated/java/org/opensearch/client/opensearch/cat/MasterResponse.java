@@ -85,7 +85,11 @@ public class MasterResponse implements PlainJsonSerializable, ToCopyableBuilder<
     public void serialize(JsonGenerator generator, JsonpMapper mapper) {
         generator.writeStartArray();
         for (MasterRecord item0 : this.valueBody) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

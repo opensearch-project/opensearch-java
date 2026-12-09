@@ -60,7 +60,11 @@ public class GetAllToolsResponse implements PlainJsonSerializable, ToCopyableBui
     public void serialize(JsonGenerator generator, JsonpMapper mapper) {
         generator.writeStartArray();
         for (Tool item0 : this.valueBody) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

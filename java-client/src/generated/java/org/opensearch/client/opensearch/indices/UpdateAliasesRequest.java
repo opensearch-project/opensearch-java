@@ -162,7 +162,11 @@ public final class UpdateAliasesRequest extends RequestBase
             generator.writeKey("actions");
             generator.writeStartArray();
             for (Action item0 : this.actions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

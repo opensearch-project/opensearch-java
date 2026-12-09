@@ -100,7 +100,11 @@ public class RecoveryStatus implements PlainJsonSerializable, ToCopyableBuilder<
         generator.writeKey("shards");
         generator.writeStartArray();
         for (ShardRecovery item0 : this.shards) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

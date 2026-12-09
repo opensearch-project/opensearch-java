@@ -135,7 +135,11 @@ public class Parameters implements PlainJsonSerializable, ToCopyableBuilder<Para
             generator.writeKey("messages");
             generator.writeStartArray();
             for (Messages item0 : this.messages) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

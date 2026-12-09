@@ -92,7 +92,11 @@ public class PhraseSuggest extends SuggestBase implements SuggestVariant, ToCopy
         generator.writeKey("options");
         generator.writeStartArray();
         for (PhraseSuggestOption item0 : this.options) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

@@ -211,7 +211,11 @@ public final class RankEvalRequest extends RequestBase
         generator.writeKey("requests");
         generator.writeStartArray();
         for (RankEvalRequestItem item0 : this.requests) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

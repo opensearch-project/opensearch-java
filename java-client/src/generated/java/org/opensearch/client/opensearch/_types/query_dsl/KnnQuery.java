@@ -245,7 +245,11 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
         generator.writeKey("vector");
         generator.writeStartArray();
         for (Float item0 : this.vector) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
         generator.writeEnd();

@@ -363,7 +363,11 @@ public class GetDashboardsInfoResponse
             generator.writeKey("preferred_tenants");
             generator.writeStartArray();
             for (String item0 : this.preferredTenants) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -382,7 +386,11 @@ public class GetDashboardsInfoResponse
             generator.writeKey("sign_in_options");
             generator.writeStartArray();
             for (String item0 : this.signInOptions) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

@@ -248,7 +248,11 @@ public final class PutPipelineRequest extends RequestBase
             generator.writeKey("on_failure");
             generator.writeStartArray();
             for (Processor item0 : this.onFailure) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -257,7 +261,11 @@ public final class PutPipelineRequest extends RequestBase
             generator.writeKey("processors");
             generator.writeStartArray();
             for (Processor item0 : this.processors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

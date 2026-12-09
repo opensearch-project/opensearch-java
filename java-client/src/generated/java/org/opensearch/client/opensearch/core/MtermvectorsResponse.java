@@ -95,7 +95,11 @@ public class MtermvectorsResponse implements PlainJsonSerializable, ToCopyableBu
         generator.writeKey("docs");
         generator.writeStartArray();
         for (MultiTermVectorsResult item0 : this.docs) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

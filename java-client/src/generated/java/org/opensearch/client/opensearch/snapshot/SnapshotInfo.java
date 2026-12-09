@@ -389,7 +389,11 @@ public class SnapshotInfo implements PlainJsonSerializable, ToCopyableBuilder<Sn
             generator.writeKey("data_streams");
             generator.writeStartArray();
             for (String item0 : this.dataStreams) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -418,7 +422,11 @@ public class SnapshotInfo implements PlainJsonSerializable, ToCopyableBuilder<Sn
             generator.writeKey("failures");
             generator.writeStartArray();
             for (SnapshotShardFailure item0 : this.failures) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -432,7 +440,11 @@ public class SnapshotInfo implements PlainJsonSerializable, ToCopyableBuilder<Sn
             generator.writeKey("indices");
             generator.writeStartArray();
             for (String item0 : this.indices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

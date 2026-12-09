@@ -127,7 +127,11 @@ public class ConfigUpgradePerformResponse
                     generator.writeStartArray();
                     if (item1.getValue() != null) {
                         for (String item2 : item1.getValue()) {
-                            generator.write(item2);
+                            if (item2 == null) {
+                                generator.writeNull();
+                            } else {
+                                generator.write(item2);
+                            }
                         }
                     }
                     generator.writeEnd();

@@ -148,7 +148,11 @@ public class NodeInfoPath implements PlainJsonSerializable, ToCopyableBuilder<No
             generator.writeKey("data");
             generator.writeStartArray();
             for (String item0 : this.data) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -163,7 +167,11 @@ public class NodeInfoPath implements PlainJsonSerializable, ToCopyableBuilder<No
             generator.writeKey("repo");
             generator.writeStartArray();
             for (String item0 : this.repo) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

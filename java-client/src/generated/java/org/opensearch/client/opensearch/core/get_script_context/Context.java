@@ -106,7 +106,11 @@ public class Context implements PlainJsonSerializable, ToCopyableBuilder<Context
         generator.writeKey("methods");
         generator.writeStartArray();
         for (ContextMethod item0 : this.methods) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

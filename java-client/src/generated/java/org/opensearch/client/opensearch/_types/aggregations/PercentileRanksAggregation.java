@@ -149,7 +149,11 @@ public class PercentileRanksAggregation extends FormatMetricAggregationBase
             generator.writeKey("values");
             generator.writeStartArray();
             for (Double item0 : this.values) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

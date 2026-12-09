@@ -166,7 +166,11 @@ public abstract class ProcessorBase implements PlainJsonSerializable {
             generator.writeKey("on_failure");
             generator.writeStartArray();
             for (Processor item0 : this.onFailure) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

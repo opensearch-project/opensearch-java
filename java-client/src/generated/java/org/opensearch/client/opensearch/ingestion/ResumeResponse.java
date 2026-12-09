@@ -151,7 +151,11 @@ public class ResumeResponse implements PlainJsonSerializable, ToCopyableBuilder<
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (IngestionStateShardFailure item1 : item0.getValue()) {
-                        item1.serialize(generator, mapper);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            item1.serialize(generator, mapper);
+                        }
                     }
                 }
                 generator.writeEnd();

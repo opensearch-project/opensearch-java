@@ -128,7 +128,11 @@ public class PredictModelOutput implements PlainJsonSerializable, ToCopyableBuil
         generator.writeKey("data");
         generator.writeStartArray();
         for (Double item0 : this.data) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 
@@ -146,7 +150,11 @@ public class PredictModelOutput implements PlainJsonSerializable, ToCopyableBuil
             generator.writeKey("shape");
             generator.writeStartArray();
             for (Long item0 : this.shape) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

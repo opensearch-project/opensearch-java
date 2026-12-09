@@ -130,7 +130,11 @@ public class FieldCollapse implements PlainJsonSerializable, ToCopyableBuilder<F
             generator.writeKey("inner_hits");
             generator.writeStartArray();
             for (InnerHits item0 : this.innerHits) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

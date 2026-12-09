@@ -97,7 +97,11 @@ public class ExecuteAgentResponse implements PlainJsonSerializable, ToCopyableBu
             generator.writeKey("inference_results");
             generator.writeStartArray();
             for (InferenceResults item0 : this.inferenceResults) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

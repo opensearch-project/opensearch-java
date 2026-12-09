@@ -73,7 +73,11 @@ public class PredictModelResponse implements PlainJsonSerializable, ToCopyableBu
             generator.writeKey("inference_results");
             generator.writeStartArray();
             for (PredictModelResult item0 : this.inferenceResults) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

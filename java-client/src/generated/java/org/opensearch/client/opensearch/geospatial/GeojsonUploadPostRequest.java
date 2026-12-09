@@ -160,7 +160,11 @@ public final class GeojsonUploadPostRequest extends RequestBase
         generator.writeKey("data");
         generator.writeStartArray();
         for (GeoJSONData item0 : this.data) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

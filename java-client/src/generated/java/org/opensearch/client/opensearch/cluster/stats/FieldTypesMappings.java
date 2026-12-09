@@ -97,7 +97,11 @@ public class FieldTypesMappings implements PlainJsonSerializable, ToCopyableBuil
         generator.writeKey("field_types");
         generator.writeStartArray();
         for (FieldTypes item0 : this.fieldTypes) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

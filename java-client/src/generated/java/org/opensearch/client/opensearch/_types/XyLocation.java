@@ -138,7 +138,11 @@ public class XyLocation implements TaggedUnion<XyLocation.Kind, Object>, PlainJs
                 case Coords:
                     generator.writeStartArray();
                     for (Double item0 : ((List<Double>) this._value)) {
-                        generator.write(item0);
+                        if (item0 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item0);
+                        }
                     }
                     generator.writeEnd();
                     break;

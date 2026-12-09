@@ -307,7 +307,11 @@ public class ClusterNodes implements PlainJsonSerializable, ToCopyableBuilder<Cl
             generator.writeKey("packaging_types");
             generator.writeStartArray();
             for (NodePackagingType item0 : this.packagingTypes) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -316,7 +320,11 @@ public class ClusterNodes implements PlainJsonSerializable, ToCopyableBuilder<Cl
             generator.writeKey("plugins");
             generator.writeStartArray();
             for (PluginStats item0 : this.plugins) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -330,7 +338,11 @@ public class ClusterNodes implements PlainJsonSerializable, ToCopyableBuilder<Cl
             generator.writeKey("versions");
             generator.writeStartArray();
             for (String item0 : this.versions) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

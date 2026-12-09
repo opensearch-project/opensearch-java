@@ -115,7 +115,11 @@ public class CharGroupTokenizer extends TokenizerBase
         generator.writeKey("tokenize_on_chars");
         generator.writeStartArray();
         for (String item0 : this.tokenizeOnChars) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
     }

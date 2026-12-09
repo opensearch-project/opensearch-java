@@ -136,7 +136,11 @@ public class IndexSegmentSort implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("field");
             generator.writeStartArray();
             for (String item0 : this.field) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -145,7 +149,11 @@ public class IndexSegmentSort implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("missing");
             generator.writeStartArray();
             for (SegmentSortMissing item0 : this.missing) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -154,7 +162,11 @@ public class IndexSegmentSort implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("mode");
             generator.writeStartArray();
             for (SegmentSortMode item0 : this.mode) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -163,7 +175,11 @@ public class IndexSegmentSort implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("order");
             generator.writeStartArray();
             for (SegmentSortOrder item0 : this.order) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

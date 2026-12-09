@@ -141,7 +141,11 @@ public class ValidateQueryResponse
             generator.writeKey("explanations");
             generator.writeStartArray();
             for (IndicesValidationExplanation item0 : this.explanations) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

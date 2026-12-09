@@ -1017,7 +1017,11 @@ public final class SearchRequest extends RequestBase
             generator.writeKey("docvalue_fields");
             generator.writeStartArray();
             for (FieldAndFormat item0 : this.docvalueFields) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -1041,7 +1045,11 @@ public final class SearchRequest extends RequestBase
             generator.writeKey("fields");
             generator.writeStartArray();
             for (FieldAndFormat item0 : this.fields) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -1101,7 +1109,11 @@ public final class SearchRequest extends RequestBase
             generator.writeKey("rescore");
             generator.writeStartArray();
             for (Rescore item0 : this.rescore) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -1120,7 +1132,11 @@ public final class SearchRequest extends RequestBase
             generator.writeKey("search_after");
             generator.writeStartArray();
             for (FieldValue item0 : this.searchAfter) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -1149,7 +1165,11 @@ public final class SearchRequest extends RequestBase
             generator.writeKey("sort");
             generator.writeStartArray();
             for (SortOptions item0 : this.sort) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -1163,7 +1183,11 @@ public final class SearchRequest extends RequestBase
             generator.writeKey("stats");
             generator.writeStartArray();
             for (String item0 : this.stats) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -1172,7 +1196,11 @@ public final class SearchRequest extends RequestBase
             generator.writeKey("stored_fields");
             generator.writeStartArray();
             for (String item0 : this.storedFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

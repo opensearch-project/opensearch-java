@@ -138,11 +138,19 @@ public class SearchShardsResponse implements PlainJsonSerializable, ToCopyableBu
         generator.writeKey("shards");
         generator.writeStartArray();
         for (List<NodeShard> item0 : this.shards) {
-            generator.writeStartArray();
-            for (NodeShard item1 : item0) {
-                item1.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.writeStartArray();
+                for (NodeShard item1 : item0) {
+                    if (item1 == null) {
+                        generator.writeNull();
+                    } else {
+                        item1.serialize(generator, mapper);
+                    }
+                }
+                generator.writeEnd();
             }
-            generator.writeEnd();
         }
         generator.writeEnd();
     }

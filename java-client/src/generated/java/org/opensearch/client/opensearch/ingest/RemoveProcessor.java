@@ -113,7 +113,11 @@ public class RemoveProcessor extends ProcessorBase
         generator.writeKey("field");
         generator.writeStartArray();
         for (String item0 : this.field) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

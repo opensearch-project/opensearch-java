@@ -202,56 +202,88 @@ public class CharFilterTypes implements PlainJsonSerializable, ToCopyableBuilder
         generator.writeKey("analyzer_types");
         generator.writeStartArray();
         for (FieldTypes item0 : this.analyzerTypes) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("built_in_analyzers");
         generator.writeStartArray();
         for (FieldTypes item0 : this.builtInAnalyzers) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("built_in_char_filters");
         generator.writeStartArray();
         for (FieldTypes item0 : this.builtInCharFilters) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("built_in_filters");
         generator.writeStartArray();
         for (FieldTypes item0 : this.builtInFilters) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("built_in_tokenizers");
         generator.writeStartArray();
         for (FieldTypes item0 : this.builtInTokenizers) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("char_filter_types");
         generator.writeStartArray();
         for (FieldTypes item0 : this.charFilterTypes) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("filter_types");
         generator.writeStartArray();
         for (FieldTypes item0 : this.filterTypes) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("tokenizer_types");
         generator.writeStartArray();
         for (FieldTypes item0 : this.tokenizerTypes) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

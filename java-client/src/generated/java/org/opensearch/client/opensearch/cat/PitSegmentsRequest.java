@@ -123,7 +123,11 @@ public final class PitSegmentsRequest extends CatRequestBase
         generator.writeKey("pit_id");
         generator.writeStartArray();
         for (String item0 : this.pitId) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
     }

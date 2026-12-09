@@ -147,7 +147,11 @@ public class IndicesStats implements PlainJsonSerializable, ToCopyableBuilder<In
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (IndexShardStats item1 : item0.getValue()) {
-                        item1.serialize(generator, mapper);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            item1.serialize(generator, mapper);
+                        }
                     }
                 }
                 generator.writeEnd();

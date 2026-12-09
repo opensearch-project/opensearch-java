@@ -98,7 +98,11 @@ public class GetScriptContextResponse
         generator.writeKey("contexts");
         generator.writeStartArray();
         for (Context item0 : this.contexts) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

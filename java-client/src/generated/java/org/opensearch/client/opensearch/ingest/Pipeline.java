@@ -171,7 +171,11 @@ public class Pipeline implements PlainJsonSerializable, ToCopyableBuilder<Pipeli
             generator.writeKey("on_failure");
             generator.writeStartArray();
             for (Processor item0 : this.onFailure) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -180,7 +184,11 @@ public class Pipeline implements PlainJsonSerializable, ToCopyableBuilder<Pipeli
             generator.writeKey("processors");
             generator.writeStartArray();
             for (Processor item0 : this.processors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

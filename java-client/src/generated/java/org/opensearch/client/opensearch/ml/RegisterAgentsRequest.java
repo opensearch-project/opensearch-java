@@ -197,7 +197,11 @@ public final class RegisterAgentsRequest extends RequestBase
             generator.writeKey("tools");
             generator.writeStartArray();
             for (ToolItems item0 : this.tools) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -144,7 +144,11 @@ public class RemoveIndexAction
             generator.writeKey("indices");
             generator.writeStartArray();
             for (String item0 : this.indices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

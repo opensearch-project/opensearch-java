@@ -136,7 +136,11 @@ public class TermsQueryField implements TaggedUnion<TermsQueryField.Kind, Object
                 case Value:
                     generator.writeStartArray();
                     for (FieldValue item0 : ((List<FieldValue>) this._value)) {
-                        item0.serialize(generator, mapper);
+                        if (item0 == null) {
+                            generator.writeNull();
+                        } else {
+                            item0.serialize(generator, mapper);
+                        }
                     }
                     generator.writeEnd();
                     break;

@@ -157,7 +157,11 @@ public class BucketsPath implements TaggedUnion<BucketsPath.Kind, Object>, Plain
                 case Array:
                     generator.writeStartArray();
                     for (String item0 : ((List<String>) this._value)) {
-                        generator.write(item0);
+                        if (item0 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item0);
+                        }
                     }
                     generator.writeEnd();
                     break;

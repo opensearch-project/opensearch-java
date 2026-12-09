@@ -275,7 +275,11 @@ public abstract class SearchResult<TDocument> implements PlainJsonSerializable {
             generator.writeKey("processor_results");
             generator.writeStartArray();
             for (ProcessorExecutionDetail item0 : this.processorResults) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

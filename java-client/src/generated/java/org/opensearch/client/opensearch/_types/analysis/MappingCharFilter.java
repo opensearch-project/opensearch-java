@@ -111,7 +111,11 @@ public class MappingCharFilter extends CharFilterBase
             generator.writeKey("mappings");
             generator.writeStartArray();
             for (String item0 : this.mappings) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

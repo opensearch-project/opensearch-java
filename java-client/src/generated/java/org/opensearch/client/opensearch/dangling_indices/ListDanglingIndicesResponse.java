@@ -109,7 +109,11 @@ public class ListDanglingIndicesResponse extends NodesResponseBase
         generator.writeKey("dangling_indices");
         generator.writeStartArray();
         for (DanglingIndex item0 : this.danglingIndices) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

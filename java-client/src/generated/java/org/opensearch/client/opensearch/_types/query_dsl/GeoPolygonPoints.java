@@ -95,7 +95,11 @@ public class GeoPolygonPoints implements PlainJsonSerializable, ToCopyableBuilde
         generator.writeKey("points");
         generator.writeStartArray();
         for (GeoLocation item0 : this.points) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

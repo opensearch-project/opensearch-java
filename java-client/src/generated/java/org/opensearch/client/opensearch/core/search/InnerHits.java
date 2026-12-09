@@ -292,7 +292,11 @@ public class InnerHits implements PlainJsonSerializable, ToCopyableBuilder<Inner
             generator.writeKey("docvalue_fields");
             generator.writeStartArray();
             for (FieldAndFormat item0 : this.docvalueFields) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -306,7 +310,11 @@ public class InnerHits implements PlainJsonSerializable, ToCopyableBuilder<Inner
             generator.writeKey("fields");
             generator.writeStartArray();
             for (FieldAndFormat item0 : this.fields) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -355,7 +363,11 @@ public class InnerHits implements PlainJsonSerializable, ToCopyableBuilder<Inner
             generator.writeKey("sort");
             generator.writeStartArray();
             for (SortOptions item0 : this.sort) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -369,7 +381,11 @@ public class InnerHits implements PlainJsonSerializable, ToCopyableBuilder<Inner
             generator.writeKey("stored_fields");
             generator.writeStartArray();
             for (String item0 : this.storedFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

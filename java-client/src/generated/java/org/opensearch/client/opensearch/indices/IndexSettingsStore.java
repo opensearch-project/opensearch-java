@@ -221,7 +221,11 @@ public class IndexSettingsStore implements PlainJsonSerializable, ToCopyableBuil
             generator.writeKey("preload");
             generator.writeStartArray();
             for (String item0 : this.preload) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

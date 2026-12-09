@@ -369,7 +369,11 @@ public class Hit<TDocument> implements PlainJsonSerializable, ToCopyableBuilder<
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (String item1 : item0.getValue()) {
-                        generator.write(item1);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
                     }
                 }
                 generator.writeEnd();
@@ -386,7 +390,11 @@ public class Hit<TDocument> implements PlainJsonSerializable, ToCopyableBuilder<
             generator.writeKey("_ignored");
             generator.writeStartArray();
             for (String item0 : this.ignored) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -399,7 +407,11 @@ public class Hit<TDocument> implements PlainJsonSerializable, ToCopyableBuilder<
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (String item1 : item0.getValue()) {
-                        generator.write(item1);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
                     }
                 }
                 generator.writeEnd();
@@ -466,7 +478,11 @@ public class Hit<TDocument> implements PlainJsonSerializable, ToCopyableBuilder<
             generator.writeKey("sort");
             generator.writeStartArray();
             for (FieldValue item0 : this.sort) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -87,7 +87,11 @@ public class TaskGroup extends TaskInfoBase implements ToCopyableBuilder<TaskGro
             generator.writeKey("children");
             generator.writeStartArray();
             for (TaskGroup item0 : this.children) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -1292,7 +1292,11 @@ public class IndexSettings implements PlainJsonSerializable, ToCopyableBuilder<I
             generator.writeKey("routing_path");
             generator.writeStartArray();
             for (String item0 : this.routingPath) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

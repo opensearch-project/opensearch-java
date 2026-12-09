@@ -103,7 +103,11 @@ public class SpanOrQuery extends QueryBase implements QueryVariant, SpanQueryVar
         generator.writeKey("clauses");
         generator.writeStartArray();
         for (SpanQuery item0 : this.clauses) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

@@ -121,7 +121,11 @@ public class ContextMethod implements PlainJsonSerializable, ToCopyableBuilder<C
         generator.writeKey("params");
         generator.writeStartArray();
         for (ContextMethodParam item0 : this.params) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

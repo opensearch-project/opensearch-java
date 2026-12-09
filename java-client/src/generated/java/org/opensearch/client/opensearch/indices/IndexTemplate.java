@@ -203,7 +203,11 @@ public class IndexTemplate implements PlainJsonSerializable, ToCopyableBuilder<I
             generator.writeKey("composed_of");
             generator.writeStartArray();
             for (String item0 : this.composedOf) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -216,7 +220,11 @@ public class IndexTemplate implements PlainJsonSerializable, ToCopyableBuilder<I
         generator.writeKey("index_patterns");
         generator.writeStartArray();
         for (String item0 : this.indexPatterns) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

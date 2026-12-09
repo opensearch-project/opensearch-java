@@ -116,14 +116,22 @@ public class SearchProfile implements PlainJsonSerializable, ToCopyableBuilder<S
         generator.writeKey("collector");
         generator.writeStartArray();
         for (Collector item0 : this.collector) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("query");
         generator.writeStartArray();
         for (QueryProfile item0 : this.query) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

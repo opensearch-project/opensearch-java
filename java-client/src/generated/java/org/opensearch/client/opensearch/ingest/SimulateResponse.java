@@ -95,7 +95,11 @@ public class SimulateResponse implements PlainJsonSerializable, ToCopyableBuilde
         generator.writeKey("docs");
         generator.writeStartArray();
         for (PipelineSimulation item0 : this.docs) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

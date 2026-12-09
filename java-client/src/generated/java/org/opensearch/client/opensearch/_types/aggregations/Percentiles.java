@@ -137,7 +137,11 @@ public class Percentiles implements TaggedUnion<Percentiles.Kind, Object>, Plain
                 case Array:
                     generator.writeStartArray();
                     for (ArrayPercentilesItem item0 : ((List<ArrayPercentilesItem>) this._value)) {
-                        item0.serialize(generator, mapper);
+                        if (item0 == null) {
+                            generator.writeNull();
+                        } else {
+                            item0.serialize(generator, mapper);
+                        }
                     }
                     generator.writeEnd();
                     break;

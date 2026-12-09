@@ -111,7 +111,11 @@ public class MatrixStatsAggregate extends AggregateBase
             generator.writeKey("fields");
             generator.writeStartArray();
             for (MatrixStatsFields item0 : this.fields) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

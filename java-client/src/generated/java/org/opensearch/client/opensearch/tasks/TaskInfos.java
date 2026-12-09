@@ -136,7 +136,11 @@ public class TaskInfos implements TaggedUnion<TaskInfos.Kind, Object>, PlainJson
                 case GroupedByNone:
                     generator.writeStartArray();
                     for (TaskInfo item0 : ((List<TaskInfo>) this._value)) {
-                        item0.serialize(generator, mapper);
+                        if (item0 == null) {
+                            generator.writeNull();
+                        } else {
+                            item0.serialize(generator, mapper);
+                        }
                     }
                     generator.writeEnd();
                     break;

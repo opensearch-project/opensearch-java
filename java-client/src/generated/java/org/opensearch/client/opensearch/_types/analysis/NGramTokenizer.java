@@ -141,7 +141,11 @@ public class NGramTokenizer extends TokenizerBase
         generator.writeKey("token_chars");
         generator.writeStartArray();
         for (TokenChar item0 : this.tokenChars) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

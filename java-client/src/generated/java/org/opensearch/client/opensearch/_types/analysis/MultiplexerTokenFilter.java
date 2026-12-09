@@ -110,7 +110,11 @@ public class MultiplexerTokenFilter extends TokenFilterBase
         generator.writeKey("filters");
         generator.writeStartArray();
         for (String item0 : this.filters) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

@@ -73,7 +73,11 @@ public class Rows implements PlainJsonSerializable, ToCopyableBuilder<Rows.Build
             generator.writeKey("values");
             generator.writeStartArray();
             for (Values item0 : this.values) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -99,7 +99,11 @@ public class GetIp2geoDatasourceResponse
         generator.writeKey("datasources");
         generator.writeStartArray();
         for (DataSource item0 : this.datasources) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

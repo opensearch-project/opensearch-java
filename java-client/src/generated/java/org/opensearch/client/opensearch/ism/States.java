@@ -133,7 +133,11 @@ public class States implements PlainJsonSerializable, ToCopyableBuilder<States.B
             generator.writeKey("actions");
             generator.writeStartArray();
             for (Action item0 : this.actions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -147,7 +151,11 @@ public class States implements PlainJsonSerializable, ToCopyableBuilder<States.B
             generator.writeKey("transitions");
             generator.writeStartArray();
             for (Transition item0 : this.transitions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

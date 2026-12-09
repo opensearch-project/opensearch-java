@@ -186,7 +186,11 @@ public class SynonymTokenFilter extends TokenFilterBase
             generator.writeKey("synonyms");
             generator.writeStartArray();
             for (String item0 : this.synonyms) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

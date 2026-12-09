@@ -228,7 +228,11 @@ public final class RerouteRequest extends RequestBase
             generator.writeKey("commands");
             generator.writeStartArray();
             for (Command item0 : this.commands) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

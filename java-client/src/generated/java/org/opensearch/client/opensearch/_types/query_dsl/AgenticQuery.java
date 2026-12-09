@@ -134,7 +134,11 @@ public class AgenticQuery extends QueryBase implements QueryVariant, ToCopyableB
             generator.writeKey("query_fields");
             generator.writeStartArray();
             for (String item0 : this.queryFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

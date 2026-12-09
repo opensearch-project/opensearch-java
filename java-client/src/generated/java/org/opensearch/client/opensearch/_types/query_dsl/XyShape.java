@@ -86,7 +86,11 @@ public class XyShape implements PlainJsonSerializable, ToCopyableBuilder<XyShape
             generator.writeKey("coordinates");
             generator.writeStartArray();
             for (JsonData item0 : this.coordinates) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
