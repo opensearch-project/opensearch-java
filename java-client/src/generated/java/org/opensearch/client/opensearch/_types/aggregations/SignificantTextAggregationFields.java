@@ -394,7 +394,11 @@ public class SignificantTextAggregationFields
             generator.writeKey("source_fields");
             generator.writeStartArray();
             for (String item0 : this.sourceFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

@@ -391,7 +391,11 @@ public class UpdateByQueryResponse
             generator.writeKey("failures");
             generator.writeStartArray();
             for (BulkByScrollFailure item0 : this.failures) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -420,7 +424,11 @@ public class UpdateByQueryResponse
             generator.writeKey("slices");
             generator.writeStartArray();
             for (BulkByScrollTaskStatusOrException item0 : this.slices) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

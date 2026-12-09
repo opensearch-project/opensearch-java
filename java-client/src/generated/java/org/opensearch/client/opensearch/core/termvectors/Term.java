@@ -156,7 +156,11 @@ public class Term implements PlainJsonSerializable, ToCopyableBuilder<Term.Build
             generator.writeKey("tokens");
             generator.writeStartArray();
             for (Token item0 : this.tokens) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

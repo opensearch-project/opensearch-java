@@ -112,14 +112,22 @@ public class GetScriptLanguagesResponse
         generator.writeKey("language_contexts");
         generator.writeStartArray();
         for (LanguageContext item0 : this.languageContexts) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("types_allowed");
         generator.writeStartArray();
         for (String item0 : this.typesAllowed) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
     }

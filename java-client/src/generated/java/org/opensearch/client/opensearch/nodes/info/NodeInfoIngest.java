@@ -100,7 +100,11 @@ public class NodeInfoIngest implements PlainJsonSerializable, ToCopyableBuilder<
         generator.writeKey("processors");
         generator.writeStartArray();
         for (NodeInfoIngestProcessor item0 : this.processors) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

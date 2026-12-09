@@ -109,7 +109,11 @@ public class GetUploadStatsResponse
         generator.writeKey("metrics");
         generator.writeStartArray();
         for (UploadStatsMetric item0 : this.metrics) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

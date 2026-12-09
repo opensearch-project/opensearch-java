@@ -85,7 +85,11 @@ public class PredictionResult implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("column_metas");
             generator.writeStartArray();
             for (ColumnMeta item0 : this.columnMetas) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -94,7 +98,11 @@ public class PredictionResult implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("rows");
             generator.writeStartArray();
             for (Rows item0 : this.rows) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

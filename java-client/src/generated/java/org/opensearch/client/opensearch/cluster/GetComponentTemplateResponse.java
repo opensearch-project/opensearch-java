@@ -99,7 +99,11 @@ public class GetComponentTemplateResponse
         generator.writeKey("component_templates");
         generator.writeStartArray();
         for (ComponentTemplate item0 : this.componentTemplates) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

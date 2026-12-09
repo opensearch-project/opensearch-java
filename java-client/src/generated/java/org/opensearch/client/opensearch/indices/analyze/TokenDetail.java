@@ -118,7 +118,11 @@ public class TokenDetail implements PlainJsonSerializable, ToCopyableBuilder<Tok
         generator.writeKey("tokens");
         generator.writeStartArray();
         for (ExplainAnalyzeToken item0 : this.tokens) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

@@ -161,7 +161,11 @@ public class PhoneticTokenFilter extends TokenFilterBase
         generator.writeKey("languageset");
         generator.writeStartArray();
         for (PhoneticLanguage item0 : this.languageset) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

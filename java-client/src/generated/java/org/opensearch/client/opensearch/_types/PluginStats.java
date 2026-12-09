@@ -225,7 +225,11 @@ public class PluginStats implements PlainJsonSerializable, ToCopyableBuilder<Plu
         generator.writeKey("extended_plugins");
         generator.writeStartArray();
         for (String item0 : this.extendedPlugins) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 
@@ -250,7 +254,11 @@ public class PluginStats implements PlainJsonSerializable, ToCopyableBuilder<Plu
             generator.writeKey("optional_extended_plugins");
             generator.writeStartArray();
             for (String item0 : this.optionalExtendedPlugins) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

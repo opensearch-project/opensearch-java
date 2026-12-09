@@ -158,7 +158,11 @@ public final class ChangePolicyRequest extends RequestBase
             generator.writeKey("include");
             generator.writeStartArray();
             for (IncludeState item0 : this.include) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

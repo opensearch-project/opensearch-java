@@ -196,7 +196,11 @@ public final class CreateRoleMappingRequest extends RequestBase
             generator.writeKey("and_backend_roles");
             generator.writeStartArray();
             for (String item0 : this.andBackendRoles) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -205,7 +209,11 @@ public final class CreateRoleMappingRequest extends RequestBase
             generator.writeKey("backend_roles");
             generator.writeStartArray();
             for (String item0 : this.backendRoles) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -224,7 +232,11 @@ public final class CreateRoleMappingRequest extends RequestBase
             generator.writeKey("hosts");
             generator.writeStartArray();
             for (String item0 : this.hosts) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -238,7 +250,11 @@ public final class CreateRoleMappingRequest extends RequestBase
             generator.writeKey("users");
             generator.writeStartArray();
             for (String item0 : this.users) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

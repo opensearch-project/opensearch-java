@@ -373,7 +373,11 @@ public class MoreLikeThisQuery extends QueryBase implements QueryVariant, ToCopy
             generator.writeKey("fields");
             generator.writeStartArray();
             for (String item0 : this.fields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -386,7 +390,11 @@ public class MoreLikeThisQuery extends QueryBase implements QueryVariant, ToCopy
         generator.writeKey("like");
         generator.writeStartArray();
         for (Like item0 : this.like) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
@@ -444,7 +452,11 @@ public class MoreLikeThisQuery extends QueryBase implements QueryVariant, ToCopy
             generator.writeKey("stop_words");
             generator.writeStartArray();
             for (String item0 : this.stopWords) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -453,7 +465,11 @@ public class MoreLikeThisQuery extends QueryBase implements QueryVariant, ToCopy
             generator.writeKey("unlike");
             generator.writeStartArray();
             for (Like item0 : this.unlike) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

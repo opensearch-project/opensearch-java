@@ -470,7 +470,11 @@ public class NodeInfo implements PlainJsonSerializable, ToCopyableBuilder<NodeIn
             generator.writeKey("modules");
             generator.writeStartArray();
             for (PluginStats item0 : this.modules) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -492,7 +496,11 @@ public class NodeInfo implements PlainJsonSerializable, ToCopyableBuilder<NodeIn
             generator.writeKey("plugins");
             generator.writeStartArray();
             for (PluginStats item0 : this.plugins) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -505,7 +513,11 @@ public class NodeInfo implements PlainJsonSerializable, ToCopyableBuilder<NodeIn
         generator.writeKey("roles");
         generator.writeStartArray();
         for (NodeRole item0 : this.roles) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

@@ -247,7 +247,11 @@ public class KeyValueProcessor extends ProcessorBase
             generator.writeKey("exclude_keys");
             generator.writeStartArray();
             for (String item0 : this.excludeKeys) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -267,7 +271,11 @@ public class KeyValueProcessor extends ProcessorBase
             generator.writeKey("include_keys");
             generator.writeStartArray();
             for (String item0 : this.includeKeys) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

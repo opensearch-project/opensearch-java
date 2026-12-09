@@ -256,7 +256,11 @@ public class GetMessageResponse implements PlainJsonSerializable, ToCopyableBuil
             generator.writeKey("content");
             generator.writeStartArray();
             for (Content item0 : this.content) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

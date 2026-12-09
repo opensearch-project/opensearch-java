@@ -113,7 +113,11 @@ public class StemmerOverrideTokenFilter extends TokenFilterBase
             generator.writeKey("rules");
             generator.writeStartArray();
             for (String item0 : this.rules) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

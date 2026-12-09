@@ -121,7 +121,11 @@ public class RerouteExplanation implements PlainJsonSerializable, ToCopyableBuil
         generator.writeKey("decisions");
         generator.writeStartArray();
         for (RerouteDecision item0 : this.decisions) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

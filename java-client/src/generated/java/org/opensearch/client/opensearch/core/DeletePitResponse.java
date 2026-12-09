@@ -98,7 +98,11 @@ public class DeletePitResponse implements PlainJsonSerializable, ToCopyableBuild
             generator.writeKey("pits");
             generator.writeStartArray();
             for (DeletedPit item0 : this.pits) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

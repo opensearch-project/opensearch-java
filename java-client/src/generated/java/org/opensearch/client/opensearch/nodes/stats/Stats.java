@@ -595,7 +595,11 @@ public class Stats implements PlainJsonSerializable, ToCopyableBuilder<Stats.Bui
             generator.writeKey("ip");
             generator.writeStartArray();
             for (String item0 : this.ip) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -629,7 +633,11 @@ public class Stats implements PlainJsonSerializable, ToCopyableBuilder<Stats.Bui
             generator.writeKey("repositories");
             generator.writeStartArray();
             for (RepositoryStatsSnapshot item0 : this.repositories) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -648,7 +656,11 @@ public class Stats implements PlainJsonSerializable, ToCopyableBuilder<Stats.Bui
             generator.writeKey("roles");
             generator.writeStartArray();
             for (NodeRole item0 : this.roles) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -95,7 +95,11 @@ public class PendingTasksResponse implements PlainJsonSerializable, ToCopyableBu
         generator.writeKey("tasks");
         generator.writeStartArray();
         for (PendingTask item0 : this.tasks) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

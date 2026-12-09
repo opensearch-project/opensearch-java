@@ -180,7 +180,11 @@ public class GeoLocation implements TaggedUnion<GeoLocation.Kind, Object>, Plain
                 case Coords:
                     generator.writeStartArray();
                     for (Double item0 : ((List<Double>) this._value)) {
-                        generator.write(item0);
+                        if (item0 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item0);
+                        }
                     }
                     generator.writeEnd();
                     break;

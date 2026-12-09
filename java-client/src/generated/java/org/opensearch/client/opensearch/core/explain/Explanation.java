@@ -122,7 +122,11 @@ public class Explanation implements PlainJsonSerializable, ToCopyableBuilder<Exp
             generator.writeKey("details");
             generator.writeStartArray();
             for (Explanation item0 : this.details) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

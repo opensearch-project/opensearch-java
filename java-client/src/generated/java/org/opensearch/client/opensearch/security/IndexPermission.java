@@ -145,7 +145,11 @@ public class IndexPermission implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("allowed_actions");
             generator.writeStartArray();
             for (String item0 : this.allowedActions) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -159,7 +163,11 @@ public class IndexPermission implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("fls");
             generator.writeStartArray();
             for (String item0 : this.fls) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -168,7 +176,11 @@ public class IndexPermission implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("index_patterns");
             generator.writeStartArray();
             for (String item0 : this.indexPatterns) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -177,7 +189,11 @@ public class IndexPermission implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("masked_fields");
             generator.writeStartArray();
             for (String item0 : this.maskedFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

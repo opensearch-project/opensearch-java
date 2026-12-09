@@ -247,7 +247,11 @@ public final class PutJudgmentsRequest extends RequestBase
             generator.writeKey("contextFields");
             generator.writeStartArray();
             for (String item0 : this.contextFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -302,7 +306,11 @@ public final class PutJudgmentsRequest extends RequestBase
             generator.writeKey("searchConfigurationList");
             generator.writeStartArray();
             for (String item0 : this.searchConfigurationList) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

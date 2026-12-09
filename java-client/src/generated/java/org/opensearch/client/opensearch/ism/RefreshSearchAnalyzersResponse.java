@@ -123,7 +123,11 @@ public class RefreshSearchAnalyzersResponse
             generator.writeKey("successful_refresh_details");
             generator.writeStartArray();
             for (RefreshSearchAnalyzersResponseDetails item0 : this.successfulRefreshDetails) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -318,7 +318,11 @@ public class GetSslinfoResponse implements PlainJsonSerializable, ToCopyableBuil
             generator.writeKey("local_certificates_list");
             generator.writeStartArray();
             for (String item0 : this.localCertificatesList) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -330,7 +334,11 @@ public class GetSslinfoResponse implements PlainJsonSerializable, ToCopyableBuil
             generator.writeKey("peer_certificates_list");
             generator.writeStartArray();
             for (String item0 : this.peerCertificatesList) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

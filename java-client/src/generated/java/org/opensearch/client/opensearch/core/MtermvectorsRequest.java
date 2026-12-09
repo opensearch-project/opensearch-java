@@ -313,7 +313,11 @@ public final class MtermvectorsRequest extends RequestBase
             generator.writeKey("docs");
             generator.writeStartArray();
             for (MultiTermVectorsOperation item0 : this.docs) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -322,7 +326,11 @@ public final class MtermvectorsRequest extends RequestBase
             generator.writeKey("ids");
             generator.writeStartArray();
             for (String item0 : this.ids) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

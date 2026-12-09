@@ -168,7 +168,11 @@ public class IntervalsAllOf
         generator.writeKey("intervals");
         generator.writeStartArray();
         for (Intervals item0 : this.intervals) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

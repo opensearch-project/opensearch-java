@@ -154,7 +154,11 @@ public class ClusterInfo implements PlainJsonSerializable, ToCopyableBuilder<Clu
         generator.writeKey("reserved_sizes");
         generator.writeStartArray();
         for (ReservedSize item0 : this.reservedSizes) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

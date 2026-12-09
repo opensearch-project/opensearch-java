@@ -136,7 +136,11 @@ public class AppendProcessor extends ProcessorBase
         generator.writeKey("value");
         generator.writeStartArray();
         for (JsonData item0 : this.value) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

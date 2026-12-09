@@ -154,7 +154,11 @@ public class Buckets<TBucket> implements TaggedUnion<Buckets.Kind, Object>, Plai
                 case Array:
                     generator.writeStartArray();
                     for (TBucket item0 : ((List<TBucket>) this._value)) {
-                        JsonpUtils.serialize(item0, generator, tBucketSerializer, mapper);
+                        if (item0 == null) {
+                            generator.writeNull();
+                        } else {
+                            JsonpUtils.serialize(item0, generator, tBucketSerializer, mapper);
+                        }
                     }
                     generator.writeEnd();
                     break;

@@ -209,7 +209,11 @@ public class PercolateQuery extends QueryBase implements QueryVariant, ToCopyabl
             generator.writeKey("documents");
             generator.writeStartArray();
             for (JsonData item0 : this.documents) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

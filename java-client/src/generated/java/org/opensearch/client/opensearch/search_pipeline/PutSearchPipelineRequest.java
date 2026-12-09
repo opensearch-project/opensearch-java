@@ -208,7 +208,11 @@ public final class PutSearchPipelineRequest extends RequestBase
             generator.writeKey("phase_results_processors");
             generator.writeStartArray();
             for (PhaseResultsProcessor item0 : this.phaseResultsProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -217,7 +221,11 @@ public final class PutSearchPipelineRequest extends RequestBase
             generator.writeKey("request_processors");
             generator.writeStartArray();
             for (RequestProcessor item0 : this.requestProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -226,7 +234,11 @@ public final class PutSearchPipelineRequest extends RequestBase
             generator.writeKey("response_processors");
             generator.writeStartArray();
             for (ResponseProcessor item0 : this.responseProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

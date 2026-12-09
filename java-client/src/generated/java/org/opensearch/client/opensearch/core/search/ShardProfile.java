@@ -132,7 +132,11 @@ public class ShardProfile implements PlainJsonSerializable, ToCopyableBuilder<Sh
         generator.writeKey("aggregations");
         generator.writeStartArray();
         for (AggregationProfile item0 : this.aggregations) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
@@ -147,7 +151,11 @@ public class ShardProfile implements PlainJsonSerializable, ToCopyableBuilder<Sh
         generator.writeKey("searches");
         generator.writeStartArray();
         for (SearchProfile item0 : this.searches) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

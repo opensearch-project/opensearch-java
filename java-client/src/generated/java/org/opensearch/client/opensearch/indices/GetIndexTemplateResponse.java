@@ -98,7 +98,11 @@ public class GetIndexTemplateResponse
         generator.writeKey("index_templates");
         generator.writeStartArray();
         for (IndexTemplateItem item0 : this.indexTemplates) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

@@ -287,7 +287,11 @@ public class MemoryContainerConfiguration
             generator.writeKey("strategies");
             generator.writeStartArray();
             for (Strategy item0 : this.strategies) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

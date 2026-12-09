@@ -100,7 +100,11 @@ public class ShardStoreWrapper implements PlainJsonSerializable, ToCopyableBuild
         generator.writeKey("stores");
         generator.writeStartArray();
         for (ShardStore item0 : this.stores) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

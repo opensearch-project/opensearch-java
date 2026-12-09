@@ -245,7 +245,11 @@ public class TopHitsAggregation extends MetricAggregationBase implements ToCopya
             generator.writeKey("docvalue_fields");
             generator.writeStartArray();
             for (String item0 : this.docvalueFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -289,7 +293,11 @@ public class TopHitsAggregation extends MetricAggregationBase implements ToCopya
             generator.writeKey("sort");
             generator.writeStartArray();
             for (SortOptions item0 : this.sort) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -303,7 +311,11 @@ public class TopHitsAggregation extends MetricAggregationBase implements ToCopya
             generator.writeKey("stored_fields");
             generator.writeStartArray();
             for (String item0 : this.storedFields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

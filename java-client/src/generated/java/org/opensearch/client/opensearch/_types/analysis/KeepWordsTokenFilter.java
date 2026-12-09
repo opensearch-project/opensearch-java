@@ -123,7 +123,11 @@ public class KeepWordsTokenFilter extends TokenFilterBase
             generator.writeKey("keep_words");
             generator.writeStartArray();
             for (String item0 : this.keepWords) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

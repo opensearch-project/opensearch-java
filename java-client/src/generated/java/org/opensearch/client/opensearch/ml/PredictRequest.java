@@ -169,7 +169,11 @@ public final class PredictRequest extends RequestBase
             generator.writeKey("input_index");
             generator.writeStartArray();
             for (String item0 : this.inputIndex) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -188,7 +192,11 @@ public final class PredictRequest extends RequestBase
             generator.writeKey("target_response");
             generator.writeStartArray();
             for (String item0 : this.targetResponse) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -197,7 +205,11 @@ public final class PredictRequest extends RequestBase
             generator.writeKey("text_docs");
             generator.writeStartArray();
             for (String item0 : this.textDocs) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

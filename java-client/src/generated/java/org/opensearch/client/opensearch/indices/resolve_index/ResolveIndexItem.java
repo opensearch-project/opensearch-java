@@ -142,7 +142,11 @@ public class ResolveIndexItem implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("aliases");
             generator.writeStartArray();
             for (String item0 : this.aliases) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -150,7 +154,11 @@ public class ResolveIndexItem implements PlainJsonSerializable, ToCopyableBuilde
         generator.writeKey("attributes");
         generator.writeStartArray();
         for (String item0 : this.attributes) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

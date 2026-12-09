@@ -171,7 +171,11 @@ public final class QuerySetsSearchRequest extends RequestBase
             generator.writeKey("sort");
             generator.writeStartArray();
             for (SortOptions item0 : this.sort) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

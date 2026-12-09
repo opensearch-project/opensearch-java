@@ -90,7 +90,11 @@ public class GetAllMemoriesResponse
         generator.writeKey("memories");
         generator.writeStartArray();
         for (Memory item0 : this.memories) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

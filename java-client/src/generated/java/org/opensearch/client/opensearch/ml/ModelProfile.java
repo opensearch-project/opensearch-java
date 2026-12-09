@@ -283,11 +283,19 @@ public class ModelProfile implements PlainJsonSerializable, ToCopyableBuilder<Mo
             generator.writeKey("target_worker_nodes");
             generator.writeStartArray();
             for (List<String> item0 : this.targetWorkerNodes) {
-                generator.writeStartArray();
-                for (String item1 : item0) {
-                    generator.write(item1);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.writeStartArray();
+                    for (String item1 : item0) {
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
+                    }
+                    generator.writeEnd();
                 }
-                generator.writeEnd();
             }
             generator.writeEnd();
         }
@@ -311,11 +319,19 @@ public class ModelProfile implements PlainJsonSerializable, ToCopyableBuilder<Mo
             generator.writeKey("worker_nodes");
             generator.writeStartArray();
             for (List<String> item0 : this.workerNodes) {
-                generator.writeStartArray();
-                for (String item1 : item0) {
-                    generator.write(item1);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.writeStartArray();
+                    for (String item1 : item0) {
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
+                    }
+                    generator.writeEnd();
                 }
-                generator.writeEnd();
             }
             generator.writeEnd();
         }

@@ -109,7 +109,11 @@ public final class ClearScrollRequest extends RequestBase
             generator.writeKey("scroll_id");
             generator.writeStartArray();
             for (String item0 : this.scrollId) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

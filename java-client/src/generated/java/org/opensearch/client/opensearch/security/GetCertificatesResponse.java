@@ -112,7 +112,11 @@ public class GetCertificatesResponse
             generator.writeKey("http_certificates_list");
             generator.writeStartArray();
             for (CertificatesDetail item0 : this.httpCertificatesList) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -121,7 +125,11 @@ public class GetCertificatesResponse
             generator.writeKey("transport_certificates_list");
             generator.writeStartArray();
             for (CertificatesDetail item0 : this.transportCertificatesList) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

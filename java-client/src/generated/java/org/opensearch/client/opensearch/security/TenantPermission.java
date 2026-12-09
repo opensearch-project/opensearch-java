@@ -109,7 +109,11 @@ public class TenantPermission implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("allowed_actions");
             generator.writeStartArray();
             for (String item0 : this.allowedActions) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -118,7 +122,11 @@ public class TenantPermission implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("tenant_patterns");
             generator.writeStartArray();
             for (String item0 : this.tenantPatterns) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

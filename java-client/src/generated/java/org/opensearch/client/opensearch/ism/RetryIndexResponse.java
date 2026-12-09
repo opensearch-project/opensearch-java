@@ -130,7 +130,11 @@ public class RetryIndexResponse implements PlainJsonSerializable, ToCopyableBuil
             generator.writeKey("failed_indices");
             generator.writeStartArray();
             for (FailedIndex item0 : this.failedIndices) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

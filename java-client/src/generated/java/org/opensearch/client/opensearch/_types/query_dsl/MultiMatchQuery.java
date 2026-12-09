@@ -330,7 +330,11 @@ public class MultiMatchQuery extends QueryBase implements QueryVariant, ToCopyab
             generator.writeKey("fields");
             generator.writeStartArray();
             for (String item0 : this.fields) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

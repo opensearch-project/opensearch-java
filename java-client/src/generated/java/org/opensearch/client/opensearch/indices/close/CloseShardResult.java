@@ -101,7 +101,11 @@ public class CloseShardResult implements PlainJsonSerializable, ToCopyableBuilde
         generator.writeKey("failures");
         generator.writeStartArray();
         for (ShardFailure item0 : this.failures) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

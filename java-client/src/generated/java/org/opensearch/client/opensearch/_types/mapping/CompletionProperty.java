@@ -164,7 +164,11 @@ public class CompletionProperty extends DocValuesPropertyBase
             generator.writeKey("contexts");
             generator.writeStartArray();
             for (SuggestContext item0 : this.contexts) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -483,7 +483,11 @@ public abstract class HighlightBase implements PlainJsonSerializable {
             generator.writeKey("post_tags");
             generator.writeStartArray();
             for (String item0 : this.postTags) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -492,7 +496,11 @@ public abstract class HighlightBase implements PlainJsonSerializable {
             generator.writeKey("pre_tags");
             generator.writeStartArray();
             for (String item0 : this.preTags) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

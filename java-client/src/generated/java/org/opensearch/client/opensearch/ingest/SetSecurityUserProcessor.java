@@ -116,7 +116,11 @@ public class SetSecurityUserProcessor extends ProcessorBase
             generator.writeKey("properties");
             generator.writeStartArray();
             for (String item0 : this.properties) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

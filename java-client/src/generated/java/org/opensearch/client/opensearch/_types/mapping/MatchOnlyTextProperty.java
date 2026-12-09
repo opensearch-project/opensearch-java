@@ -261,7 +261,11 @@ public class MatchOnlyTextProperty
             generator.writeKey("copy_to");
             generator.writeStartArray();
             for (String item0 : this.copyTo) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

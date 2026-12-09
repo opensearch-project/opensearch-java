@@ -114,7 +114,11 @@ public class ShardSearchPipelineSystemGeneratedProcessors
             generator.writeKey("request_processors");
             generator.writeStartArray();
             for (ShardSearchPipelinePerPipelineProcessorStats item0 : this.requestProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -123,7 +127,11 @@ public class ShardSearchPipelineSystemGeneratedProcessors
             generator.writeKey("response_processors");
             generator.writeStartArray();
             for (ShardSearchPipelinePerPipelineProcessorStats item0 : this.responseProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -230,7 +230,11 @@ public final class CreateUserRequest extends RequestBase
             generator.writeKey("backend_roles");
             generator.writeStartArray();
             for (String item0 : this.backendRoles) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -254,7 +258,11 @@ public final class CreateUserRequest extends RequestBase
             generator.writeKey("opendistro_security_roles");
             generator.writeStartArray();
             for (String item0 : this.opendistroSecurityRoles) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

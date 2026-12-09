@@ -421,7 +421,11 @@ public class AllocationExplainResponse
             generator.writeKey("can_rebalance_cluster_decisions");
             generator.writeStartArray();
             for (AllocationDecision item0 : this.canRebalanceClusterDecisions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -435,7 +439,11 @@ public class AllocationExplainResponse
             generator.writeKey("can_remain_decisions");
             generator.writeStartArray();
             for (AllocationDecision item0 : this.canRemainDecisions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -480,7 +488,11 @@ public class AllocationExplainResponse
             generator.writeKey("node_allocation_decisions");
             generator.writeStartArray();
             for (NodeAllocationExplanation item0 : this.nodeAllocationDecisions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

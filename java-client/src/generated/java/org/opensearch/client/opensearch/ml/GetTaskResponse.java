@@ -224,11 +224,19 @@ public class GetTaskResponse implements PlainJsonSerializable, ToCopyableBuilder
             generator.writeKey("worker_node");
             generator.writeStartArray();
             for (List<String> item0 : this.workerNode) {
-                generator.writeStartArray();
-                for (String item1 : item0) {
-                    generator.write(item1);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.writeStartArray();
+                    for (String item1 : item0) {
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
+                    }
+                    generator.writeEnd();
                 }
-                generator.writeEnd();
             }
             generator.writeEnd();
         }

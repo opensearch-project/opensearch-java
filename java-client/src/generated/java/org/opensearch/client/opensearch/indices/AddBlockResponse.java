@@ -96,7 +96,11 @@ public class AddBlockResponse extends AcknowledgedResponseBase implements ToCopy
         generator.writeKey("indices");
         generator.writeStartArray();
         for (IndicesBlockStatus item0 : this.indices) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

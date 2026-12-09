@@ -97,7 +97,11 @@ public class GetDataStreamResponse
         generator.writeKey("data_streams");
         generator.writeStartArray();
         for (DataStream item0 : this.dataStreams) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

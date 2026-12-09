@@ -176,7 +176,11 @@ public abstract class BaseNode implements PlainJsonSerializable {
             generator.writeKey("roles");
             generator.writeStartArray();
             for (NodeRole item0 : this.roles) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

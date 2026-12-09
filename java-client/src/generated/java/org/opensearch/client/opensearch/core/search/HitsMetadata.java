@@ -126,7 +126,11 @@ public class HitsMetadata<TDocument>
         generator.writeKey("hits");
         generator.writeStartArray();
         for (Hit<TDocument> item0 : this.hits) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

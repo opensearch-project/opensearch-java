@@ -415,7 +415,11 @@ public final class RestoreSnapshotRequest extends RequestBase
             generator.writeKey("ignore_index_settings");
             generator.writeStartArray();
             for (String item0 : this.ignoreIndexSettings) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -444,7 +448,11 @@ public final class RestoreSnapshotRequest extends RequestBase
             generator.writeKey("indices");
             generator.writeStartArray();
             for (String item0 : this.indices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

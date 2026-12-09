@@ -206,7 +206,11 @@ public class CsvProcessor extends ProcessorBase implements ProcessorVariant, ToC
         generator.writeKey("target_fields");
         generator.writeStartArray();
         for (String item0 : this.targetFields) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

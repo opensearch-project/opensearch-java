@@ -184,7 +184,11 @@ public final class CreateActionGroupRequest extends RequestBase
             generator.writeKey("allowed_actions");
             generator.writeStartArray();
             for (String item0 : this.allowedActions) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

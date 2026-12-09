@@ -274,7 +274,11 @@ public class NodeJvmInfo implements PlainJsonSerializable, ToCopyableBuilder<Nod
             generator.writeKey("gc_collectors");
             generator.writeStartArray();
             for (String item0 : this.gcCollectors) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -283,7 +287,11 @@ public class NodeJvmInfo implements PlainJsonSerializable, ToCopyableBuilder<Nod
             generator.writeKey("input_arguments");
             generator.writeStartArray();
             for (String item0 : this.inputArguments) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -295,7 +303,11 @@ public class NodeJvmInfo implements PlainJsonSerializable, ToCopyableBuilder<Nod
             generator.writeKey("memory_pools");
             generator.writeStartArray();
             for (String item0 : this.memoryPools) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

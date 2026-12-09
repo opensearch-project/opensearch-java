@@ -121,21 +121,33 @@ public class ResolveIndexResponse implements PlainJsonSerializable, ToCopyableBu
         generator.writeKey("aliases");
         generator.writeStartArray();
         for (ResolveIndexAliasItem item0 : this.aliases) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("data_streams");
         generator.writeStartArray();
         for (ResolveIndexDataStreamsItem item0 : this.dataStreams) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("indices");
         generator.writeStartArray();
         for (ResolveIndexItem item0 : this.indices) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

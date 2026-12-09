@@ -206,7 +206,11 @@ public class ErrorCause implements PlainJsonSerializable, ToCopyableBuilder<Erro
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (String item1 : item0.getValue()) {
-                        generator.write(item1);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            generator.write(item1);
+                        }
                     }
                 }
                 generator.writeEnd();
@@ -223,7 +227,11 @@ public class ErrorCause implements PlainJsonSerializable, ToCopyableBuilder<Erro
             generator.writeKey("root_cause");
             generator.writeStartArray();
             for (ErrorCause item0 : this.rootCause) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -237,7 +245,11 @@ public class ErrorCause implements PlainJsonSerializable, ToCopyableBuilder<Erro
             generator.writeKey("suppressed");
             generator.writeStartArray();
             for (ErrorCause item0 : this.suppressed) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -165,7 +165,11 @@ public class RankEvalRequestItem implements PlainJsonSerializable, ToCopyableBui
         generator.writeKey("ratings");
         generator.writeStartArray();
         for (DocumentRating item0 : this.ratings) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 

@@ -154,7 +154,11 @@ public class CustomAnalyzer implements AnalyzerVariant, PlainJsonSerializable, T
             generator.writeKey("char_filter");
             generator.writeStartArray();
             for (String item0 : this.charFilter) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -163,7 +167,11 @@ public class CustomAnalyzer implements AnalyzerVariant, PlainJsonSerializable, T
             generator.writeKey("filter");
             generator.writeStartArray();
             for (String item0 : this.filter) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

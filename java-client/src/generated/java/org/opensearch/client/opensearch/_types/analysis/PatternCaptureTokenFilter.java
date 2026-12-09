@@ -110,7 +110,11 @@ public class PatternCaptureTokenFilter extends TokenFilterBase
         generator.writeKey("patterns");
         generator.writeStartArray();
         for (String item0 : this.patterns) {
-            generator.write(item0);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                generator.write(item0);
+            }
         }
         generator.writeEnd();
 

@@ -154,7 +154,11 @@ public class RecoveryFiles implements PlainJsonSerializable, ToCopyableBuilder<R
             generator.writeKey("details");
             generator.writeStartArray();
             for (FileDetails item0 : this.details) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

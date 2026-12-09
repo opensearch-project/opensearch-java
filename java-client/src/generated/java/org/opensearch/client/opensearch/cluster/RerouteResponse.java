@@ -105,7 +105,11 @@ public class RerouteResponse extends AcknowledgedResponseBase implements ToCopya
             generator.writeKey("explanations");
             generator.writeStartArray();
             for (RerouteExplanation item0 : this.explanations) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

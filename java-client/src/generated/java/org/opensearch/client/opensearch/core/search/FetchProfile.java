@@ -158,7 +158,11 @@ public class FetchProfile implements PlainJsonSerializable, ToCopyableBuilder<Fe
             generator.writeKey("children");
             generator.writeStartArray();
             for (FetchProfile item0 : this.children) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

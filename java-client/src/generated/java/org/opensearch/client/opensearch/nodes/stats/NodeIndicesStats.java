@@ -128,7 +128,11 @@ public class NodeIndicesStats extends IndexStatsBase implements ToCopyableBuilde
                 generator.writeStartArray();
                 if (item0.getValue() != null) {
                     for (NodeIndexShardStats item1 : item0.getValue()) {
-                        item1.serialize(generator, mapper);
+                        if (item1 == null) {
+                            generator.writeNull();
+                        } else {
+                            item1.serialize(generator, mapper);
+                        }
                     }
                 }
                 generator.writeEnd();

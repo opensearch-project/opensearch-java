@@ -160,7 +160,11 @@ public class AnalyzeDetail implements PlainJsonSerializable, ToCopyableBuilder<A
             generator.writeKey("charfilters");
             generator.writeStartArray();
             for (CharFilterDetail item0 : this.charfilters) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -172,7 +176,11 @@ public class AnalyzeDetail implements PlainJsonSerializable, ToCopyableBuilder<A
             generator.writeKey("tokenfilters");
             generator.writeStartArray();
             for (TokenDetail item0 : this.tokenfilters) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

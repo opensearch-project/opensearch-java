@@ -176,7 +176,11 @@ public class ClusterOperatingSystem
             generator.writeKey("architectures");
             generator.writeStartArray();
             for (ClusterOperatingSystemArchitecture item0 : this.architectures) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -190,14 +194,22 @@ public class ClusterOperatingSystem
         generator.writeKey("names");
         generator.writeStartArray();
         for (ClusterOperatingSystemName item0 : this.names) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
         generator.writeKey("pretty_names");
         generator.writeStartArray();
         for (ClusterOperatingSystemPrettyName item0 : this.prettyNames) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
     }

@@ -252,7 +252,11 @@ public class PhraseSuggester extends SuggesterBase
             generator.writeKey("direct_generator");
             generator.writeStartArray();
             for (DirectGenerator item0 : this.directGenerator) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

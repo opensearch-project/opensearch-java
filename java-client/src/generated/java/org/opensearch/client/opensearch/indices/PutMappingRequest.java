@@ -387,7 +387,11 @@ public final class PutMappingRequest extends RequestBase
             generator.writeKey("dynamic_date_formats");
             generator.writeStartArray();
             for (String item0 : this.dynamicDateFormats) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

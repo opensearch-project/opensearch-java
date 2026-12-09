@@ -158,7 +158,11 @@ public final class ResumeRequest extends RequestBase
             generator.writeKey("reset_settings");
             generator.writeStartArray();
             for (ResetSettings item0 : this.resetSettings) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

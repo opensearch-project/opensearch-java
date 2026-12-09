@@ -116,7 +116,11 @@ public class SimulateIndexTemplateResponse
             generator.writeKey("overlapping");
             generator.writeStartArray();
             for (Overlapping item0 : this.overlapping) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -196,7 +196,11 @@ public final class CreateRoleRequest extends RequestBase
             generator.writeKey("cluster_permissions");
             generator.writeStartArray();
             for (String item0 : this.clusterPermissions) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -215,7 +219,11 @@ public final class CreateRoleRequest extends RequestBase
             generator.writeKey("index_permissions");
             generator.writeStartArray();
             for (IndexPermission item0 : this.indexPermissions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -234,7 +242,11 @@ public final class CreateRoleRequest extends RequestBase
             generator.writeKey("tenant_permissions");
             generator.writeStartArray();
             for (TenantPermission item0 : this.tenantPermissions) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

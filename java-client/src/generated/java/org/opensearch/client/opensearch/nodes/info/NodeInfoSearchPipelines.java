@@ -136,7 +136,11 @@ public class NodeInfoSearchPipelines
             generator.writeKey("phase_results_processors");
             generator.writeStartArray();
             for (NodeInfoSearchPipelineProcessor item0 : this.phaseResultsProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -145,7 +149,11 @@ public class NodeInfoSearchPipelines
             generator.writeKey("request_processors");
             generator.writeStartArray();
             for (NodeInfoSearchPipelineProcessor item0 : this.requestProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -154,7 +162,11 @@ public class NodeInfoSearchPipelines
             generator.writeKey("response_processors");
             generator.writeStartArray();
             for (NodeInfoSearchPipelineProcessor item0 : this.responseProcessors) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

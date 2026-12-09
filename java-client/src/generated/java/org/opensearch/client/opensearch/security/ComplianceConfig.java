@@ -221,7 +221,11 @@ public class ComplianceConfig implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("read_ignore_users");
             generator.writeStartArray();
             for (String item0 : this.readIgnoreUsers) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -240,7 +244,11 @@ public class ComplianceConfig implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("write_ignore_users");
             generator.writeStartArray();
             for (String item0 : this.writeIgnoreUsers) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -259,7 +267,11 @@ public class ComplianceConfig implements PlainJsonSerializable, ToCopyableBuilde
             generator.writeKey("write_watched_indices");
             generator.writeStartArray();
             for (String item0 : this.writeWatchedIndices) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

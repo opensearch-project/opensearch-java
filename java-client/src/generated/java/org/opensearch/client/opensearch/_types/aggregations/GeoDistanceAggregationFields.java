@@ -171,7 +171,11 @@ public class GeoDistanceAggregationFields
             generator.writeKey("ranges");
             generator.writeStartArray();
             for (AggregationRange item0 : this.ranges) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

@@ -294,7 +294,11 @@ public class ExperimentsSearchResponse<TDocument>
             generator.writeKey("processor_results");
             generator.writeStartArray();
             for (ProcessorExecutionDetail item0 : this.processorResults) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

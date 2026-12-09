@@ -174,7 +174,11 @@ public class NodeInfoSettingsCluster
             generator.writeKey("initial_cluster_manager_nodes");
             generator.writeStartArray();
             for (String item0 : this.initialClusterManagerNodes) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }
@@ -183,7 +187,11 @@ public class NodeInfoSettingsCluster
             generator.writeKey("initial_master_nodes");
             generator.writeStartArray();
             for (String item0 : this.initialMasterNodes) {
-                generator.write(item0);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    generator.write(item0);
+                }
             }
             generator.writeEnd();
         }

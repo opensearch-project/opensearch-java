@@ -223,7 +223,11 @@ public class Policy implements PlainJsonSerializable, ToCopyableBuilder<Policy.B
             generator.writeKey("ism_template");
             generator.writeStartArray();
             for (IsmTemplate item0 : this.ismTemplate) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }
@@ -247,7 +251,11 @@ public class Policy implements PlainJsonSerializable, ToCopyableBuilder<Policy.B
             generator.writeKey("states");
             generator.writeStartArray();
             for (States item0 : this.states) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

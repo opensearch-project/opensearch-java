@@ -150,7 +150,11 @@ public class AggregationProfileDelegateDebug
             generator.writeKey("filters");
             generator.writeStartArray();
             for (AggregationProfileDelegateDebugFilter item0 : this.filters) {
-                item0.serialize(generator, mapper);
+                if (item0 == null) {
+                    generator.writeNull();
+                } else {
+                    item0.serialize(generator, mapper);
+                }
             }
             generator.writeEnd();
         }

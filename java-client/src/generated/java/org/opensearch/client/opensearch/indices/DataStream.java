@@ -296,7 +296,11 @@ public class DataStream implements PlainJsonSerializable, ToCopyableBuilder<Data
         generator.writeKey("indices");
         generator.writeStartArray();
         for (DataStreamIndex item0 : this.indices) {
-            item0.serialize(generator, mapper);
+            if (item0 == null) {
+                generator.writeNull();
+            } else {
+                item0.serialize(generator, mapper);
+            }
         }
         generator.writeEnd();
 
