@@ -43,7 +43,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.0")
+        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.1")
     }
 }
 
@@ -51,7 +51,7 @@ plugins {
     java
     `java-library`
     `maven-publish`
-    id("com.github.jk1.dependency-license-report") version "3.1.5"
+    id("com.github.jk1.dependency-license-report") version "3.1.6"
     id("org.owasp.dependencycheck") version "13.0.0"
 
     id("opensearch-java.spotless-conventions")
@@ -272,7 +272,7 @@ dependencies {
 
     // EPL-2.0 OR BSD-3-Clause
     // https://eclipse-ee4j.github.io/yasson/
-    implementation("org.eclipse", "yasson", "2.0.2")
+    implementation("org.eclipse.yasson", "yasson", "2.0.5")
 
     // https://github.com/classgraph/classgraph
     testImplementation("io.github.classgraph:classgraph:5.0.0")
