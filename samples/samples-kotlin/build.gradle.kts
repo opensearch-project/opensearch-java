@@ -8,7 +8,7 @@
 
 plugins {
     java
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
     application
 
     id("opensearch-java.spotless-conventions")
