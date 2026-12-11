@@ -39,10 +39,10 @@ public final class OpenApiSpecification extends OpenApiElement<OpenApiSpecificat
     private static final OpenAPIV3Parser PARSER = new OpenAPIV3Parser();
     private static final Map<URI, OpenApiSpecification> SPECS = new HashMap<>();
     /**
-     * The largest specification, in code points, read. The YAML parser stops at 3 MiB by default, and the bundled specification is already
-     * close to that.
+     * The largest specification, in code points, read. The YAML parser stops at 3 Mi code points by default, and the bundled specification
+     * is already close to that.
      */
-    public static final int MAX_YAML_CODE_POINTS = 64 * 1024 * 1024;
+    public static final int MAX_YAML_CODE_POINTS = 5 * 1024 * 1024;
 
     static {
         DeserializationUtils.getOptions().setMaxYamlCodePoints(MAX_YAML_CODE_POINTS);
