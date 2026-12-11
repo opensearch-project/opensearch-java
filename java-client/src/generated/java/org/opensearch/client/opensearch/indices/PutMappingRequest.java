@@ -53,6 +53,7 @@ import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
 import org.opensearch.client.json.PlainJsonSerializable;
+import org.opensearch.client.opensearch._types.DerivedField;
 import org.opensearch.client.opensearch._types.ErrorResponse;
 import org.opensearch.client.opensearch._types.ExpandWildcard;
 import org.opensearch.client.opensearch._types.RequestBase;
@@ -90,6 +91,9 @@ public final class PutMappingRequest extends RequestBase
 
     @Nullable
     private final Boolean dateDetection;
+
+    @Nonnull
+    private final Map<String, DerivedField> derived;
 
     @Nullable
     private final DynamicMapping dynamic;
@@ -144,6 +148,7 @@ public final class PutMappingRequest extends RequestBase
         this.allowNoIndices = builder.allowNoIndices;
         this.clusterManagerTimeout = builder.clusterManagerTimeout;
         this.dateDetection = builder.dateDetection;
+        this.derived = ApiTypeHelper.unmodifiable(builder.derived);
         this.dynamic = builder.dynamic;
         this.dynamicDateFormats = ApiTypeHelper.unmodifiable(builder.dynamicDateFormats);
         this.dynamicTemplates = ApiTypeHelper.unmodifiable(builder.dynamicTemplates);
@@ -197,6 +202,14 @@ public final class PutMappingRequest extends RequestBase
     @Nullable
     public final Boolean dateDetection() {
         return this.dateDetection;
+    }
+
+    /**
+     * API name: {@code derived}
+     */
+    @Nonnull
+    public final Map<String, DerivedField> derived() {
+        return this.derived;
     }
 
     /**
@@ -378,6 +391,16 @@ public final class PutMappingRequest extends RequestBase
             generator.write(this.dateDetection);
         }
 
+        if (ApiTypeHelper.isDefined(this.derived)) {
+            generator.writeKey("derived");
+            generator.writeStartObject();
+            for (Map.Entry<String, DerivedField> item0 : this.derived.entrySet()) {
+                generator.writeKey(item0.getKey());
+                item0.getValue().serialize(generator, mapper);
+            }
+            generator.writeEnd();
+        }
+
         if (this.dynamic != null) {
             generator.writeKey("dynamic");
             this.dynamic.serialize(generator, mapper);
@@ -473,6 +496,8 @@ public final class PutMappingRequest extends RequestBase
         @Nullable
         private Boolean dateDetection;
         @Nullable
+        private Map<String, DerivedField> derived;
+        @Nullable
         private DynamicMapping dynamic;
         @Nullable
         private List<String> dynamicDateFormats;
@@ -509,6 +534,7 @@ public final class PutMappingRequest extends RequestBase
             this.allowNoIndices = o.allowNoIndices;
             this.clusterManagerTimeout = o.clusterManagerTimeout;
             this.dateDetection = o.dateDetection;
+            this.derived = _mapCopy(o.derived);
             this.dynamic = o.dynamic;
             this.dynamicDateFormats = _listCopy(o.dynamicDateFormats);
             this.dynamicTemplates = _listCopy(o.dynamicTemplates);
@@ -531,6 +557,7 @@ public final class PutMappingRequest extends RequestBase
             this.allowNoIndices = o.allowNoIndices;
             this.clusterManagerTimeout = o.clusterManagerTimeout;
             this.dateDetection = o.dateDetection;
+            this.derived = _mapCopy(o.derived);
             this.dynamic = o.dynamic;
             this.dynamicDateFormats = _listCopy(o.dynamicDateFormats);
             this.dynamicTemplates = _listCopy(o.dynamicTemplates);
@@ -606,6 +633,44 @@ public final class PutMappingRequest extends RequestBase
         public final Builder dateDetection(@Nullable Boolean value) {
             this.dateDetection = value;
             return this;
+        }
+
+        /**
+         * API name: {@code derived}
+         *
+         * <p>
+         * Adds all elements of <code>map</code> to <code>derived</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder derived(Map<String, DerivedField> map) {
+            this.derived = _mapPutAll(this.derived, map);
+            return this;
+        }
+
+        /**
+         * API name: {@code derived}
+         *
+         * <p>
+         * Adds an entry to <code>derived</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder derived(String key, DerivedField value) {
+            this.derived = _mapPut(this.derived, key, value);
+            return this;
+        }
+
+        /**
+         * API name: {@code derived}
+         *
+         * <p>
+         * Adds a value to <code>derived</code> using a builder lambda.
+         * </p>
+         */
+        @Nonnull
+        public final Builder derived(String key, Function<DerivedField.Builder, ObjectBuilder<DerivedField>> fn) {
+            return derived(key, fn.apply(new DerivedField.Builder()).build());
         }
 
         /**
@@ -1010,6 +1075,7 @@ public final class PutMappingRequest extends RequestBase
 
     protected static void setupPutMappingRequestDeserializer(ObjectDeserializer<PutMappingRequest.Builder> op) {
         op.add(Builder::dateDetection, JsonpDeserializer.booleanDeserializer(), "date_detection");
+        op.add(Builder::derived, JsonpDeserializer.stringMapDeserializer(DerivedField._DESERIALIZER), "derived");
         op.add(Builder::dynamic, DynamicMapping._DESERIALIZER, "dynamic");
         op.add(
             Builder::dynamicDateFormats,
@@ -1068,7 +1134,7 @@ public final class PutMappingRequest extends RequestBase
             StringBuilder buf = new StringBuilder();
             buf.append("/");
             SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
-            buf.append("/_mapping");
+            buf.append("/_mappings");
             return buf.toString();
         },
         // Request parameters
@@ -1088,6 +1154,7 @@ public final class PutMappingRequest extends RequestBase
         result = 31 * result + Objects.hashCode(this.allowNoIndices);
         result = 31 * result + Objects.hashCode(this.clusterManagerTimeout);
         result = 31 * result + Objects.hashCode(this.dateDetection);
+        result = 31 * result + Objects.hashCode(this.derived);
         result = 31 * result + Objects.hashCode(this.dynamic);
         result = 31 * result + Objects.hashCode(this.dynamicDateFormats);
         result = 31 * result + Objects.hashCode(this.dynamicTemplates);
@@ -1114,6 +1181,7 @@ public final class PutMappingRequest extends RequestBase
         return Objects.equals(this.allowNoIndices, other.allowNoIndices)
             && Objects.equals(this.clusterManagerTimeout, other.clusterManagerTimeout)
             && Objects.equals(this.dateDetection, other.dateDetection)
+            && Objects.equals(this.derived, other.derived)
             && Objects.equals(this.dynamic, other.dynamic)
             && Objects.equals(this.dynamicDateFormats, other.dynamicDateFormats)
             && Objects.equals(this.dynamicTemplates, other.dynamicTemplates)

@@ -71,12 +71,16 @@ public final class DeleteWeightedRoutingRequest extends RequestBase
         ToCopyableBuilder<DeleteWeightedRoutingRequest.Builder, DeleteWeightedRoutingRequest> {
 
     @Nullable
+    private final String attribute;
+
+    @Nullable
     private final Long version;
 
     // ---------------------------------------------------------------------------------------------
 
     private DeleteWeightedRoutingRequest(Builder builder) {
         super(builder);
+        this.attribute = builder.attribute;
         this.version = builder.version;
     }
 
@@ -84,6 +88,17 @@ public final class DeleteWeightedRoutingRequest extends RequestBase
         Function<DeleteWeightedRoutingRequest.Builder, ObjectBuilder<DeleteWeightedRoutingRequest>> fn
     ) {
         return fn.apply(new Builder()).build();
+    }
+
+    /**
+     * The name of the awareness attribute whose weighted routing configuration should be deleted.
+     * <p>
+     * API name: {@code attribute}
+     * </p>
+     */
+    @Nullable
+    public final String attribute() {
+        return this.attribute;
     }
 
     /**
@@ -131,17 +146,21 @@ public final class DeleteWeightedRoutingRequest extends RequestBase
         implements
             CopyableBuilder<Builder, DeleteWeightedRoutingRequest> {
         @Nullable
+        private String attribute;
+        @Nullable
         private Long version;
 
         public Builder() {}
 
         private Builder(DeleteWeightedRoutingRequest o) {
             super(o);
+            this.attribute = o.attribute;
             this.version = o.version;
         }
 
         private Builder(Builder o) {
             super(o);
+            this.attribute = o.attribute;
             this.version = o.version;
         }
 
@@ -154,6 +173,18 @@ public final class DeleteWeightedRoutingRequest extends RequestBase
         @Override
         @Nonnull
         protected Builder self() {
+            return this;
+        }
+
+        /**
+         * The name of the awareness attribute whose weighted routing configuration should be deleted.
+         * <p>
+         * API name: {@code attribute}
+         * </p>
+         */
+        @Nonnull
+        public final Builder attribute(@Nullable String value) {
+            this.attribute = value;
             return this;
         }
 
@@ -204,7 +235,26 @@ public final class DeleteWeightedRoutingRequest extends RequestBase
             // Request method
             request -> "DELETE",
             // Request path
-            request -> "/_cluster/routing/awareness/weights",
+            request -> {
+                final int _attribute = 1 << 0;
+
+                int propsSet = 0;
+
+                if (request.attribute() != null) propsSet |= _attribute;
+
+                if (propsSet == 0) {
+                    return "/_cluster/routing/awareness/weights";
+                }
+                if (propsSet == (_attribute)) {
+                    StringBuilder buf = new StringBuilder();
+                    buf.append("/_cluster/routing/awareness/");
+                    SimpleEndpoint.pathEncode(request.attribute, buf);
+                    buf.append("/weights");
+                    return buf.toString();
+                }
+
+                throw SimpleEndpoint.noPathTemplateFound("path");
+            },
             // Request parameters
             request -> {
                 Map<String, String> params = new HashMap<>();
@@ -219,6 +269,7 @@ public final class DeleteWeightedRoutingRequest extends RequestBase
     @Override
     public int hashCode() {
         int result = 17;
+        result = 31 * result + Objects.hashCode(this.attribute);
         result = 31 * result + Objects.hashCode(this.version);
         return result;
     }
@@ -228,6 +279,6 @@ public final class DeleteWeightedRoutingRequest extends RequestBase
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         DeleteWeightedRoutingRequest other = (DeleteWeightedRoutingRequest) o;
-        return Objects.equals(this.version, other.version);
+        return Objects.equals(this.attribute, other.attribute) && Objects.equals(this.version, other.version);
     }
 }

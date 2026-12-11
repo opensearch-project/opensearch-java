@@ -23,6 +23,7 @@ public enum HttpStatusCode {
     MethodNotAllowed("405"),
     RequestTimeout("408"),
     Conflict("409"),
+    TooManyRequests("429"),
     InternalServerError("500"),
     NotImplemented("501");
 

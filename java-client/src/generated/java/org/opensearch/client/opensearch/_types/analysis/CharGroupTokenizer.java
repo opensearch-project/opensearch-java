@@ -73,7 +73,7 @@ public class CharGroupTokenizer extends TokenizerBase
     private CharGroupTokenizer(Builder builder) {
         super(builder);
         this.maxTokenLength = builder.maxTokenLength;
-        this.tokenizeOnChars = ApiTypeHelper.unmodifiableRequired(builder.tokenizeOnChars, this, "tokenizeOnChars");
+        this.tokenizeOnChars = ApiTypeHelper.unmodifiable(builder.tokenizeOnChars);
     }
 
     public static CharGroupTokenizer of(Function<CharGroupTokenizer.Builder, ObjectBuilder<CharGroupTokenizer>> fn) {
@@ -97,7 +97,7 @@ public class CharGroupTokenizer extends TokenizerBase
     }
 
     /**
-     * Required - API name: {@code tokenize_on_chars}
+     * API name: {@code tokenize_on_chars}
      */
     @Nonnull
     public final List<String> tokenizeOnChars() {
@@ -112,12 +112,14 @@ public class CharGroupTokenizer extends TokenizerBase
             generator.write(this.maxTokenLength);
         }
 
-        generator.writeKey("tokenize_on_chars");
-        generator.writeStartArray();
-        for (String item0 : this.tokenizeOnChars) {
-            generator.write(item0);
+        if (ApiTypeHelper.isDefined(this.tokenizeOnChars)) {
+            generator.writeKey("tokenize_on_chars");
+            generator.writeStartArray();
+            for (String item0 : this.tokenizeOnChars) {
+                generator.write(item0);
+            }
+            generator.writeEnd();
         }
-        generator.writeEnd();
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -139,6 +141,7 @@ public class CharGroupTokenizer extends TokenizerBase
     public static class Builder extends TokenizerBase.AbstractBuilder<Builder> implements CopyableBuilder<Builder, CharGroupTokenizer> {
         @Nullable
         private Integer maxTokenLength;
+        @Nullable
         private List<String> tokenizeOnChars;
 
         public Builder() {}
@@ -177,7 +180,7 @@ public class CharGroupTokenizer extends TokenizerBase
         }
 
         /**
-         * Required - API name: {@code tokenize_on_chars}
+         * API name: {@code tokenize_on_chars}
          *
          * <p>
          * Adds all elements of <code>list</code> to <code>tokenizeOnChars</code>.
@@ -190,7 +193,7 @@ public class CharGroupTokenizer extends TokenizerBase
         }
 
         /**
-         * Required - API name: {@code tokenize_on_chars}
+         * API name: {@code tokenize_on_chars}
          *
          * <p>
          * Adds one or more values to <code>tokenizeOnChars</code>.
@@ -238,7 +241,7 @@ public class CharGroupTokenizer extends TokenizerBase
     public int hashCode() {
         int result = super.hashCode();
         result = 31 * result + Objects.hashCode(this.maxTokenLength);
-        result = 31 * result + this.tokenizeOnChars.hashCode();
+        result = 31 * result + Objects.hashCode(this.tokenizeOnChars);
         return result;
     }
 
@@ -250,6 +253,6 @@ public class CharGroupTokenizer extends TokenizerBase
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         CharGroupTokenizer other = (CharGroupTokenizer) o;
-        return Objects.equals(this.maxTokenLength, other.maxTokenLength) && this.tokenizeOnChars.equals(other.tokenizeOnChars);
+        return Objects.equals(this.maxTokenLength, other.maxTokenLength) && Objects.equals(this.tokenizeOnChars, other.tokenizeOnChars);
     }
 }

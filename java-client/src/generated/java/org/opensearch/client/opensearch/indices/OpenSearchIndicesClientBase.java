@@ -167,6 +167,13 @@ public abstract class OpenSearchIndicesClientBase<Self extends OpenSearchIndices
         return close(fn.apply(new CloseIndexRequest.Builder()).build());
     }
 
+    /**
+     * Closes an index.
+     */
+    public final CloseIndexResponse close() throws IOException, OpenSearchException {
+        return close(new CloseIndexRequest.Builder().build());
+    }
+
     // ----- Endpoint: indices.create
 
     /**
@@ -366,6 +373,13 @@ public abstract class OpenSearchIndicesClientBase<Self extends OpenSearchIndices
     public final BooleanResponse existsAlias(Function<ExistsAliasRequest.Builder, ObjectBuilder<ExistsAliasRequest>> fn) throws IOException,
         OpenSearchException {
         return existsAlias(fn.apply(new ExistsAliasRequest.Builder()).build());
+    }
+
+    /**
+     * Returns information about whether a particular alias exists.
+     */
+    public final BooleanResponse existsAlias() throws IOException, OpenSearchException {
+        return existsAlias(new ExistsAliasRequest.Builder().build());
     }
 
     // ----- Endpoint: indices.exists_index_template
@@ -636,6 +650,56 @@ public abstract class OpenSearchIndicesClientBase<Self extends OpenSearchIndices
         return getTemplate(new GetTemplateRequest.Builder().build());
     }
 
+    // ----- Endpoint: indices.get_tier_status
+
+    /**
+     * Returns the tiering status of an index. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     */
+    public GetTierStatusResponse getTierStatus(GetTierStatusRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, GetTierStatusRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Returns the tiering status of an index. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     *
+     * @param fn a function that initializes a builder to create the {@link GetTierStatusRequest}
+     */
+    public final GetTierStatusResponse getTierStatus(Function<GetTierStatusRequest.Builder, ObjectBuilder<GetTierStatusRequest>> fn)
+        throws IOException, OpenSearchException {
+        return getTierStatus(fn.apply(new GetTierStatusRequest.Builder()).build());
+    }
+
+    // ----- Endpoint: indices.list_tier_status
+
+    /**
+     * Lists the in-progress tiering operations in the cluster. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     */
+    public ListTierStatusResponse listTierStatus(ListTierStatusRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, ListTierStatusRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Lists the in-progress tiering operations in the cluster. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     *
+     * @param fn a function that initializes a builder to create the {@link ListTierStatusRequest}
+     */
+    public final ListTierStatusResponse listTierStatus(Function<ListTierStatusRequest.Builder, ObjectBuilder<ListTierStatusRequest>> fn)
+        throws IOException, OpenSearchException {
+        return listTierStatus(fn.apply(new ListTierStatusRequest.Builder()).build());
+    }
+
+    /**
+     * Lists the in-progress tiering operations in the cluster. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     */
+    public final ListTierStatusResponse listTierStatus() throws IOException, OpenSearchException {
+        return listTierStatus(new ListTierStatusRequest.Builder().build());
+    }
+
     // ----- Endpoint: indices.modify_data_stream
 
     /**
@@ -672,6 +736,13 @@ public abstract class OpenSearchIndicesClientBase<Self extends OpenSearchIndices
      */
     public final OpenResponse open(Function<OpenRequest.Builder, ObjectBuilder<OpenRequest>> fn) throws IOException, OpenSearchException {
         return open(fn.apply(new OpenRequest.Builder()).build());
+    }
+
+    /**
+     * Opens an index.
+     */
+    public final OpenResponse open() throws IOException, OpenSearchException {
+        return open(new OpenRequest.Builder().build());
     }
 
     // ----- Endpoint: indices.put_alias
@@ -868,6 +939,25 @@ public abstract class OpenSearchIndicesClientBase<Self extends OpenSearchIndices
         return rollover(fn.apply(new RolloverRequest.Builder()).build());
     }
 
+    // ----- Endpoint: indices.scale
+
+    /**
+     * Scales an index to or from search-only mode.
+     */
+    public ScaleResponse scale(ScaleRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, ScaleRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Scales an index to or from search-only mode.
+     *
+     * @param fn a function that initializes a builder to create the {@link ScaleRequest}
+     */
+    public final ScaleResponse scale(Function<ScaleRequest.Builder, ObjectBuilder<ScaleRequest>> fn) throws IOException,
+        OpenSearchException {
+        return scale(fn.apply(new ScaleRequest.Builder()).build());
+    }
+
     // ----- Endpoint: indices.segments
 
     /**
@@ -1023,6 +1113,104 @@ public abstract class OpenSearchIndicesClientBase<Self extends OpenSearchIndices
      */
     public final IndicesStatsResponse stats() throws IOException, OpenSearchException {
         return stats(new IndicesStatsRequest.Builder().build());
+    }
+
+    // ----- Endpoint: indices.synced_flush
+
+    /**
+     * Performs a normal flush. The synced flush operation has been removed and this compatibility route is deprecated.
+     */
+    @Deprecated
+    public SyncedFlushResponse syncedFlush(SyncedFlushRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, SyncedFlushRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Performs a normal flush. The synced flush operation has been removed and this compatibility route is deprecated.
+     *
+     * @param fn a function that initializes a builder to create the {@link SyncedFlushRequest}
+     */
+    @Deprecated
+    public final SyncedFlushResponse syncedFlush(Function<SyncedFlushRequest.Builder, ObjectBuilder<SyncedFlushRequest>> fn)
+        throws IOException, OpenSearchException {
+        return syncedFlush(fn.apply(new SyncedFlushRequest.Builder()).build());
+    }
+
+    /**
+     * Performs a normal flush. The synced flush operation has been removed and this compatibility route is deprecated.
+     */
+    @Deprecated
+    public final SyncedFlushResponse syncedFlush() throws IOException, OpenSearchException {
+        return syncedFlush(new SyncedFlushRequest.Builder().build());
+    }
+
+    // ----- Endpoint: indices.tier_cancel
+
+    /**
+     * Cancels an in-progress tiering operation on an index. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     */
+    public TierCancelResponse tierCancel(TierCancelRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, TierCancelRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Cancels an in-progress tiering operation on an index. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     *
+     * @param fn a function that initializes a builder to create the {@link TierCancelRequest}
+     */
+    public final TierCancelResponse tierCancel(Function<TierCancelRequest.Builder, ObjectBuilder<TierCancelRequest>> fn) throws IOException,
+        OpenSearchException {
+        return tierCancel(fn.apply(new TierCancelRequest.Builder()).build());
+    }
+
+    // ----- Endpoint: indices.tier_hot
+
+    /**
+     * Moves an index from the warm tier to the hot tier. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     */
+    public TierHotResponse tierHot(TierHotRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, TierHotRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Moves an index from the warm tier to the hot tier. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag.
+     *
+     * @param fn a function that initializes a builder to create the {@link TierHotRequest}
+     */
+    public final TierHotResponse tierHot(Function<TierHotRequest.Builder, ObjectBuilder<TierHotRequest>> fn) throws IOException,
+        OpenSearchException {
+        return tierHot(fn.apply(new TierHotRequest.Builder()).build());
+    }
+
+    // ----- Endpoint: indices.tier_warm
+
+    /**
+     * Moves an index from the hot tier to the warm tier. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.tiered_remote_index.enabled</code> feature flag in versions 2.16 to 2.19, and the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag in version 3.0 and later. In versions 2.16 to
+     * 3.0, the request only validates the indexes: it responds when no index matches or every index is rejected, and doesn't respond if it
+     * accepts an index. Not available in versions 3.1 to 3.6. Starting with version 3.7, the request accepts exactly one index.
+     */
+    public TierWarmResponse tierWarm(TierWarmRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, TierWarmRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Moves an index from the hot tier to the warm tier. This is an experimental API. It requires the
+     * <code>opensearch.experimental.feature.tiered_remote_index.enabled</code> feature flag in versions 2.16 to 2.19, and the
+     * <code>opensearch.experimental.feature.writable_warm_index.enabled</code> feature flag in version 3.0 and later. In versions 2.16 to
+     * 3.0, the request only validates the indexes: it responds when no index matches or every index is rejected, and doesn't respond if it
+     * accepts an index. Not available in versions 3.1 to 3.6. Starting with version 3.7, the request accepts exactly one index.
+     *
+     * @param fn a function that initializes a builder to create the {@link TierWarmRequest}
+     */
+    public final TierWarmResponse tierWarm(Function<TierWarmRequest.Builder, ObjectBuilder<TierWarmRequest>> fn) throws IOException,
+        OpenSearchException {
+        return tierWarm(fn.apply(new TierWarmRequest.Builder()).build());
     }
 
     // ----- Endpoint: indices.update_aliases

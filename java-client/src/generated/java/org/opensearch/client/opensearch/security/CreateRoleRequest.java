@@ -90,9 +90,6 @@ public final class CreateRoleRequest extends RequestBase
     @Nonnull
     private final String role;
 
-    @Nullable
-    private final Boolean static_;
-
     @Nonnull
     private final List<TenantPermission> tenantPermissions;
 
@@ -106,7 +103,6 @@ public final class CreateRoleRequest extends RequestBase
         this.indexPermissions = ApiTypeHelper.unmodifiable(builder.indexPermissions);
         this.reserved = builder.reserved;
         this.role = ApiTypeHelper.requireNonNull(builder.role, this, "role");
-        this.static_ = builder.static_;
         this.tenantPermissions = ApiTypeHelper.unmodifiable(builder.tenantPermissions);
     }
 
@@ -131,7 +127,10 @@ public final class CreateRoleRequest extends RequestBase
     }
 
     /**
+     * Whether the role is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+     * <p>
      * API name: {@code hidden}
+     * </p>
      */
     @Nullable
     public final Boolean hidden() {
@@ -147,7 +146,11 @@ public final class CreateRoleRequest extends RequestBase
     }
 
     /**
+     * Whether the role is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an
+     * invalid key.
+     * <p>
      * API name: {@code reserved}
+     * </p>
      */
     @Nullable
     public final Boolean reserved() {
@@ -163,14 +166,6 @@ public final class CreateRoleRequest extends RequestBase
     @Nonnull
     public final String role() {
         return this.role;
-    }
-
-    /**
-     * API name: {@code static}
-     */
-    @Nullable
-    public final Boolean static_() {
-        return this.static_;
     }
 
     /**
@@ -225,11 +220,6 @@ public final class CreateRoleRequest extends RequestBase
             generator.write(this.reserved);
         }
 
-        if (this.static_ != null) {
-            generator.writeKey("static");
-            generator.write(this.static_);
-        }
-
         if (ApiTypeHelper.isDefined(this.tenantPermissions)) {
             generator.writeKey("tenant_permissions");
             generator.writeStartArray();
@@ -269,8 +259,6 @@ public final class CreateRoleRequest extends RequestBase
         private Boolean reserved;
         private String role;
         @Nullable
-        private Boolean static_;
-        @Nullable
         private List<TenantPermission> tenantPermissions;
 
         public Builder() {}
@@ -283,7 +271,6 @@ public final class CreateRoleRequest extends RequestBase
             this.indexPermissions = _listCopy(o.indexPermissions);
             this.reserved = o.reserved;
             this.role = o.role;
-            this.static_ = o.static_;
             this.tenantPermissions = _listCopy(o.tenantPermissions);
         }
 
@@ -295,7 +282,6 @@ public final class CreateRoleRequest extends RequestBase
             this.indexPermissions = _listCopy(o.indexPermissions);
             this.reserved = o.reserved;
             this.role = o.role;
-            this.static_ = o.static_;
             this.tenantPermissions = _listCopy(o.tenantPermissions);
         }
 
@@ -347,7 +333,10 @@ public final class CreateRoleRequest extends RequestBase
         }
 
         /**
+         * Whether the role is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+         * <p>
          * API name: {@code hidden}
+         * </p>
          */
         @Nonnull
         public final Builder hidden(@Nullable Boolean value) {
@@ -394,7 +383,11 @@ public final class CreateRoleRequest extends RequestBase
         }
 
         /**
+         * Whether the role is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an
+         * invalid key.
+         * <p>
          * API name: {@code reserved}
+         * </p>
          */
         @Nonnull
         public final Builder reserved(@Nullable Boolean value) {
@@ -411,15 +404,6 @@ public final class CreateRoleRequest extends RequestBase
         @Nonnull
         public final Builder role(String value) {
             this.role = value;
-            return this;
-        }
-
-        /**
-         * API name: {@code static}
-         */
-        @Nonnull
-        public final Builder static_(@Nullable Boolean value) {
-            this.static_ = value;
             return this;
         }
 
@@ -495,7 +479,6 @@ public final class CreateRoleRequest extends RequestBase
         op.add(Builder::hidden, JsonpDeserializer.booleanDeserializer(), "hidden");
         op.add(Builder::indexPermissions, JsonpDeserializer.arrayDeserializer(IndexPermission._DESERIALIZER), "index_permissions");
         op.add(Builder::reserved, JsonpDeserializer.booleanDeserializer(), "reserved");
-        op.add(Builder::static_, JsonpDeserializer.booleanDeserializer(), "static");
         op.add(Builder::tenantPermissions, JsonpDeserializer.arrayDeserializer(TenantPermission._DESERIALIZER), "tenant_permissions");
     }
 
@@ -534,7 +517,6 @@ public final class CreateRoleRequest extends RequestBase
         result = 31 * result + Objects.hashCode(this.indexPermissions);
         result = 31 * result + Objects.hashCode(this.reserved);
         result = 31 * result + this.role.hashCode();
-        result = 31 * result + Objects.hashCode(this.static_);
         result = 31 * result + Objects.hashCode(this.tenantPermissions);
         return result;
     }
@@ -550,7 +532,6 @@ public final class CreateRoleRequest extends RequestBase
             && Objects.equals(this.indexPermissions, other.indexPermissions)
             && Objects.equals(this.reserved, other.reserved)
             && this.role.equals(other.role)
-            && Objects.equals(this.static_, other.static_)
             && Objects.equals(this.tenantPermissions, other.tenantPermissions);
     }
 }

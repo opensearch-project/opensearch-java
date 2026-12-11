@@ -75,7 +75,7 @@ public abstract class WriteResponseBase implements PlainJsonSerializable {
     private final long seqNo;
 
     @Nonnull
-    private final ShardStatistics shards;
+    private final ShardInfo shards;
 
     private final long version;
 
@@ -145,7 +145,7 @@ public abstract class WriteResponseBase implements PlainJsonSerializable {
      * Required - API name: {@code _shards}
      */
     @Nonnull
-    public final ShardStatistics shards() {
+    public final ShardInfo shards() {
         return this.shards;
     }
 
@@ -204,7 +204,7 @@ public abstract class WriteResponseBase implements PlainJsonSerializable {
         private Long primaryTerm;
         private Result result;
         private Long seqNo;
-        private ShardStatistics shards;
+        private ShardInfo shards;
         private Long version;
 
         protected AbstractBuilder() {}
@@ -295,7 +295,7 @@ public abstract class WriteResponseBase implements PlainJsonSerializable {
          * Required - API name: {@code _shards}
          */
         @Nonnull
-        public final BuilderT shards(ShardStatistics value) {
+        public final BuilderT shards(ShardInfo value) {
             this.shards = value;
             return self();
         }
@@ -304,8 +304,8 @@ public abstract class WriteResponseBase implements PlainJsonSerializable {
          * Required - API name: {@code _shards}
          */
         @Nonnull
-        public final BuilderT shards(Function<ShardStatistics.Builder, ObjectBuilder<ShardStatistics>> fn) {
-            return shards(fn.apply(new ShardStatistics.Builder()).build());
+        public final BuilderT shards(Function<ShardInfo.Builder, ObjectBuilder<ShardInfo>> fn) {
+            return shards(fn.apply(new ShardInfo.Builder()).build());
         }
 
         /**
@@ -327,7 +327,7 @@ public abstract class WriteResponseBase implements PlainJsonSerializable {
         op.add(AbstractBuilder::primaryTerm, JsonpDeserializer.longDeserializer(), "_primary_term");
         op.add(AbstractBuilder::result, Result._DESERIALIZER, "result");
         op.add(AbstractBuilder::seqNo, JsonpDeserializer.longDeserializer(), "_seq_no");
-        op.add(AbstractBuilder::shards, ShardStatistics._DESERIALIZER, "_shards");
+        op.add(AbstractBuilder::shards, ShardInfo._DESERIALIZER, "_shards");
         op.add(AbstractBuilder::version, JsonpDeserializer.longDeserializer(), "_version");
     }
 

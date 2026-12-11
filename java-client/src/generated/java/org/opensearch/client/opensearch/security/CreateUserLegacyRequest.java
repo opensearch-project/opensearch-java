@@ -96,9 +96,6 @@ public final class CreateUserLegacyRequest extends RequestBase
     @Nullable
     private final Boolean reserved;
 
-    @Nullable
-    private final Boolean static_;
-
     @Nonnull
     private final String username;
 
@@ -114,7 +111,6 @@ public final class CreateUserLegacyRequest extends RequestBase
         this.opendistroSecurityRoles = ApiTypeHelper.unmodifiable(builder.opendistroSecurityRoles);
         this.password = builder.password;
         this.reserved = builder.reserved;
-        this.static_ = builder.static_;
         this.username = ApiTypeHelper.requireNonNull(builder.username, this, "username");
     }
 
@@ -155,7 +151,10 @@ public final class CreateUserLegacyRequest extends RequestBase
     }
 
     /**
+     * Whether the user is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+     * <p>
      * API name: {@code hidden}
+     * </p>
      */
     @Nullable
     public final Boolean hidden() {
@@ -179,19 +178,15 @@ public final class CreateUserLegacyRequest extends RequestBase
     }
 
     /**
+     * Whether the user is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an
+     * invalid key.
+     * <p>
      * API name: {@code reserved}
+     * </p>
      */
     @Nullable
     public final Boolean reserved() {
         return this.reserved;
-    }
-
-    /**
-     * API name: {@code static}
-     */
-    @Nullable
-    public final Boolean static_() {
-        return this.static_;
     }
 
     /**
@@ -268,11 +263,6 @@ public final class CreateUserLegacyRequest extends RequestBase
             generator.writeKey("reserved");
             generator.write(this.reserved);
         }
-
-        if (this.static_ != null) {
-            generator.writeKey("static");
-            generator.write(this.static_);
-        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -308,8 +298,6 @@ public final class CreateUserLegacyRequest extends RequestBase
         private String password;
         @Nullable
         private Boolean reserved;
-        @Nullable
-        private Boolean static_;
         private String username;
 
         public Builder() {}
@@ -324,7 +312,6 @@ public final class CreateUserLegacyRequest extends RequestBase
             this.opendistroSecurityRoles = _listCopy(o.opendistroSecurityRoles);
             this.password = o.password;
             this.reserved = o.reserved;
-            this.static_ = o.static_;
             this.username = o.username;
         }
 
@@ -338,7 +325,6 @@ public final class CreateUserLegacyRequest extends RequestBase
             this.opendistroSecurityRoles = _listCopy(o.opendistroSecurityRoles);
             this.password = o.password;
             this.reserved = o.reserved;
-            this.static_ = o.static_;
             this.username = o.username;
         }
 
@@ -425,7 +411,10 @@ public final class CreateUserLegacyRequest extends RequestBase
         }
 
         /**
+         * Whether the user is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+         * <p>
          * API name: {@code hidden}
+         * </p>
          */
         @Nonnull
         public final Builder hidden(@Nullable Boolean value) {
@@ -469,20 +458,15 @@ public final class CreateUserLegacyRequest extends RequestBase
         }
 
         /**
+         * Whether the user is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an
+         * invalid key.
+         * <p>
          * API name: {@code reserved}
+         * </p>
          */
         @Nonnull
         public final Builder reserved(@Nullable Boolean value) {
             this.reserved = value;
-            return this;
-        }
-
-        /**
-         * API name: {@code static}
-         */
-        @Nonnull
-        public final Builder static_(@Nullable Boolean value) {
-            this.static_ = value;
             return this;
         }
 
@@ -535,7 +519,6 @@ public final class CreateUserLegacyRequest extends RequestBase
         );
         op.add(Builder::password, JsonpDeserializer.stringDeserializer(), "password");
         op.add(Builder::reserved, JsonpDeserializer.booleanDeserializer(), "reserved");
-        op.add(Builder::static_, JsonpDeserializer.booleanDeserializer(), "static");
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -575,7 +558,6 @@ public final class CreateUserLegacyRequest extends RequestBase
         result = 31 * result + Objects.hashCode(this.opendistroSecurityRoles);
         result = 31 * result + Objects.hashCode(this.password);
         result = 31 * result + Objects.hashCode(this.reserved);
-        result = 31 * result + Objects.hashCode(this.static_);
         result = 31 * result + this.username.hashCode();
         return result;
     }
@@ -593,7 +575,6 @@ public final class CreateUserLegacyRequest extends RequestBase
             && Objects.equals(this.opendistroSecurityRoles, other.opendistroSecurityRoles)
             && Objects.equals(this.password, other.password)
             && Objects.equals(this.reserved, other.reserved)
-            && Objects.equals(this.static_, other.static_)
             && this.username.equals(other.username);
     }
 }

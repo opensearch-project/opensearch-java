@@ -98,7 +98,7 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
         this.clusterManagerTimeout = builder.clusterManagerTimeout;
         this.expandWildcards = ApiTypeHelper.unmodifiable(builder.expandWildcards);
         this.ignoreUnavailable = builder.ignoreUnavailable;
-        this.index = ApiTypeHelper.unmodifiableRequired(builder.index, this, "index");
+        this.index = ApiTypeHelper.unmodifiable(builder.index);
         this.masterTimeout = builder.masterTimeout;
         this.timeout = builder.timeout;
         this.waitForActiveShards = builder.waitForActiveShards;
@@ -156,7 +156,7 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
     }
 
     /**
-     * Required - A comma-separated list or wildcard expression of index names used to limit the request.
+     * A comma-separated list or wildcard expression of index names used to limit the request.
      * <p>
      * API name: {@code index}
      * </p>
@@ -227,6 +227,7 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
         private List<ExpandWildcard> expandWildcards;
         @Nullable
         private Boolean ignoreUnavailable;
+        @Nullable
         private List<String> index;
         @Nullable
         private Time masterTimeout;
@@ -358,7 +359,7 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
         }
 
         /**
-         * Required - A comma-separated list or wildcard expression of index names used to limit the request.
+         * A comma-separated list or wildcard expression of index names used to limit the request.
          * <p>
          * API name: {@code index}
          * </p>
@@ -374,7 +375,7 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
         }
 
         /**
-         * Required - A comma-separated list or wildcard expression of index names used to limit the request.
+         * A comma-separated list or wildcard expression of index names used to limit the request.
          * <p>
          * API name: {@code index}
          * </p>
@@ -514,11 +515,24 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
         request -> "POST",
         // Request path
         request -> {
-            StringBuilder buf = new StringBuilder();
-            buf.append("/");
-            SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
-            buf.append("/_close");
-            return buf.toString();
+            final int _index = 1 << 0;
+
+            int propsSet = 0;
+
+            if (ApiTypeHelper.isDefined(request.index())) propsSet |= _index;
+
+            if (propsSet == 0) {
+                return "/_close";
+            }
+            if (propsSet == (_index)) {
+                StringBuilder buf = new StringBuilder();
+                buf.append("/");
+                SimpleEndpoint.pathEncode(String.join(",", request.index), buf);
+                buf.append("/_close");
+                return buf.toString();
+            }
+
+            throw SimpleEndpoint.noPathTemplateFound("path");
         },
         // Request parameters
         request -> {
@@ -538,7 +552,7 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
         result = 31 * result + Objects.hashCode(this.clusterManagerTimeout);
         result = 31 * result + Objects.hashCode(this.expandWildcards);
         result = 31 * result + Objects.hashCode(this.ignoreUnavailable);
-        result = 31 * result + this.index.hashCode();
+        result = 31 * result + Objects.hashCode(this.index);
         result = 31 * result + Objects.hashCode(this.masterTimeout);
         result = 31 * result + Objects.hashCode(this.timeout);
         result = 31 * result + Objects.hashCode(this.waitForActiveShards);
@@ -554,7 +568,7 @@ public final class CloseIndexRequest extends RequestBase implements ToCopyableBu
             && Objects.equals(this.clusterManagerTimeout, other.clusterManagerTimeout)
             && Objects.equals(this.expandWildcards, other.expandWildcards)
             && Objects.equals(this.ignoreUnavailable, other.ignoreUnavailable)
-            && this.index.equals(other.index)
+            && Objects.equals(this.index, other.index)
             && Objects.equals(this.masterTimeout, other.masterTimeout)
             && Objects.equals(this.timeout, other.timeout)
             && Objects.equals(this.waitForActiveShards, other.waitForActiveShards);

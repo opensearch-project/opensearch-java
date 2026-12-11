@@ -40,7 +40,13 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
     private final String algorithm;
 
     @Nullable
+    private final String connectorId;
+
+    @Nullable
     private final Long createdTime;
+
+    @Nullable
+    private final String description;
 
     @Nullable
     private final Boolean isHidden;
@@ -76,13 +82,18 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
     private final String name;
 
     @Nullable
+    private final String provisionedBy;
+
+    @Nullable
     private final Long totalChunks;
 
     // ---------------------------------------------------------------------------------------------
 
     private GetModelResponse(Builder builder) {
         this.algorithm = builder.algorithm;
+        this.connectorId = builder.connectorId;
         this.createdTime = builder.createdTime;
+        this.description = builder.description;
         this.isHidden = builder.isHidden;
         this.lastRegisteredTime = builder.lastRegisteredTime;
         this.lastUpdatedTime = builder.lastUpdatedTime;
@@ -94,6 +105,7 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         this.modelState = ApiTypeHelper.requireNonNull(builder.modelState, this, "modelState");
         this.modelVersion = builder.modelVersion;
         this.name = builder.name;
+        this.provisionedBy = builder.provisionedBy;
         this.totalChunks = builder.totalChunks;
     }
 
@@ -113,6 +125,17 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
     }
 
     /**
+     * The ID of the connector used by a remote model.
+     * <p>
+     * API name: {@code connector_id}
+     * </p>
+     */
+    @Nullable
+    public final String connectorId() {
+        return this.connectorId;
+    }
+
+    /**
      * The created time.
      * <p>
      * API name: {@code created_time}
@@ -121,6 +144,17 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
     @Nullable
     public final Long createdTime() {
         return this.createdTime;
+    }
+
+    /**
+     * The model description.
+     * <p>
+     * API name: {@code description}
+     * </p>
+     */
+    @Nullable
+    public final String description() {
+        return this.description;
     }
 
     /**
@@ -236,6 +270,18 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
     }
 
     /**
+     * An optional attribution tag identifying the plugin or client that registered the model (for example, <code>flow-framework</code>).
+     * Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+     * <p>
+     * API name: {@code provisioned_by}
+     * </p>
+     */
+    @Nullable
+    public final String provisionedBy() {
+        return this.provisionedBy;
+    }
+
+    /**
      * The total chunks.
      * <p>
      * API name: {@code total_chunks}
@@ -262,9 +308,19 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
             generator.write(this.algorithm);
         }
 
+        if (this.connectorId != null) {
+            generator.writeKey("connector_id");
+            generator.write(this.connectorId);
+        }
+
         if (this.createdTime != null) {
             generator.writeKey("created_time");
             generator.write(this.createdTime);
+        }
+
+        if (this.description != null) {
+            generator.writeKey("description");
+            generator.write(this.description);
         }
 
         if (this.isHidden != null) {
@@ -320,6 +376,11 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
             generator.write(this.name);
         }
 
+        if (this.provisionedBy != null) {
+            generator.writeKey("provisioned_by");
+            generator.write(this.provisionedBy);
+        }
+
         if (this.totalChunks != null) {
             generator.writeKey("total_chunks");
             generator.write(this.totalChunks);
@@ -346,7 +407,11 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         @Nullable
         private String algorithm;
         @Nullable
+        private String connectorId;
+        @Nullable
         private Long createdTime;
+        @Nullable
+        private String description;
         @Nullable
         private Boolean isHidden;
         @Nullable
@@ -369,13 +434,17 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         @Nullable
         private String name;
         @Nullable
+        private String provisionedBy;
+        @Nullable
         private Long totalChunks;
 
         public Builder() {}
 
         private Builder(GetModelResponse o) {
             this.algorithm = o.algorithm;
+            this.connectorId = o.connectorId;
             this.createdTime = o.createdTime;
+            this.description = o.description;
             this.isHidden = o.isHidden;
             this.lastRegisteredTime = o.lastRegisteredTime;
             this.lastUpdatedTime = o.lastUpdatedTime;
@@ -387,12 +456,15 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
             this.modelState = o.modelState;
             this.modelVersion = o.modelVersion;
             this.name = o.name;
+            this.provisionedBy = o.provisionedBy;
             this.totalChunks = o.totalChunks;
         }
 
         private Builder(Builder o) {
             this.algorithm = o.algorithm;
+            this.connectorId = o.connectorId;
             this.createdTime = o.createdTime;
+            this.description = o.description;
             this.isHidden = o.isHidden;
             this.lastRegisteredTime = o.lastRegisteredTime;
             this.lastUpdatedTime = o.lastUpdatedTime;
@@ -404,6 +476,7 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
             this.modelState = o.modelState;
             this.modelVersion = o.modelVersion;
             this.name = o.name;
+            this.provisionedBy = o.provisionedBy;
             this.totalChunks = o.totalChunks;
         }
 
@@ -426,6 +499,18 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         }
 
         /**
+         * The ID of the connector used by a remote model.
+         * <p>
+         * API name: {@code connector_id}
+         * </p>
+         */
+        @Nonnull
+        public final Builder connectorId(@Nullable String value) {
+            this.connectorId = value;
+            return this;
+        }
+
+        /**
          * The created time.
          * <p>
          * API name: {@code created_time}
@@ -434,6 +519,18 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         @Nonnull
         public final Builder createdTime(@Nullable Long value) {
             this.createdTime = value;
+            return this;
+        }
+
+        /**
+         * The model description.
+         * <p>
+         * API name: {@code description}
+         * </p>
+         */
+        @Nonnull
+        public final Builder description(@Nullable String value) {
+            this.description = value;
             return this;
         }
 
@@ -569,6 +666,19 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         }
 
         /**
+         * An optional attribution tag identifying the plugin or client that registered the model (for example,
+         * <code>flow-framework</code>). Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+         * <p>
+         * API name: {@code provisioned_by}
+         * </p>
+         */
+        @Nonnull
+        public final Builder provisionedBy(@Nullable String value) {
+            this.provisionedBy = value;
+            return this;
+        }
+
+        /**
          * The total chunks.
          * <p>
          * API name: {@code total_chunks}
@@ -606,7 +716,9 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
 
     protected static void setupGetModelResponseDeserializer(ObjectDeserializer<GetModelResponse.Builder> op) {
         op.add(Builder::algorithm, JsonpDeserializer.stringDeserializer(), "algorithm");
+        op.add(Builder::connectorId, JsonpDeserializer.stringDeserializer(), "connector_id");
         op.add(Builder::createdTime, JsonpDeserializer.longDeserializer(), "created_time");
+        op.add(Builder::description, JsonpDeserializer.stringDeserializer(), "description");
         op.add(Builder::isHidden, JsonpDeserializer.booleanDeserializer(), "is_hidden");
         op.add(Builder::lastRegisteredTime, JsonpDeserializer.longDeserializer(), "last_registered_time");
         op.add(Builder::lastUpdatedTime, JsonpDeserializer.longDeserializer(), "last_updated_time");
@@ -618,6 +730,7 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         op.add(Builder::modelState, ModelState._DESERIALIZER, "model_state");
         op.add(Builder::modelVersion, JsonpDeserializer.stringDeserializer(), "model_version");
         op.add(Builder::name, JsonpDeserializer.stringDeserializer(), "name");
+        op.add(Builder::provisionedBy, JsonpDeserializer.stringDeserializer(), "provisioned_by");
         op.add(Builder::totalChunks, JsonpDeserializer.longDeserializer(), "total_chunks");
     }
 
@@ -625,7 +738,9 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
     public int hashCode() {
         int result = 17;
         result = 31 * result + Objects.hashCode(this.algorithm);
+        result = 31 * result + Objects.hashCode(this.connectorId);
         result = 31 * result + Objects.hashCode(this.createdTime);
+        result = 31 * result + Objects.hashCode(this.description);
         result = 31 * result + Objects.hashCode(this.isHidden);
         result = 31 * result + Objects.hashCode(this.lastRegisteredTime);
         result = 31 * result + Objects.hashCode(this.lastUpdatedTime);
@@ -637,6 +752,7 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         result = 31 * result + this.modelState.hashCode();
         result = 31 * result + Objects.hashCode(this.modelVersion);
         result = 31 * result + Objects.hashCode(this.name);
+        result = 31 * result + Objects.hashCode(this.provisionedBy);
         result = 31 * result + Objects.hashCode(this.totalChunks);
         return result;
     }
@@ -647,7 +763,9 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
         if (o == null || this.getClass() != o.getClass()) return false;
         GetModelResponse other = (GetModelResponse) o;
         return Objects.equals(this.algorithm, other.algorithm)
+            && Objects.equals(this.connectorId, other.connectorId)
             && Objects.equals(this.createdTime, other.createdTime)
+            && Objects.equals(this.description, other.description)
             && Objects.equals(this.isHidden, other.isHidden)
             && Objects.equals(this.lastRegisteredTime, other.lastRegisteredTime)
             && Objects.equals(this.lastUpdatedTime, other.lastUpdatedTime)
@@ -659,6 +777,7 @@ public class GetModelResponse implements PlainJsonSerializable, ToCopyableBuilde
             && this.modelState.equals(other.modelState)
             && Objects.equals(this.modelVersion, other.modelVersion)
             && Objects.equals(this.name, other.name)
+            && Objects.equals(this.provisionedBy, other.provisionedBy)
             && Objects.equals(this.totalChunks, other.totalChunks);
     }
 }
