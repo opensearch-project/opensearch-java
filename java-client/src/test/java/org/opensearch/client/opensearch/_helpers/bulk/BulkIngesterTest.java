@@ -246,9 +246,44 @@ public class BulkIngesterTest extends Assert {
     }
 
     @Test(timeout = 30_000)
-    public void closeDropsRetriesThatAreStillPending() throws Exception {
+    public void closeMakesALastAttemptForRetriesWaitingForTheirBackoff() throws Exception {
+        CountingListener listener = new CountingListener();
         TestTransport transport = new TestTransport();
-        transport.itemsToReject.set(1);
+        // The first attempt and the last attempt on close are both rejected
+        transport.itemsToReject.set(2);
+
+        // A backoff that close() could not wait for within the test timeout
+        BulkIngester<Void> ingester = BulkIngester.of(
+            b -> b.client(new OpenSearchAsyncClient(transport))
+                .maxOperations(10)
+                .maxConcurrentRequests(1)
+                .listener(listener)
+                .backoffPolicy(BackoffPolicy.constantBackoff(TimeUnit.HOURS.toMillis(1), 5))
+        );
+
+        ingester.add(operation);
+        ingester.flush();
+        // Wait for the rejected operation to be back in the buffer, waiting for its backoff
+        while (ingester.pendingOperations() == 0 || ingester.pendingRequests() > 0) {
+            Thread.sleep(5);
+        }
+
+        ingester.close();
+        transport.close();
+
+        // Sent once more on close, and not retried again after being rejected
+        assertEquals(2, transport.operations.get());
+        assertEquals(0, transport.itemsToReject.get());
+        // Only the last attempt reaches the listener, with its rejected item
+        assertEquals(1, listener.requests.get());
+        assertEquals(1, listener.operations.get());
+    }
+
+    @Test(timeout = 30_000)
+    public void closeMakesALastAttemptForRetriesWaitingToBeAddedBack() throws Exception {
+        TestTransport transport = new TestTransport();
+        // The first attempt and the last attempt on close are both rejected
+        transport.itemsToReject.set(2);
         CountDownLatch retryWaiting = new CountDownLatch(1);
         CountDownLatch releaseRetry = new CountDownLatch(1);
         transport.beforeRetryAdd = () -> {
@@ -264,14 +299,14 @@ public class BulkIngesterTest extends Assert {
             b -> b.client(new OpenSearchAsyncClient(transport))
                 .maxOperations(10)
                 .maxConcurrentRequests(1)
-                .backoffPolicy(BackoffPolicy.constantBackoff(1L, 5))
+                .backoffPolicy(BackoffPolicy.constantBackoff(TimeUnit.HOURS.toMillis(1), 5))
         );
 
         ingester.add(operation);
         ingester.flush();
         retryWaiting.await();
 
-        // close() waits for the retry in progress, which is released once close() is waiting
+        // close() has flushed and waits for the retry in progress, which is released once close() is waiting
         Thread closer = new Thread(ingester::close);
         closer.start();
         while (closer.getState() != Thread.State.WAITING) {
@@ -283,8 +318,9 @@ public class BulkIngesterTest extends Assert {
 
         transport.close();
 
-        // The rejected operation was not sent again
-        assertEquals(1, transport.operations.get());
+        // Sent once more after close() flushed, and not retried again after being rejected
+        assertEquals(2, transport.operations.get());
+        assertEquals(0, transport.itemsToReject.get());
     }
 
     private void retriesFillingTheBufferTest(long retryDelayMillis, @Nullable Long flushIntervalHours) throws Exception {
@@ -311,8 +347,10 @@ public class BulkIngesterTest extends Assert {
         ingester.close();
         transport.close();
 
-        // Retries still pending when closing are dropped, but every operation was sent at least once
+        // Each operation is sent once, plus once per rejection, except for the last attempts on close
+        // that are rejected again: they are not retried
         assertTrue(transport.operations.get() >= numOperations);
+        assertTrue(transport.operations.get() <= numOperations + 6);
     }
 
     /**

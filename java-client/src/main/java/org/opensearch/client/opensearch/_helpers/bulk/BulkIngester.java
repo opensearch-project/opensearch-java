@@ -312,6 +312,10 @@ public class BulkIngester<Context> implements AutoCloseable {
         return requestsInFlightCount < maxRequests;
     }
 
+    private boolean canSend(IngesterOperation<Context> op) {
+        return isClosed || op.isSendable();
+    }
+
     private boolean canAddOperation() {
         return currentSize < maxSize && operations.size() < maxOperations;
     }
@@ -360,7 +364,8 @@ public class BulkIngester<Context> implements AutoCloseable {
      * <p>
      * This method is non-blocking and returns immediately. Flushing happens asynchronously,
      * subject to the maxConcurrentRequests limit. Operations that are scheduled for retry
-     * will only be sent once their retry delay has elapsed.
+     * will only be sent once their retry delay has elapsed, unless the ingester is closed:
+     * they are then sent right away for a last attempt.
      * <p>
      * This method is useful when you want to ensure operations are sent without waiting for
      * automatic flush triggers (maxOperations, maxSize, or flushInterval).
@@ -369,7 +374,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         List<IngesterOperation<Context>> sentRequests = new ArrayList<>();
         RequestExecution<Context> exec = sendRequestCondition.whenReadyIf(() -> {
             // May happen on manual and periodic flushes
-            return !operations.isEmpty() && operations.stream().anyMatch(IngesterOperation::isSendable);
+            return !operations.isEmpty() && operations.stream().anyMatch(this::canSend);
         }, () -> {
             // Selecting operations that can be sent immediately,
             // Dividing actual operations from contexts
@@ -378,7 +383,7 @@ public class BulkIngester<Context> implements AutoCloseable {
 
             for (Iterator<IngesterOperation<Context>> it = operations.iterator(); it.hasNext();) {
                 IngesterOperation<Context> op = it.next();
-                if (op.isSendable()) {
+                if (canSend(op)) {
                     immediateOps.add(op.operation());
                     contexts.add(op.context());
 
@@ -422,14 +427,13 @@ public class BulkIngester<Context> implements AutoCloseable {
             exec.futureResponse.handle((resp, thr) -> {
                 if (resp != null) {
 
-                    // Success? Checking if total or partial
-                    List<BulkResponseItem> failedRequestsCanRetry = resp.items()
-                        .stream()
-                        .filter(i -> i.error() != null && i.status() == 429)
-                        .collect(Collectors.toList());
+                    // Success? Checking if total or partial. Once closed, the last attempt is not retried.
+                    List<BulkResponseItem> failedRequestsCanRetry = isClosed
+                        ? Collections.emptyList()
+                        : resp.items().stream().filter(i -> i.error() != null && i.status() == 429).collect(Collectors.toList());
 
-                    if (failedRequestsCanRetry.isEmpty() || backoffPolicy.equals(BackoffPolicy.noBackoff()) || isClosed) {
-                        // Total success! ...or there's no retry policy implemented, or closing. Either way, can call
+                    if (failedRequestsCanRetry.isEmpty() || backoffPolicy.equals(BackoffPolicy.noBackoff())) {
+                        // Total success! ...or there's no retry policy implemented. Either way, can call
                         listenerAfterBulkSuccess(resp, exec);
                     } else {
                         // Partial success, retrying failed requests if policy allows it
@@ -590,7 +594,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         innerAdd(repeatableOp);
     }
 
-    // Same as "add", but skips the closed check: innerAdd() drops the retry if the ingester was closed meanwhile
+    // Same as "add", but skips the closed check: once closed, innerAdd() sends the retry right away for a last attempt
     private void addRetry(RetryableBulkOperation<Context> repeatableOp) {
         // Sending the operation back in the queue using the retry scheduler
         retriesInProgressCount.incrementAndGet();
@@ -609,15 +613,11 @@ public class BulkIngester<Context> implements AutoCloseable {
         IngesterOperation<Context> ingestOp = IngesterOperation.of(repeatableOp, client._transport().jsonpMapper());
 
         addCondition.whenReady(() -> {
-            if (isClosed && repeatableOp.retries() != null) {
-                // The ingester was closed while this retry was waiting to be added back: drop it
-                addCondition.signalIfReady();
-                return;
-            }
             operations.add(ingestOp);
             currentSize += ingestOp.size();
 
-            if (!canAddOperation()) {
+            // Once closed, close() has already flushed: an operation that was waiting for space has to be sent here
+            if (!canAddOperation() || isClosed) {
                 flush();
             } else {
                 addCondition.signalIfReady();
@@ -666,7 +666,8 @@ public class BulkIngester<Context> implements AutoCloseable {
     }
 
     /**
-     * Close this ingester, first flushing any buffered operations. This <strong>does not close</strong>
+     * Close this ingester, first flushing any buffered operations. Operations waiting to be retried are sent
+     * right away for a last attempt, and are not retried again. This <strong>does not close</strong>
      * the underlying {@link OpenSearchClient} and {@link org.opensearch.client.transport.Transport}.
      */
     @Override
@@ -676,9 +677,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         }
 
         isClosed = true;
-        // Drop the retries that are still pending
-        dropPendingRetries();
-        // Flush buffered operations
+        // Flush buffered operations, including retries that are still waiting for their backoff
         flush();
         // and wait for all requests to be completed
         closeCondition.whenReady(() -> {});
@@ -697,25 +696,6 @@ public class BulkIngester<Context> implements AutoCloseable {
 
         if (retryFlushScheduler != null && retryFlushScheduler != scheduler) {
             retryFlushScheduler.shutdownNow();
-        }
-    }
-
-    private void dropPendingRetries() {
-        lock.lock();
-        try {
-            for (Iterator<IngesterOperation<Context>> it = operations.iterator(); it.hasNext();) {
-                IngesterOperation<Context> op = it.next();
-                // Only retries have a retries iterator: operations added by the application are still sent by close()
-                if (op.retries() != null) {
-                    currentSize -= op.size();
-                    it.remove();
-                }
-            }
-            // Wake up the threads waiting for space: retries see the ingester is closed and are dropped,
-            // operations added before close() go into the buffer and are sent
-            addCondition.signalAllIfReady();
-        } finally {
-            lock.unlock();
         }
     }
 
