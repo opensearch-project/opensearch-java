@@ -45,6 +45,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.zip.GZIPOutputStream;
 import javax.annotation.Nullable;
@@ -170,8 +171,16 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         Endpoint<RequestT, ResponseT, ErrorT> endpoint,
         @Nullable TransportOptions options
     ) throws IOException {
+        // keep a reference so the request can be cancelled if this thread is interrupted
+        final CompletableFuture<ResponseT> future = performRequestAsync(request, endpoint, options);
         try {
-            return performRequestAsync(request, endpoint, options).get();
+            return future.get();
+        } catch (final InterruptedException ex) {
+            // the caller gave up (e.g. app timeout): stop the request instead of letting it run and retry in the background
+            future.cancel(true);
+            // throwing InterruptedException clears the flag, so restore it for code further up the stack
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("thread waiting for the response was interrupted", ex);
         } catch (final Exception ex) {
             Exception cause = extractAndWrapCause(ex);
             if (cause instanceof IOException) {
@@ -192,7 +201,7 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
     ) {
 
         final ApacheHttpClient5Options requestOptions = (options == null) ? transportOptions : ApacheHttpClient5Options.of(options);
-        final CompletableFuture<Response> future = new CompletableFuture<>();
+        final RequestFuture<Response> future = new RequestFuture<>();
         final HttpUriRequestBase clientReq = prepareLowLevelRequest(request, endpoint, requestOptions);
         final WarningsHandler warningsHandler = (requestOptions.getWarningsHandler() == null)
             ? this.warningsHandler
@@ -204,13 +213,23 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
             future.completeExceptionally(ex);
         }
 
-        return future.thenApply(r -> {
+        // result is what the caller gets. it's derived from future, so cancelling it does NOT reach future on its own
+        final CompletableFuture<ResponseT> result = future.thenApply(r -> {
             try {
                 return (ResponseT) prepareResponse(r, endpoint);
             } catch (final IOException ex) {
                 throw new CompletionException(ex);
             }
         });
+        // cancelling the returned future must cancel the request itself, otherwise it keeps retrying in the background
+        result.whenComplete((response, throwable) -> {
+            // only a caller cancel needs forwarding; on normal success/failure future is already done
+            if (result.isCancelled()) {
+                // RequestFuture.cancel also aborts the in-flight HC5 attempt
+                future.cancel(true);
+            }
+        });
+        return result;
     }
 
     @Override
@@ -389,8 +408,12 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         final ApacheHttpClient5Options options,
         final HttpUriRequestBase request,
         final WarningsHandler warningsHandler,
-        final CompletableFuture<Response> listener
+        final RequestFuture<Response> listener
     ) {
+        // every attempt comes through here. once the request is done (or cancelled), don't try another node
+        if (listener.isDone()) {
+            return;
+        }
         final RequestContext<ClassicHttpResponse> context = createContextForNextAttempt(
             options,
             request,
@@ -446,6 +469,8 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
             }
         );
 
+        // register this attempt so a cancel can abort it; done after execute() because the future only exists now
+        listener.setCurrentAttempt(future);
         if (future instanceof org.apache.hc.core5.concurrent.Cancellable) {
             request.setDependency((org.apache.hc.core5.concurrent.Cancellable) future);
         }
@@ -1330,6 +1355,40 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
     }
 
     /**
+     * The future of one request. Remembers the HC5 attempt in flight, so cancelling the request also aborts that attempt.
+     */
+    private static final class RequestFuture<T> extends CompletableFuture<T> {
+        // the live HC5 attempt; written by I/O threads, read by whoever cancels, hence atomic
+        private final AtomicReference<Future<?>> currentAttempt = new AtomicReference<>();
+
+        // called by the transport after each attempt starts, so cancel() can reach the attempt that is live now
+        void setCurrentAttempt(Future<?> attempt) {
+            if (attempt.isDone()) {
+                // it failed inside execute(), and the retry it started has already registered the attempt that is live now
+                return;
+            }
+            currentAttempt.set(attempt);
+            // a cancel may have slipped in while this attempt was starting; cancel() sets done first, then reads
+            if (isDone()) {
+                attempt.cancel(true);
+            }
+        }
+
+        // overridden so cancelling the request also aborts the HC5 attempt in flight, instead of only marking this future cancelled
+        @Override
+        public boolean cancel(boolean mayInterruptIfRunning) {
+            // mark the request as cancelled first, so the isDone() check blocks any further retry
+            boolean cancelled = super.cancel(mayInterruptIfRunning);
+            Future<?> attempt = currentAttempt.get();
+            if (attempt != null) {
+                // HC5 aborts the exchange; cancelling twice (here and in setCurrentAttempt) is harmless
+                attempt.cancel(mayInterruptIfRunning);
+            }
+            return cancelled;
+        }
+    }
+
+    /**
      * Listener that allows to be notified whenever a failure happens. Useful when sniffing is enabled, so that we can sniff on failure.
      * The default implementation is a no-op.
      */
@@ -1510,9 +1569,6 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
      * where possible so async and sync code don't have to check different exceptions.
      */
     private static Exception extractAndWrapCause(Exception exception) {
-        if (exception instanceof InterruptedException) {
-            throw new RuntimeException("thread waiting for the response was interrupted", exception);
-        }
         if (exception instanceof ExecutionException) {
             ExecutionException executionException = (ExecutionException) exception;
             Throwable t = executionException.getCause() == null ? executionException : executionException.getCause();
