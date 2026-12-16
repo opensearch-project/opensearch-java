@@ -68,7 +68,7 @@ public class KuromojiTokenizer extends TokenizerBase
     @Nullable
     private final Boolean discardPunctuation;
 
-    @Nonnull
+    @Nullable
     private final KuromojiTokenizationMode mode;
 
     @Nullable
@@ -89,7 +89,7 @@ public class KuromojiTokenizer extends TokenizerBase
         super(builder);
         this.discardCompoundToken = builder.discardCompoundToken;
         this.discardPunctuation = builder.discardPunctuation;
-        this.mode = ApiTypeHelper.requireNonNull(builder.mode, this, "mode");
+        this.mode = builder.mode;
         this.nbestCost = builder.nbestCost;
         this.nbestExamples = builder.nbestExamples;
         this.userDictionary = builder.userDictionary;
@@ -125,9 +125,9 @@ public class KuromojiTokenizer extends TokenizerBase
     }
 
     /**
-     * Required - API name: {@code mode}
+     * API name: {@code mode}
      */
-    @Nonnull
+    @Nullable
     public final KuromojiTokenizationMode mode() {
         return this.mode;
     }
@@ -177,8 +177,10 @@ public class KuromojiTokenizer extends TokenizerBase
             generator.write(this.discardPunctuation);
         }
 
-        generator.writeKey("mode");
-        this.mode.serialize(generator, mapper);
+        if (this.mode != null) {
+            generator.writeKey("mode");
+            this.mode.serialize(generator, mapper);
+        }
 
         if (this.nbestCost != null) {
             generator.writeKey("nbest_cost");
@@ -226,6 +228,7 @@ public class KuromojiTokenizer extends TokenizerBase
         private Boolean discardCompoundToken;
         @Nullable
         private Boolean discardPunctuation;
+        @Nullable
         private KuromojiTokenizationMode mode;
         @Nullable
         private Integer nbestCost;
@@ -291,10 +294,10 @@ public class KuromojiTokenizer extends TokenizerBase
         }
 
         /**
-         * Required - API name: {@code mode}
+         * API name: {@code mode}
          */
         @Nonnull
-        public final Builder mode(KuromojiTokenizationMode value) {
+        public final Builder mode(@Nullable KuromojiTokenizationMode value) {
             this.mode = value;
             return this;
         }
@@ -398,7 +401,7 @@ public class KuromojiTokenizer extends TokenizerBase
         int result = super.hashCode();
         result = 31 * result + Objects.hashCode(this.discardCompoundToken);
         result = 31 * result + Objects.hashCode(this.discardPunctuation);
-        result = 31 * result + this.mode.hashCode();
+        result = 31 * result + Objects.hashCode(this.mode);
         result = 31 * result + Objects.hashCode(this.nbestCost);
         result = 31 * result + Objects.hashCode(this.nbestExamples);
         result = 31 * result + Objects.hashCode(this.userDictionary);
@@ -416,7 +419,7 @@ public class KuromojiTokenizer extends TokenizerBase
         KuromojiTokenizer other = (KuromojiTokenizer) o;
         return Objects.equals(this.discardCompoundToken, other.discardCompoundToken)
             && Objects.equals(this.discardPunctuation, other.discardPunctuation)
-            && this.mode.equals(other.mode)
+            && Objects.equals(this.mode, other.mode)
             && Objects.equals(this.nbestCost, other.nbestCost)
             && Objects.equals(this.nbestExamples, other.nbestExamples)
             && Objects.equals(this.userDictionary, other.userDictionary)

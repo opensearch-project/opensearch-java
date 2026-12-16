@@ -65,9 +65,11 @@ public class NGramTokenizer extends TokenizerBase
     @Nullable
     private final String customTokenChars;
 
-    private final int maxGram;
+    @Nullable
+    private final Integer maxGram;
 
-    private final int minGram;
+    @Nullable
+    private final Integer minGram;
 
     @Nonnull
     private final List<TokenChar> tokenChars;
@@ -77,9 +79,9 @@ public class NGramTokenizer extends TokenizerBase
     private NGramTokenizer(Builder builder) {
         super(builder);
         this.customTokenChars = builder.customTokenChars;
-        this.maxGram = ApiTypeHelper.requireNonNull(builder.maxGram, this, "maxGram");
-        this.minGram = ApiTypeHelper.requireNonNull(builder.minGram, this, "minGram");
-        this.tokenChars = ApiTypeHelper.unmodifiableRequired(builder.tokenChars, this, "tokenChars");
+        this.maxGram = builder.maxGram;
+        this.minGram = builder.minGram;
+        this.tokenChars = ApiTypeHelper.unmodifiable(builder.tokenChars);
     }
 
     public static NGramTokenizer of(Function<NGramTokenizer.Builder, ObjectBuilder<NGramTokenizer>> fn) {
@@ -103,21 +105,23 @@ public class NGramTokenizer extends TokenizerBase
     }
 
     /**
-     * Required - API name: {@code max_gram}
+     * API name: {@code max_gram}
      */
-    public final int maxGram() {
+    @Nullable
+    public final Integer maxGram() {
         return this.maxGram;
     }
 
     /**
-     * Required - API name: {@code min_gram}
+     * API name: {@code min_gram}
      */
-    public final int minGram() {
+    @Nullable
+    public final Integer minGram() {
         return this.minGram;
     }
 
     /**
-     * Required - API name: {@code token_chars}
+     * API name: {@code token_chars}
      */
     @Nonnull
     public final List<TokenChar> tokenChars() {
@@ -132,18 +136,24 @@ public class NGramTokenizer extends TokenizerBase
             generator.write(this.customTokenChars);
         }
 
-        generator.writeKey("max_gram");
-        generator.write(this.maxGram);
-
-        generator.writeKey("min_gram");
-        generator.write(this.minGram);
-
-        generator.writeKey("token_chars");
-        generator.writeStartArray();
-        for (TokenChar item0 : this.tokenChars) {
-            item0.serialize(generator, mapper);
+        if (this.maxGram != null) {
+            generator.writeKey("max_gram");
+            generator.write(this.maxGram);
         }
-        generator.writeEnd();
+
+        if (this.minGram != null) {
+            generator.writeKey("min_gram");
+            generator.write(this.minGram);
+        }
+
+        if (ApiTypeHelper.isDefined(this.tokenChars)) {
+            generator.writeKey("token_chars");
+            generator.writeStartArray();
+            for (TokenChar item0 : this.tokenChars) {
+                item0.serialize(generator, mapper);
+            }
+            generator.writeEnd();
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -165,8 +175,11 @@ public class NGramTokenizer extends TokenizerBase
     public static class Builder extends TokenizerBase.AbstractBuilder<Builder> implements CopyableBuilder<Builder, NGramTokenizer> {
         @Nullable
         private String customTokenChars;
+        @Nullable
         private Integer maxGram;
+        @Nullable
         private Integer minGram;
+        @Nullable
         private List<TokenChar> tokenChars;
 
         public Builder() {}
@@ -209,25 +222,25 @@ public class NGramTokenizer extends TokenizerBase
         }
 
         /**
-         * Required - API name: {@code max_gram}
+         * API name: {@code max_gram}
          */
         @Nonnull
-        public final Builder maxGram(int value) {
+        public final Builder maxGram(@Nullable Integer value) {
             this.maxGram = value;
             return this;
         }
 
         /**
-         * Required - API name: {@code min_gram}
+         * API name: {@code min_gram}
          */
         @Nonnull
-        public final Builder minGram(int value) {
+        public final Builder minGram(@Nullable Integer value) {
             this.minGram = value;
             return this;
         }
 
         /**
-         * Required - API name: {@code token_chars}
+         * API name: {@code token_chars}
          *
          * <p>
          * Adds all elements of <code>list</code> to <code>tokenChars</code>.
@@ -240,7 +253,7 @@ public class NGramTokenizer extends TokenizerBase
         }
 
         /**
-         * Required - API name: {@code token_chars}
+         * API name: {@code token_chars}
          *
          * <p>
          * Adds one or more values to <code>tokenChars</code>.
@@ -290,9 +303,9 @@ public class NGramTokenizer extends TokenizerBase
     public int hashCode() {
         int result = super.hashCode();
         result = 31 * result + Objects.hashCode(this.customTokenChars);
-        result = 31 * result + Integer.hashCode(this.maxGram);
-        result = 31 * result + Integer.hashCode(this.minGram);
-        result = 31 * result + this.tokenChars.hashCode();
+        result = 31 * result + Objects.hashCode(this.maxGram);
+        result = 31 * result + Objects.hashCode(this.minGram);
+        result = 31 * result + Objects.hashCode(this.tokenChars);
         return result;
     }
 
@@ -305,8 +318,8 @@ public class NGramTokenizer extends TokenizerBase
         if (o == null || this.getClass() != o.getClass()) return false;
         NGramTokenizer other = (NGramTokenizer) o;
         return Objects.equals(this.customTokenChars, other.customTokenChars)
-            && this.maxGram == other.maxGram
-            && this.minGram == other.minGram
-            && this.tokenChars.equals(other.tokenChars);
+            && Objects.equals(this.maxGram, other.maxGram)
+            && Objects.equals(this.minGram, other.minGram)
+            && Objects.equals(this.tokenChars, other.tokenChars);
     }
 }

@@ -155,7 +155,7 @@ public class SearchResponseConverter {
         if (protoHit.hasXScore()) {
             org.opensearch.protobufs.HitXScore score = protoHit.getXScore();
             if (score.hasDouble()) {
-                builder.score(score.getDouble());
+                builder.score((float) score.getDouble());
             }
         }
 

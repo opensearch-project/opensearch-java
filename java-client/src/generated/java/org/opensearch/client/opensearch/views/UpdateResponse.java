@@ -34,16 +34,12 @@
 // THIS CODE IS GENERATED. MANUAL EDITS WILL BE LOST.
 //----------------------------------------------------
 
-package org.opensearch.client.opensearch.ism;
+package org.opensearch.client.opensearch.views;
 
 import jakarta.json.stream.JsonGenerator;
-import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import org.opensearch.client.json.JsonData;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
@@ -56,34 +52,31 @@ import org.opensearch.client.util.ObjectBuilder;
 import org.opensearch.client.util.ObjectBuilderBase;
 import org.opensearch.client.util.ToCopyableBuilder;
 
-// typedef: ism.ActionTimeout
+// typedef: views.update.Response
 
 @JsonpDeserializable
 @Generated("org.opensearch.client.codegen.CodeGenerator")
-public class ActionTimeout implements PlainJsonSerializable, ToCopyableBuilder<ActionTimeout.Builder, ActionTimeout> {
+public class UpdateResponse implements PlainJsonSerializable, ToCopyableBuilder<UpdateResponse.Builder, UpdateResponse> {
 
     @Nonnull
-    private final Map<String, JsonData> timeout;
+    private final View view;
 
     // ---------------------------------------------------------------------------------------------
 
-    private ActionTimeout(Builder builder) {
-        this.timeout = ApiTypeHelper.unmodifiable(builder.timeout);
+    private UpdateResponse(Builder builder) {
+        this.view = ApiTypeHelper.requireNonNull(builder.view, this, "view");
     }
 
-    public static ActionTimeout of(Function<ActionTimeout.Builder, ObjectBuilder<ActionTimeout>> fn) {
+    public static UpdateResponse of(Function<UpdateResponse.Builder, ObjectBuilder<UpdateResponse>> fn) {
         return fn.apply(new Builder()).build();
     }
 
     /**
-     * The timeout configuration for the action.
-     * <p>
-     * API name: {@code timeout}
-     * </p>
+     * Required - API name: {@code view}
      */
     @Nonnull
-    public final Map<String, JsonData> timeout() {
-        return this.timeout;
+    public final View view() {
+        return this.view;
     }
 
     /**
@@ -97,15 +90,8 @@ public class ActionTimeout implements PlainJsonSerializable, ToCopyableBuilder<A
     }
 
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
-        if (ApiTypeHelper.isDefined(this.timeout)) {
-            generator.writeKey("timeout");
-            generator.writeStartObject();
-            for (Map.Entry<String, JsonData> item0 : this.timeout.entrySet()) {
-                generator.writeKey(item0.getKey());
-                item0.getValue().serialize(generator, mapper);
-            }
-            generator.writeEnd();
-        }
+        generator.writeKey("view");
+        this.view.serialize(generator, mapper);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -122,20 +108,19 @@ public class ActionTimeout implements PlainJsonSerializable, ToCopyableBuilder<A
     }
 
     /**
-     * Builder for {@link ActionTimeout}.
+     * Builder for {@link UpdateResponse}.
      */
-    public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, ActionTimeout> {
-        @Nullable
-        private Map<String, JsonData> timeout;
+    public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, UpdateResponse> {
+        private View view;
 
         public Builder() {}
 
-        private Builder(ActionTimeout o) {
-            this.timeout = _mapCopy(o.timeout);
+        private Builder(UpdateResponse o) {
+            this.view = o.view;
         }
 
         private Builder(Builder o) {
-            this.timeout = _mapCopy(o.timeout);
+            this.view = o.view;
         }
 
         @Override
@@ -145,69 +130,54 @@ public class ActionTimeout implements PlainJsonSerializable, ToCopyableBuilder<A
         }
 
         /**
-         * The timeout configuration for the action.
-         * <p>
-         * API name: {@code timeout}
-         * </p>
-         *
-         * <p>
-         * Adds all elements of <code>map</code> to <code>timeout</code>.
-         * </p>
+         * Required - API name: {@code view}
          */
         @Nonnull
-        public final Builder timeout(Map<String, JsonData> map) {
-            this.timeout = _mapPutAll(this.timeout, map);
+        public final Builder view(View value) {
+            this.view = value;
             return this;
         }
 
         /**
-         * The timeout configuration for the action.
-         * <p>
-         * API name: {@code timeout}
-         * </p>
-         *
-         * <p>
-         * Adds an entry to <code>timeout</code>.
-         * </p>
+         * Required - API name: {@code view}
          */
         @Nonnull
-        public final Builder timeout(String key, JsonData value) {
-            this.timeout = _mapPut(this.timeout, key, value);
-            return this;
+        public final Builder view(Function<View.Builder, ObjectBuilder<View>> fn) {
+            return view(fn.apply(new View.Builder()).build());
         }
 
         /**
-         * Builds a {@link ActionTimeout}.
+         * Builds a {@link UpdateResponse}.
          *
          * @throws NullPointerException if some of the required fields are null.
          */
         @Override
         @Nonnull
-        public ActionTimeout build() {
+        public UpdateResponse build() {
             _checkSingleUse();
 
-            return new ActionTimeout(this);
+            return new UpdateResponse(this);
         }
     }
 
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Json deserializer for {@link ActionTimeout}
+     * Json deserializer for {@link UpdateResponse}
      */
-    public static final JsonpDeserializer<ActionTimeout> _DESERIALIZER = ObjectBuilderDeserializer.lazy(
+    public static final JsonpDeserializer<UpdateResponse> _DESERIALIZER = ObjectBuilderDeserializer.lazy(
         Builder::new,
-        ActionTimeout::setupActionTimeoutDeserializer
+        UpdateResponse::setupUpdateResponseDeserializer
     );
 
-    protected static void setupActionTimeoutDeserializer(ObjectDeserializer<ActionTimeout.Builder> op) {
-        op.add(Builder::timeout, JsonpDeserializer.stringMapDeserializer(JsonData._DESERIALIZER), "timeout");
+    protected static void setupUpdateResponseDeserializer(ObjectDeserializer<UpdateResponse.Builder> op) {
+        op.add(Builder::view, View._DESERIALIZER, "view");
     }
 
     @Override
     public int hashCode() {
         int result = 17;
-        result = 31 * result + Objects.hashCode(this.timeout);
+        result = 31 * result + this.view.hashCode();
         return result;
     }
 
@@ -215,7 +185,7 @@ public class ActionTimeout implements PlainJsonSerializable, ToCopyableBuilder<A
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
-        ActionTimeout other = (ActionTimeout) o;
-        return Objects.equals(this.timeout, other.timeout);
+        UpdateResponse other = (UpdateResponse) o;
+        return this.view.equals(other.view);
     }
 }
