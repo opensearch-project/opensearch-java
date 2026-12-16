@@ -66,6 +66,9 @@ public final class RegisterAgentsRequest extends RequestBase
     @Nullable
     private final Parameters parameters;
 
+    @Nullable
+    private final String provisionedBy;
+
     @Nonnull
     private final List<ToolItems> tools;
 
@@ -82,6 +85,7 @@ public final class RegisterAgentsRequest extends RequestBase
         this.memory = builder.memory;
         this.name = ApiTypeHelper.requireNonNull(builder.name, this, "name");
         this.parameters = builder.parameters;
+        this.provisionedBy = builder.provisionedBy;
         this.tools = ApiTypeHelper.unmodifiable(builder.tools);
         this.type = ApiTypeHelper.requireNonNull(builder.type, this, "type");
     }
@@ -139,6 +143,18 @@ public final class RegisterAgentsRequest extends RequestBase
     }
 
     /**
+     * An optional attribution tag identifying the plugin or client that registered the agent (for example, <code>flow-framework</code>).
+     * Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+     * <p>
+     * API name: {@code provisioned_by}
+     * </p>
+     */
+    @Nullable
+    public final String provisionedBy() {
+        return this.provisionedBy;
+    }
+
+    /**
      * API name: {@code tools}
      */
     @Nonnull
@@ -193,6 +209,11 @@ public final class RegisterAgentsRequest extends RequestBase
             this.parameters.serialize(generator, mapper);
         }
 
+        if (this.provisionedBy != null) {
+            generator.writeKey("provisioned_by");
+            generator.write(this.provisionedBy);
+        }
+
         if (ApiTypeHelper.isDefined(this.tools)) {
             generator.writeKey("tools");
             generator.writeStartArray();
@@ -235,6 +256,8 @@ public final class RegisterAgentsRequest extends RequestBase
         @Nullable
         private Parameters parameters;
         @Nullable
+        private String provisionedBy;
+        @Nullable
         private List<ToolItems> tools;
         private String type;
 
@@ -248,6 +271,7 @@ public final class RegisterAgentsRequest extends RequestBase
             this.memory = o.memory;
             this.name = o.name;
             this.parameters = o.parameters;
+            this.provisionedBy = o.provisionedBy;
             this.tools = _listCopy(o.tools);
             this.type = o.type;
         }
@@ -260,6 +284,7 @@ public final class RegisterAgentsRequest extends RequestBase
             this.memory = o.memory;
             this.name = o.name;
             this.parameters = o.parameters;
+            this.provisionedBy = o.provisionedBy;
             this.tools = _listCopy(o.tools);
             this.type = o.type;
         }
@@ -355,6 +380,19 @@ public final class RegisterAgentsRequest extends RequestBase
         }
 
         /**
+         * An optional attribution tag identifying the plugin or client that registered the agent (for example,
+         * <code>flow-framework</code>). Recorded as a tag on ML Commons adoption metrics; not returned by the Stats API.
+         * <p>
+         * API name: {@code provisioned_by}
+         * </p>
+         */
+        @Nonnull
+        public final Builder provisionedBy(@Nullable String value) {
+            this.provisionedBy = value;
+            return this;
+        }
+
+        /**
          * API name: {@code tools}
          *
          * <p>
@@ -432,6 +470,7 @@ public final class RegisterAgentsRequest extends RequestBase
         op.add(Builder::memory, Memory._DESERIALIZER, "memory");
         op.add(Builder::name, JsonpDeserializer.stringDeserializer(), "name");
         op.add(Builder::parameters, Parameters._DESERIALIZER, "parameters");
+        op.add(Builder::provisionedBy, JsonpDeserializer.stringDeserializer(), "provisioned_by");
         op.add(Builder::tools, JsonpDeserializer.arrayDeserializer(ToolItems._DESERIALIZER), "tools");
         op.add(Builder::type, JsonpDeserializer.stringDeserializer(), "type");
     }
@@ -466,6 +505,7 @@ public final class RegisterAgentsRequest extends RequestBase
         result = 31 * result + Objects.hashCode(this.memory);
         result = 31 * result + this.name.hashCode();
         result = 31 * result + Objects.hashCode(this.parameters);
+        result = 31 * result + Objects.hashCode(this.provisionedBy);
         result = 31 * result + Objects.hashCode(this.tools);
         result = 31 * result + this.type.hashCode();
         return result;
@@ -482,6 +522,7 @@ public final class RegisterAgentsRequest extends RequestBase
             && Objects.equals(this.memory, other.memory)
             && this.name.equals(other.name)
             && Objects.equals(this.parameters, other.parameters)
+            && Objects.equals(this.provisionedBy, other.provisionedBy)
             && Objects.equals(this.tools, other.tools)
             && this.type.equals(other.type);
     }

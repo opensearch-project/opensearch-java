@@ -266,6 +266,25 @@ public class OpenSearchSecurityClient extends ApiClient<OpenSearchTransport, Ope
         return createAllowlist(new CreateAllowlistRequest.Builder().build());
     }
 
+    // ----- Endpoint: security.create_api_key
+
+    /**
+     * Creates a new API key with the specified permissions and duration.
+     */
+    public CreateApiKeyResponse createApiKey(CreateApiKeyRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, CreateApiKeyRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Creates a new API key with the specified permissions and duration.
+     *
+     * @param fn a function that initializes a builder to create the {@link CreateApiKeyRequest}
+     */
+    public final CreateApiKeyResponse createApiKey(Function<CreateApiKeyRequest.Builder, ObjectBuilder<CreateApiKeyRequest>> fn)
+        throws IOException, OpenSearchException {
+        return createApiKey(fn.apply(new CreateApiKeyRequest.Builder()).build());
+    }
+
     // ----- Endpoint: security.create_role
 
     /**
@@ -439,6 +458,25 @@ public class OpenSearchSecurityClient extends ApiClient<OpenSearchTransport, Ope
         Function<DeleteActionGroupRequest.Builder, ObjectBuilder<DeleteActionGroupRequest>> fn
     ) throws IOException, OpenSearchException {
         return deleteActionGroup(fn.apply(new DeleteActionGroupRequest.Builder()).build());
+    }
+
+    // ----- Endpoint: security.delete_api_key
+
+    /**
+     * Revokes an API key, making it immediately unusable for authentication.
+     */
+    public DeleteApiKeyResponse deleteApiKey(DeleteApiKeyRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, DeleteApiKeyRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Revokes an API key, making it immediately unusable for authentication.
+     *
+     * @param fn a function that initializes a builder to create the {@link DeleteApiKeyRequest}
+     */
+    public final DeleteApiKeyResponse deleteApiKey(Function<DeleteApiKeyRequest.Builder, ObjectBuilder<DeleteApiKeyRequest>> fn)
+        throws IOException, OpenSearchException {
+        return deleteApiKey(fn.apply(new DeleteApiKeyRequest.Builder()).build());
     }
 
     // ----- Endpoint: security.delete_distinguished_name
@@ -768,6 +806,32 @@ public class OpenSearchSecurityClient extends ApiClient<OpenSearchTransport, Ope
      */
     public final GetAllowlistResponse getAllowlist() throws IOException, OpenSearchException {
         return getAllowlist(new GetAllowlistRequest.Builder().build());
+    }
+
+    // ----- Endpoint: security.get_api_keys
+
+    /**
+     * Returns all API keys, including active, expired, and revoked keys.
+     */
+    public GetApiKeysResponse getApiKeys(GetApiKeysRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequest(request, GetApiKeysRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Returns all API keys, including active, expired, and revoked keys.
+     *
+     * @param fn a function that initializes a builder to create the {@link GetApiKeysRequest}
+     */
+    public final GetApiKeysResponse getApiKeys(Function<GetApiKeysRequest.Builder, ObjectBuilder<GetApiKeysRequest>> fn) throws IOException,
+        OpenSearchException {
+        return getApiKeys(fn.apply(new GetApiKeysRequest.Builder()).build());
+    }
+
+    /**
+     * Returns all API keys, including active, expired, and revoked keys.
+     */
+    public final GetApiKeysResponse getApiKeys() throws IOException, OpenSearchException {
+        return getApiKeys(new GetApiKeysRequest.Builder().build());
     }
 
     // ----- Endpoint: security.get_audit_configuration
