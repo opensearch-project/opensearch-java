@@ -9,6 +9,7 @@
 package org.opensearch.client.transport.httpclient5;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.IOException;
@@ -21,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -149,6 +151,42 @@ public class ApacheHttpClient5TransportCancellationTest {
             assertTrue(result.cancel(true));
 
             assertCancelledWithoutHopping(client);
+        }
+    }
+
+    @Test
+    public void testCallerTimeoutOnReturnedFutureAbortsInFlightAndStopsRetries() throws IOException {
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
+
+            // what result.orTimeout(...) does when the time is up: it fails the future, it does not cancel it
+            assertTrue(result.completeExceptionally(new TimeoutException("caller timeout")));
+
+            assertCancelledWithoutHopping(client);
+        }
+    }
+
+    @Test
+    public void testSyncRequestSetupFailureIsStillWrapped() throws IOException {
+        SimpleEndpoint<Object, Void> failingEndpoint = new SimpleEndpoint<>(
+            req -> {
+                throw new IllegalStateException("boom");
+            },
+            req -> "/_search",
+            req -> Collections.emptyMap(),
+            req -> Collections.emptyMap(),
+            false,
+            null
+        );
+        try (ApacheHttpClient5Transport transport = newTransport(new HangingHttpAsyncClient())) {
+            RuntimeException thrown = assertThrows(
+                RuntimeException.class,
+                () -> transport.performRequest(new Object(), failingEndpoint, null)
+            );
+
+            // same contract as before the fix: failures go through extractAndWrapCause
+            assertTrue(thrown.getCause() instanceof IllegalStateException);
         }
     }
 

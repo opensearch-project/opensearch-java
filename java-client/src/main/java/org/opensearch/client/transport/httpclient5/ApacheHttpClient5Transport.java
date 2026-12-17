@@ -171,8 +171,9 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         Endpoint<RequestT, ResponseT, ErrorT> endpoint,
         @Nullable TransportOptions options
     ) throws IOException {
-        final CompletableFuture<ResponseT> future = performRequestAsync(request, endpoint, options);
+        CompletableFuture<ResponseT> future = null;
         try {
+            future = performRequestAsync(request, endpoint, options);
             return future.get();
         } catch (final InterruptedException ex) {
             future.cancel(true);
@@ -218,7 +219,7 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
             }
         });
         result.whenComplete((response, throwable) -> {
-            if (result.isCancelled()) {
+            if (!future.isDone()) {
                 future.cancel(true);
             }
         });
