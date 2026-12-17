@@ -170,9 +170,7 @@ public class ApacheHttpClient5TransportCancellationTest {
     @Test
     public void testSyncRequestSetupFailureIsStillWrapped() throws IOException {
         SimpleEndpoint<Object, Void> failingEndpoint = new SimpleEndpoint<>(
-            req -> {
-                throw new IllegalStateException("boom");
-            },
+            req -> { throw new IllegalStateException("boom"); },
             req -> "/_search",
             req -> Collections.emptyMap(),
             req -> Collections.emptyMap(),
