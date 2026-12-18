@@ -4,8 +4,12 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased 3.x]
 
 ### Added
+- Make `ApacheHttpClient5Transport.setNodes(Collection<Node>)` public so the nodes of an existing transport can be replaced without rebuilding it ([#2299](https://github.com/opensearch-project/opensearch-java/pull/2299))
+- Add the `semantic` value to the `FieldType` enum ([#2317](https://github.com/opensearch-project/opensearch-java/pull/2317))
+- Extend MimeType with `image/x-icon` ([#2342](https://github.com/opensearch-project/opensearch-java/issues/2342))⁠
 
 ### Dependencies
+- Bump Yasson to 2.0.5 ([#2361](https://github.com/opensearch-project/opensearch-java/pull/2361))
 
 ### Changed
 
@@ -16,6 +20,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Fixed
 - Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
 - Fix org.opensearch.client.json.jackson3 not visible to Kotlin compiler (multi-release JAR) ([#2297](https://github.com/opensearch-project/opensearch-java/issues/2297))
+- Read specifications of up to 5 Mi code points in the code generator; the YAML parser's default limit is 3 Mi code points and the bundled specification is just under it ([#2364](https://github.com/opensearch-project/opensearch-java/pull/2364))
 
 ### Security
 

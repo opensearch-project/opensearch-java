@@ -43,7 +43,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.9.0")
+        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.1")
     }
 }
 
@@ -51,8 +51,8 @@ plugins {
     java
     `java-library`
     `maven-publish`
-    id("com.github.jk1.dependency-license-report") version "3.1.5"
-    id("org.owasp.dependencycheck") version "13.0.0"
+    id("com.github.jk1.dependency-license-report") version "3.1.6"
+    id("org.owasp.dependencycheck") version "13.1.0"
 
     id("opensearch-java.spotless-conventions")
 }
@@ -209,7 +209,7 @@ dependencies {
     }
     testImplementation("org.opensearch.client", "opensearch-rest-client", opensearchVersion)
 
-    api("org.apache.httpcomponents.client5:httpclient5:5.6.5") {
+    api("org.apache.httpcomponents.client5:httpclient5:5.6.6") {
       exclude(group = "org.apache.httpcomponents.core5")
     }
     api("org.apache.httpcomponents.core5:httpcore5:5.4.4")
@@ -221,7 +221,7 @@ dependencies {
     // https://github.com/reactive-streams/reactive-streams-jvm
     api("org.reactivestreams:reactive-streams:1.0.4")
     // Apache 2.0
-    api("io.projectreactor:reactor-core:3.8.7")
+    api("io.projectreactor:reactor-core:3.8.8")
 
     // Apache 2.0
     // https://search.maven.org/artifact/com.google.code.findbugs/jsr305
@@ -270,7 +270,7 @@ dependencies {
 
     // EPL-2.0 OR BSD-3-Clause
     // https://eclipse-ee4j.github.io/yasson/
-    implementation("org.eclipse", "yasson", "2.0.2")
+    implementation("org.eclipse.yasson", "yasson", "2.0.5")
 
     // https://github.com/classgraph/classgraph
     testImplementation("io.github.classgraph:classgraph:4.8.197")
@@ -430,7 +430,7 @@ if (runtimeJavaVersion >= JavaVersion.VERSION_21) {
     testImplementation("org.opensearch.test", "framework", opensearchVersion) {
       exclude(group = "org.hamcrest")
     }
-    testImplementation("org.opensearch:opensearch-testcontainers:4.1.0")
+    testImplementation("org.opensearch:opensearch-testcontainers:4.1.1")
     testImplementation("org.testcontainers:testcontainers:2.0.5")
     testImplementation("tools.jackson.core:jackson-core:${jackson3Version}")
     testImplementation("tools.jackson.core:jackson-databind:${jackson3DatabindVersion}")
