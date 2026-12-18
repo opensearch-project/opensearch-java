@@ -312,10 +312,6 @@ public class BulkIngester<Context> implements AutoCloseable {
         return requestsInFlightCount < maxRequests;
     }
 
-    private boolean canSend(IngesterOperation<Context> op) {
-        return isClosed || op.isSendable();
-    }
-
     private boolean canAddOperation() {
         return currentSize < maxSize && operations.size() < maxOperations;
     }
@@ -374,7 +370,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         List<IngesterOperation<Context>> sentRequests = new ArrayList<>();
         RequestExecution<Context> exec = sendRequestCondition.whenReadyIf(() -> {
             // May happen on manual and periodic flushes
-            return !operations.isEmpty() && operations.stream().anyMatch(this::canSend);
+            return !operations.isEmpty() && (operations.stream().anyMatch(IngesterOperation::isSendable) || isClosed);
         }, () -> {
             // Selecting operations that can be sent immediately,
             // Dividing actual operations from contexts
@@ -383,7 +379,7 @@ public class BulkIngester<Context> implements AutoCloseable {
 
             for (Iterator<IngesterOperation<Context>> it = operations.iterator(); it.hasNext();) {
                 IngesterOperation<Context> op = it.next();
-                if (canSend(op)) {
+                if (op.isSendable() || isClosed) {
                     immediateOps.add(op.operation());
                     contexts.add(op.context());
 
@@ -428,9 +424,10 @@ public class BulkIngester<Context> implements AutoCloseable {
                 if (resp != null) {
 
                     // Success? Checking if total or partial. Once closed, the last attempt is not retried.
-                    List<BulkResponseItem> failedRequestsCanRetry = isClosed
-                        ? Collections.emptyList()
-                        : resp.items().stream().filter(i -> i.error() != null && i.status() == 429).collect(Collectors.toList());
+                    List<BulkResponseItem> failedRequestsCanRetry = resp.items()
+                        .stream()
+                        .filter(i -> i.error() != null && i.status() == 429)
+                        .collect(Collectors.toList());
 
                     if (failedRequestsCanRetry.isEmpty() || backoffPolicy.equals(BackoffPolicy.noBackoff())) {
                         // Total success! ...or there's no retry policy implemented. Either way, can call
@@ -443,13 +440,15 @@ public class BulkIngester<Context> implements AutoCloseable {
                         List<RetryableBulkOperation<Context>> refires = new ArrayList<>();
                         List<BulkResponseItem> retryableResp = new ArrayList<>();
 
-                        for (BulkResponseItem bulkItemResponse : failedRequestsCanRetry) {
-                            int index = resp.items().indexOf(bulkItemResponse);
-                            selectingRetries(index, bulkItemResponse, sentRequests, retryableResp, retryableReq, refires);
-                        }
-                        // Scheduling flushes for just sent out retryable requests
-                        if (!refires.isEmpty()) {
-                            scheduleRetries(refires);
+                        if (!isClosed) {
+                            for (BulkResponseItem bulkItemResponse : failedRequestsCanRetry) {
+                                int index = resp.items().indexOf(bulkItemResponse);
+                                selectingRetries(index, bulkItemResponse, sentRequests, retryableResp, retryableReq, refires);
+                            }
+                            // Scheduling flushes for just sent out retryable requests
+                            if (!refires.isEmpty()) {
+                                scheduleRetries(refires);
+                            }
                         }
                         // Retrieving list of remaining successful or not retryable requests
                         retryableReq.forEach(sentRequests::remove);
