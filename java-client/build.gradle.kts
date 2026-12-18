@@ -52,7 +52,7 @@ plugins {
     `java-library`
     `maven-publish`
     id("com.github.jk1.dependency-license-report") version "3.1.6"
-    id("org.owasp.dependencycheck") version "13.0.0"
+    id("org.owasp.dependencycheck") version "13.1.0"
 
     id("opensearch-java.spotless-conventions")
 }
