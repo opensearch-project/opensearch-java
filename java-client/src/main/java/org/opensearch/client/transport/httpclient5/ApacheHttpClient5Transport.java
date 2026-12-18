@@ -45,6 +45,7 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.zip.GZIPOutputStream;
 import javax.annotation.Nullable;
@@ -170,8 +171,14 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         Endpoint<RequestT, ResponseT, ErrorT> endpoint,
         @Nullable TransportOptions options
     ) throws IOException {
+        CompletableFuture<ResponseT> future = null;
         try {
-            return performRequestAsync(request, endpoint, options).get();
+            future = performRequestAsync(request, endpoint, options);
+            return future.get();
+        } catch (final InterruptedException ex) {
+            future.cancel(true);
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("thread waiting for the response was interrupted", ex);
         } catch (final Exception ex) {
             Exception cause = extractAndWrapCause(ex);
             if (cause instanceof IOException) {
@@ -192,7 +199,7 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
     ) {
 
         final ApacheHttpClient5Options requestOptions = (options == null) ? transportOptions : ApacheHttpClient5Options.of(options);
-        final CompletableFuture<Response> future = new CompletableFuture<>();
+        final RequestFuture<Response> future = new RequestFuture<>();
         final HttpUriRequestBase clientReq = prepareLowLevelRequest(request, endpoint, requestOptions);
         final WarningsHandler warningsHandler = (requestOptions.getWarningsHandler() == null)
             ? this.warningsHandler
@@ -204,13 +211,19 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
             future.completeExceptionally(ex);
         }
 
-        return future.thenApply(r -> {
+        final CompletableFuture<ResponseT> result = future.thenApply(r -> {
             try {
                 return (ResponseT) prepareResponse(r, endpoint);
             } catch (final IOException ex) {
                 throw new CompletionException(ex);
             }
         });
+        result.whenComplete((response, throwable) -> {
+            if (!future.isDone()) {
+                future.cancel(true);
+            }
+        });
+        return result;
     }
 
     @Override
@@ -389,8 +402,11 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         final ApacheHttpClient5Options options,
         final HttpUriRequestBase request,
         final WarningsHandler warningsHandler,
-        final CompletableFuture<Response> listener
+        final RequestFuture<Response> listener
     ) {
+        if (listener.isDone()) {
+            return;
+        }
         final RequestContext<ClassicHttpResponse> context = createContextForNextAttempt(
             options,
             request,
@@ -446,6 +462,7 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
             }
         );
 
+        listener.setCurrentAttempt(future);
         if (future instanceof org.apache.hc.core5.concurrent.Cancellable) {
             request.setDependency((org.apache.hc.core5.concurrent.Cancellable) future);
         }
@@ -1330,6 +1347,35 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
     }
 
     /**
+     * Request future that aborts the in-flight attempt when cancelled.
+     */
+    private static final class RequestFuture<T> extends CompletableFuture<T> {
+        private final AtomicReference<Future<?>> currentAttempt = new AtomicReference<>();
+
+        void setCurrentAttempt(Future<?> attempt) {
+            if (attempt.isDone()) {
+                // failed inside execute(); its retry has already registered itself
+                return;
+            }
+            currentAttempt.set(attempt);
+            // a cancel may have raced with this attempt starting
+            if (isDone()) {
+                attempt.cancel(true);
+            }
+        }
+
+        @Override
+        public boolean cancel(boolean mayInterruptIfRunning) {
+            boolean cancelled = super.cancel(mayInterruptIfRunning);
+            Future<?> attempt = currentAttempt.get();
+            if (attempt != null) {
+                attempt.cancel(mayInterruptIfRunning);
+            }
+            return cancelled;
+        }
+    }
+
+    /**
      * Listener that allows to be notified whenever a failure happens. Useful when sniffing is enabled, so that we can sniff on failure.
      * The default implementation is a no-op.
      */
@@ -1510,9 +1556,6 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
      * where possible so async and sync code don't have to check different exceptions.
      */
     private static Exception extractAndWrapCause(Exception exception) {
-        if (exception instanceof InterruptedException) {
-            throw new RuntimeException("thread waiting for the response was interrupted", exception);
-        }
         if (exception instanceof ExecutionException) {
             ExecutionException executionException = (ExecutionException) exception;
             Throwable t = executionException.getCause() == null ? executionException : executionException.getCause();
