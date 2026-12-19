@@ -35,6 +35,9 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 - Restore the typed buckets of the `terms` aggregates (`StringTermsAggregate` etc. extended `TermsAggregateBase<JsonData>` since the October regeneration) by binding a generic type parameter from the narrowed union branch of an instantiation; `TermsBucketBase` regains `doc_count_error_upper_bound` ([#2302](https://github.com/opensearch-project/opensearch-java/issues/2302))
+- Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
+- Fix org.opensearch.client.json.jackson3 not visible to Kotlin compiler (multi-release JAR) ([#2297](https://github.com/opensearch-project/opensearch-java/issues/2297))
+- Read specifications of up to 5 Mi code points in the code generator; the YAML parser's default limit is 3 Mi code points and the bundled specification is just under it ([#2364](https://github.com/opensearch-project/opensearch-java/pull/2364))
 
 ### Security
 
