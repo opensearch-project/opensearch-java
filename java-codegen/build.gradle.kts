@@ -24,14 +24,14 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.9.0")
+        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.1")
     }
 }
 
 plugins {
     application
-    id("com.github.jk1.dependency-license-report") version "3.1.5"
-    id("org.owasp.dependencycheck") version "13.0.0"
+    id("com.github.jk1.dependency-license-report") version "3.1.6"
+    id("org.owasp.dependencycheck") version "13.1.0"
     id("de.undercouch.download") version "5.7.0"
 
     id("opensearch-java.spotless-conventions")

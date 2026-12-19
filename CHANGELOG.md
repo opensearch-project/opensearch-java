@@ -4,12 +4,29 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased 3.x]
 
 ### Added
-- Make `ApacheHttpClient5Transport.setNodes(Collection<Node>)` public so the nodes of an existing transport can be replaced without rebuilding it ([#2299](https://github.com/opensearch-project/opensearch-java/pull/2299))
-- Add the `semantic` value to the `FieldType` enum ([#2317](https://github.com/opensearch-project/opensearch-java/pull/2317))
 
 ### Dependencies
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [3.11.1] - 11/20/2026
+
+### Added
+- Make `ApacheHttpClient5Transport.setNodes(Collection<Node>)` public so the nodes of an existing transport can be replaced without rebuilding it ([#2299](https://github.com/opensearch-project/opensearch-java/pull/2299))
+- Add the `semantic` value to the `FieldType` enum ([#2317](https://github.com/opensearch-project/opensearch-java/pull/2317))
+- Extend MimeType with `image/x-icon` ([#2342](https://github.com/opensearch-project/opensearch-java/issues/2342))⁠
+
+### Dependencies
+- Bump Yasson to 2.0.5 ([#2361](https://github.com/opensearch-project/opensearch-java/pull/2361))
+
 ### Changed
+- Branch off Java and Kotlin based samples ([#2301](https://github.com/opensearch-project/opensearch-java/pull/2301))
 
 ### Deprecated
 
@@ -17,7 +34,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 - Send the headers declared by an `Endpoint` (e.g. the headers of a generic client `Request`) from `RestClientTransport`, `ApacheHttpClient5Transport` and `AwsSdk2Transport`; they were silently dropped ([#1234](https://github.com/opensearch-project/opensearch-java/issues/1234))
-- Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
+- Restore the typed buckets of the `terms` aggregates (`StringTermsAggregate` etc. extended `TermsAggregateBase<JsonData>` since the October regeneration) by binding a generic type parameter from the narrowed union branch of an instantiation; `TermsBucketBase` regains `doc_count_error_upper_bound` ([#2302](https://github.com/opensearch-project/opensearch-java/issues/2302))
 
 ### Security
 
@@ -753,8 +770,9 @@ and preserving JDK-8 compatibility at the same time.
 - Fix catching JsonParsingException ([#494](https://github.com/opensearch-project/opensearch-java/issues/494))
 - Fix StoryStats numeric value out of range of int ([#489](https://github.com/opensearch-project/opensearch-java/pull/489))
 
-[Unreleased 3.x]: https://github.com/opensearch-project/opensearch-java/compare/v3.11.0...3.x
+[Unreleased 3.x]: https://github.com/opensearch-project/opensearch-java/compare/v3.11.1...3.x
 [Unreleased 2.x]: https://github.com/opensearch-project/opensearch-java/compare/v2.26.0...2.x
+[3.11.1]: https://github.com/opensearch-project/opensearch-java/compare/v3.11.0...v3.11.1
 [3.11.0]: https://github.com/opensearch-project/opensearch-java/compare/v3.10.0...v3.11.0
 [3.10.0]: https://github.com/opensearch-project/opensearch-java/compare/v3.9.0...v3.10.0
 [3.9.0]: https://github.com/opensearch-project/opensearch-java/compare/v3.8.0...v3.9.0
