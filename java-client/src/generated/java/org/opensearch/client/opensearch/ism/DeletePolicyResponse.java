@@ -49,7 +49,7 @@ import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
 import org.opensearch.client.json.PlainJsonSerializable;
 import org.opensearch.client.opensearch._types.Result;
-import org.opensearch.client.opensearch._types.ShardStatistics;
+import org.opensearch.client.opensearch._types.ShardInfo;
 import org.opensearch.client.util.ApiTypeHelper;
 import org.opensearch.client.util.CopyableBuilder;
 import org.opensearch.client.util.ObjectBuilder;
@@ -82,7 +82,7 @@ public class DeletePolicyResponse implements PlainJsonSerializable, ToCopyableBu
     private final long seqNo;
 
     @Nonnull
-    private final ShardStatistics shards;
+    private final ShardInfo shards;
 
     private final long version;
 
@@ -156,7 +156,7 @@ public class DeletePolicyResponse implements PlainJsonSerializable, ToCopyableBu
      * Required - API name: {@code _shards}
      */
     @Nonnull
-    public final ShardStatistics shards() {
+    public final ShardInfo shards() {
         return this.shards;
     }
 
@@ -229,7 +229,7 @@ public class DeletePolicyResponse implements PlainJsonSerializable, ToCopyableBu
         private Long primaryTerm;
         private Result result;
         private Long seqNo;
-        private ShardStatistics shards;
+        private ShardInfo shards;
         private Long version;
 
         public Builder() {}
@@ -323,7 +323,7 @@ public class DeletePolicyResponse implements PlainJsonSerializable, ToCopyableBu
          * Required - API name: {@code _shards}
          */
         @Nonnull
-        public final Builder shards(ShardStatistics value) {
+        public final Builder shards(ShardInfo value) {
             this.shards = value;
             return this;
         }
@@ -332,8 +332,8 @@ public class DeletePolicyResponse implements PlainJsonSerializable, ToCopyableBu
          * Required - API name: {@code _shards}
          */
         @Nonnull
-        public final Builder shards(Function<ShardStatistics.Builder, ObjectBuilder<ShardStatistics>> fn) {
-            return shards(fn.apply(new ShardStatistics.Builder()).build());
+        public final Builder shards(Function<ShardInfo.Builder, ObjectBuilder<ShardInfo>> fn) {
+            return shards(fn.apply(new ShardInfo.Builder()).build());
         }
 
         /**
@@ -376,7 +376,7 @@ public class DeletePolicyResponse implements PlainJsonSerializable, ToCopyableBu
         op.add(Builder::primaryTerm, JsonpDeserializer.longDeserializer(), "_primary_term");
         op.add(Builder::result, Result._DESERIALIZER, "result");
         op.add(Builder::seqNo, JsonpDeserializer.longDeserializer(), "_seq_no");
-        op.add(Builder::shards, ShardStatistics._DESERIALIZER, "_shards");
+        op.add(Builder::shards, ShardInfo._DESERIALIZER, "_shards");
         op.add(Builder::version, JsonpDeserializer.longDeserializer(), "_version");
     }
 
