@@ -171,12 +171,15 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         Endpoint<RequestT, ResponseT, ErrorT> endpoint,
         @Nullable TransportOptions options
     ) throws IOException {
-        CompletableFuture<ResponseT> future = null;
         try {
-            future = performRequestAsync(request, endpoint, options);
-            return future.get();
+            final CompletableFuture<ResponseT> future = performRequestAsync(request, endpoint, options);
+            try {
+                return future.get();
+            } catch (final InterruptedException ex) {
+                future.cancel(true);
+                throw ex;
+            }
         } catch (final InterruptedException ex) {
-            future.cancel(true);
             Thread.currentThread().interrupt();
             throw new RuntimeException("thread waiting for the response was interrupted", ex);
         } catch (final Exception ex) {
@@ -199,31 +202,19 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
     ) {
 
         final ApacheHttpClient5Options requestOptions = (options == null) ? transportOptions : ApacheHttpClient5Options.of(options);
-        final RequestFuture<Response> future = new RequestFuture<>();
+        final RequestFuture<ResponseT> future = new RequestFuture<>();
         final HttpUriRequestBase clientReq = prepareLowLevelRequest(request, endpoint, requestOptions);
         final WarningsHandler warningsHandler = (requestOptions.getWarningsHandler() == null)
             ? this.warningsHandler
             : requestOptions.getWarningsHandler();
 
         try {
-            performRequestAsync(nextNodes(), requestOptions, clientReq, warningsHandler, future);
+            performRequestAsync(nextNodes(), requestOptions, clientReq, warningsHandler, endpoint, future);
         } catch (final IOException ex) {
-            future.completeExceptionally(ex);
+            future.fail(ex);
         }
 
-        final CompletableFuture<ResponseT> result = future.thenApply(r -> {
-            try {
-                return (ResponseT) prepareResponse(r, endpoint);
-            } catch (final IOException ex) {
-                throw new CompletionException(ex);
-            }
-        });
-        result.whenComplete((response, throwable) -> {
-            if (!future.isDone()) {
-                future.cancel(true);
-            }
-        });
-        return result;
+        return future;
     }
 
     @Override
@@ -397,12 +388,13 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         return buffers;
     }
 
-    private void performRequestAsync(
+    private <ResponseT> void performRequestAsync(
         final NodeTuple<Iterator<Node>> nodeTuple,
         final ApacheHttpClient5Options options,
         final HttpUriRequestBase request,
         final WarningsHandler warningsHandler,
-        final RequestFuture<Response> listener
+        final Endpoint<?, ResponseT, ?> endpoint,
+        final RequestFuture<ResponseT> listener
     ) {
         if (listener.isDone()) {
             return;
@@ -428,16 +420,16 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
                             warningsHandler
                         );
                         if (responseOrResponseException.responseException == null) {
-                            listener.complete(responseOrResponseException.response);
+                            listener.succeed(prepareResponse(responseOrResponseException.response, endpoint));
                         } else {
                             if (nodeTuple.nodes.hasNext()) {
-                                performRequestAsync(nodeTuple, options, request, warningsHandler, listener);
+                                performRequestAsync(nodeTuple, options, request, warningsHandler, endpoint, listener);
                             } else {
-                                listener.completeExceptionally(responseOrResponseException.responseException);
+                                listener.fail(responseOrResponseException.responseException);
                             }
                         }
-                    } catch (Exception e) {
-                        listener.completeExceptionally(e);
+                    } catch (Throwable e) {
+                        listener.fail(e);
                     }
                 }
 
@@ -446,18 +438,18 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
                     try {
                         onFailure(context.node());
                         if (nodeTuple.nodes.hasNext()) {
-                            performRequestAsync(nodeTuple, options, request, warningsHandler, listener);
+                            performRequestAsync(nodeTuple, options, request, warningsHandler, endpoint, listener);
                         } else {
-                            listener.completeExceptionally(failure);
+                            listener.fail(failure);
                         }
                     } catch (Exception e) {
-                        listener.completeExceptionally(e);
+                        listener.fail(e);
                     }
                 }
 
                 @Override
                 public void cancelled() {
-                    listener.completeExceptionally(new CancellationException("request was cancelled"));
+                    listener.fail(new CancellationException("request was cancelled"));
                 }
             }
         );
@@ -1364,14 +1356,35 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
             }
         }
 
+        void succeed(T value) {
+            super.complete(value);
+        }
+
+        void fail(Throwable failure) {
+            super.completeExceptionally(failure instanceof CompletionException ? failure : new CompletionException(failure));
+        }
+
+        @Override
+        public boolean complete(T value) {
+            return abortIf(super.complete(value), true);
+        }
+
+        @Override
+        public boolean completeExceptionally(Throwable ex) {
+            return abortIf(super.completeExceptionally(ex), true);
+        }
+
         @Override
         public boolean cancel(boolean mayInterruptIfRunning) {
-            boolean cancelled = super.cancel(mayInterruptIfRunning);
+            return abortIf(super.cancel(mayInterruptIfRunning), mayInterruptIfRunning);
+        }
+
+        private boolean abortIf(boolean transitioned, boolean mayInterruptIfRunning) {
             Future<?> attempt = currentAttempt.get();
-            if (attempt != null) {
+            if (transitioned && attempt != null) {
                 attempt.cancel(mayInterruptIfRunning);
             }
-            return cancelled;
+            return transitioned;
         }
     }
 

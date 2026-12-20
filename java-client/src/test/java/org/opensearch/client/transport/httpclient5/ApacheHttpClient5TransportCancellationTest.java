@@ -9,6 +9,7 @@
 package org.opensearch.client.transport.httpclient5;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
@@ -18,8 +19,11 @@ import java.net.SocketTimeoutException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -32,6 +36,7 @@ import org.apache.hc.core5.function.Supplier;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.message.BasicClassicHttpResponse;
 import org.apache.hc.core5.http.nio.AsyncPushConsumer;
 import org.apache.hc.core5.http.nio.AsyncRequestProducer;
 import org.apache.hc.core5.http.nio.AsyncResponseConsumer;
@@ -42,6 +47,9 @@ import org.apache.hc.core5.reactor.IOReactorStatus;
 import org.apache.hc.core5.util.TimeValue;
 import org.junit.Test;
 import org.opensearch.client.json.jackson.JacksonJsonpMapper;
+import org.opensearch.client.transport.TransportException;
+import org.opensearch.client.transport.endpoints.BooleanEndpoint;
+import org.opensearch.client.transport.endpoints.BooleanResponse;
 import org.opensearch.client.transport.endpoints.SimpleEndpoint;
 import org.opensearch.client.transport.httpclient5.internal.Node;
 import org.opensearch.client.transport.httpclient5.internal.NodeSelector;
@@ -67,7 +75,9 @@ public class ApacheHttpClient5TransportCancellationTest {
     private static class HangingHttpAsyncClient extends CloseableHttpAsyncClient {
         final AtomicInteger attempts = new AtomicInteger();
         final CountDownLatch firstAttempt = new CountDownLatch(1);
+        final AtomicInteger cancelCalls = new AtomicInteger();
         volatile boolean failFirstAttemptInline;
+        volatile Runnable onSecondAttempt;
         volatile CompletableFuture<ClassicHttpResponse> inFlight;
         volatile FutureCallback<ClassicHttpResponse> callback;
 
@@ -81,7 +91,8 @@ public class ApacheHttpClient5TransportCancellationTest {
             HttpContext context,
             FutureCallback<T> callback
         ) {
-            if (attempts.incrementAndGet() == 1 && failFirstAttemptInline) {
+            int attempt = attempts.incrementAndGet();
+            if (attempt == 1 && failFirstAttemptInline) {
                 // like HC5's doExecute: a setup failure runs the callback (and so the retry) before execute() returns
                 ConnectException failure = new ConnectException("Connection refused");
                 CompletableFuture<T> failed = new CompletableFuture<>();
@@ -89,10 +100,39 @@ public class ApacheHttpClient5TransportCancellationTest {
                 callback.failed(failure);
                 return failed;
             }
-            this.callback = (FutureCallback<ClassicHttpResponse>) callback;
-            this.inFlight = new CompletableFuture<>();
+            FutureCallback<ClassicHttpResponse> attemptCallback = (FutureCallback<ClassicHttpResponse>) callback;
+            CompletableFuture<ClassicHttpResponse> attemptFuture = new CompletableFuture<ClassicHttpResponse>() {
+                @Override
+                public boolean cancel(boolean mayInterruptIfRunning) {
+                    cancelCalls.incrementAndGet();
+                    boolean cancelled = super.cancel(mayInterruptIfRunning);
+                    if (cancelled) {
+                        attemptCallback.cancelled();
+                    }
+                    return cancelled;
+                }
+            };
+            this.callback = attemptCallback;
+            this.inFlight = attemptFuture;
             firstAttempt.countDown();
-            return (Future<T>) inFlight;
+            if (attempt == 2 && onSecondAttempt != null) {
+                onSecondAttempt.run();
+            }
+            return (Future<T>) attemptFuture;
+        }
+
+        void respond(ClassicHttpResponse response) {
+            CompletableFuture<ClassicHttpResponse> attemptFuture = inFlight;
+            FutureCallback<ClassicHttpResponse> attemptCallback = callback;
+            attemptFuture.complete(response);
+            attemptCallback.completed(response);
+        }
+
+        void fail(Exception failure) {
+            CompletableFuture<ClassicHttpResponse> attemptFuture = inFlight;
+            FutureCallback<ClassicHttpResponse> attemptCallback = callback;
+            attemptFuture.completeExceptionally(failure);
+            attemptCallback.failed(failure);
         }
 
         @Override
@@ -226,6 +266,138 @@ public class ApacheHttpClient5TransportCancellationTest {
             assertTrue(thrown.get() instanceof RuntimeException);
             assertTrue("interrupt flag must be preserved", interruptFlagPreserved.get());
             assertCancelledWithoutHopping(client);
+        }
+    }
+
+    @Test
+    public void testSuccessAndCancelAfterCompletion() throws Exception {
+        BooleanEndpoint<Object> headEndpoint = new BooleanEndpoint<>(
+            req -> "HEAD",
+            req -> "/",
+            req -> Collections.emptyMap(),
+            req -> Collections.emptyMap()
+        );
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<BooleanResponse> result = transport.performRequestAsync(new Object(), headEndpoint, null);
+
+            client.respond(new BasicClassicHttpResponse(200));
+
+            assertTrue(result.get(5, TimeUnit.SECONDS).value());
+            assertEquals(1, client.attempts.get());
+            assertFalse(result.cancel(true));
+            assertTrue(result.get(5, TimeUnit.SECONDS).value());
+            assertFalse(result.isCancelled());
+            assertEquals(0, client.cancelCalls.get());
+        }
+    }
+
+    @Test
+    public void testResponseConversionFailureFailsWithoutRetry() throws Exception {
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
+
+            client.respond(new BasicClassicHttpResponse(403));
+
+            ExecutionException thrown = assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
+            assertTrue(thrown.getCause() instanceof TransportException);
+            Throwable seen = result.handle((response, failure) -> failure).join();
+            assertTrue(seen instanceof CompletionException);
+            assertTrue(seen.getCause() instanceof TransportException);
+            assertEquals(1, client.attempts.get());
+            assertEquals(0, client.cancelCalls.get());
+        }
+    }
+
+    @Test
+    public void testAllNodesFailingMakesExactlyOneAttemptPerNode() throws Exception {
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
+
+            client.fail(new ConnectException("Connection refused"));
+            client.fail(new ConnectException("Connection refused"));
+            client.fail(new ConnectException("Connection refused"));
+
+            assertEquals(3, client.attempts.get());
+            assertEquals(0, client.cancelCalls.get());
+            ExecutionException thrown = assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
+            assertTrue(thrown.getCause() instanceof ConnectException);
+            Throwable seen = result.handle((response, failure) -> failure).join();
+            assertTrue(seen instanceof CompletionException);
+            assertTrue(seen.getCause() instanceof ConnectException);
+        }
+    }
+
+    @Test
+    public void testCancelDuringRetryCancelsTheNewAttempt() throws IOException {
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
+            client.onSecondAttempt = () -> result.cancel(true);
+
+            client.fail(new ConnectException("Connection refused"));
+
+            assertEquals(2, client.attempts.get());
+            assertTrue("the retry that raced the cancel must be aborted", client.inFlight.isCancelled());
+            assertTrue(result.isCancelled());
+            client.callback.failed(new SocketTimeoutException("Timeout due to inactivity"));
+            assertEquals(2, client.attempts.get());
+        }
+    }
+
+    @Test
+    public void testOrTimeoutOnReturnedFutureAbortsInFlight() throws Exception {
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
+
+            result.orTimeout(10, TimeUnit.MILLISECONDS);
+
+            ExecutionException thrown = assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
+            assertTrue(thrown.getCause() instanceof TimeoutException);
+            assertThrows(CancellationException.class, () -> client.inFlight.get(5, TimeUnit.SECONDS));
+            assertCancelledWithoutHopping(client);
+        }
+    }
+
+    @Test
+    public void testCallerCompleteAbortsInFlight() throws IOException {
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
+
+            assertTrue(result.complete(null));
+
+            assertCancelledWithoutHopping(client);
+        }
+    }
+
+    @Test
+    public void testErrorWhileDecodingCompletesReturnedFuture() throws Exception {
+        SimpleEndpoint<Object, Void> brokenEndpoint = new SimpleEndpoint<Object, Void>(
+            req -> "GET",
+            req -> "/_search",
+            req -> Collections.emptyMap(),
+            req -> Collections.emptyMap(),
+            false,
+            null
+        ) {
+            @Override
+            public boolean isError(int statusCode) {
+                throw new NoSuchMethodError("isError");
+            }
+        };
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        try (ApacheHttpClient5Transport transport = newTransport(client)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), brokenEndpoint, null);
+
+            client.respond(new BasicClassicHttpResponse(200));
+
+            ExecutionException thrown = assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
+            assertTrue(thrown.getCause() instanceof NoSuchMethodError);
+            assertEquals(1, client.attempts.get());
         }
     }
 }
