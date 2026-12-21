@@ -42,9 +42,7 @@ import java.util.LongSummaryStatistics;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -203,7 +201,10 @@ public class BulkIngester<Context> implements AutoCloseable {
         this.backoffPolicy = builder.backoffPolicy;
         this.flushIntervalMillis = builder.flushIntervalMillis;
 
-        if (flushIntervalMillis != null || listener != null) {
+        // A non-static sizing policy can lower its limit below what is buffered, which needs a flush from the scheduler
+        boolean adaptiveSizing = !(maxSizePolicy instanceof StaticSizing) || !(maxOperationsPolicy instanceof StaticSizing);
+
+        if (flushIntervalMillis != null || listener != null || adaptiveSizing) {
             // Create a scheduler if needed
             if (builder.scheduler == null) {
                 this.scheduler = Executors.newScheduledThreadPool(maxRequests + 1, (r) -> {
@@ -378,9 +379,9 @@ public class BulkIngester<Context> implements AutoCloseable {
     }
 
     private void flushAsync() {
-        Executor executor = scheduler != null ? scheduler : ForkJoinPool.commonPool();
+        // The scheduler exists: limits only change with a non-static sizing policy, which creates it
         try {
-            executor.execute(this::failsafeFlush);
+            scheduler.execute(this::failsafeFlush);
         } catch (RejectedExecutionException e) {
             logger.warn("Could not schedule a flush", e);
         }
@@ -930,8 +931,8 @@ public class BulkIngester<Context> implements AutoCloseable {
         }
 
         /**
-         * Sets a custom scheduler to run the flush thread and the listener logic. A default one is used if
-         * not set.
+         * Sets a custom scheduler to run the flush thread, the listener logic, and the flushes needed when an adaptive
+         * sizing policy lowers its limit below the buffered operations. A default one is used if not set.
          */
         public Builder<Context> scheduler(ScheduledExecutorService scheduler) {
             this.scheduler = scheduler;
