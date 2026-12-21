@@ -64,3 +64,37 @@ jobs:
           name: test-reports-java8-${{ runner.os }}
           path: java-client/build/reports/
           retention-days: 7
+
+  test-java17:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout Java Client
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: Set up JDK 17 (Runtime)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 17
+          distribution: temurin
+          cache: gradle
+
+      - name: Set up JDK 21 (Tools)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: 21
+          distribution: temurin
+          cache: gradle
+
+      - name: Run Unit Test
+        run: ./gradlew clean unitTest -D"runtime.java=17"
+
+      - name: Upload Reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: test-reports-java17-${{ runner.os }}
+          path: java-client/build/reports/
+          retention-days: 7
