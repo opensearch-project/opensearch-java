@@ -63,18 +63,26 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
     private final Query filter;
 
     @Nullable
+    private final HybridFusion fusion;
+
+    @Nullable
     private final Integer paginationDepth;
 
     @Nonnull
     private final List<Query> queries;
+
+    @Nonnull
+    private final List<Float> weights;
 
     // ---------------------------------------------------------------------------------------------
 
     private HybridQuery(Builder builder) {
         super(builder);
         this.filter = builder.filter;
+        this.fusion = builder.fusion;
         this.paginationDepth = builder.paginationDepth;
         this.queries = ApiTypeHelper.unmodifiable(builder.queries);
+        this.weights = ApiTypeHelper.unmodifiable(builder.weights);
     }
 
     public static HybridQuery of(Function<HybridQuery.Builder, ObjectBuilder<HybridQuery>> fn) {
@@ -98,6 +106,14 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
     }
 
     /**
+     * API name: {@code fusion}
+     */
+    @Nullable
+    public final HybridFusion fusion() {
+        return this.fusion;
+    }
+
+    /**
      * API name: {@code pagination_depth}
      */
     @Nullable
@@ -113,11 +129,29 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
         return this.queries;
     }
 
+    /**
+     * The weights applied to the sub-queries when their scores are combined, one for each sub-query, in the same order as
+     * <code>queries</code>. Can't be combined with <code>fusion.combination.parameters.weights</code>. An explicit <code>null</code> is
+     * treated as if the field were omitted.
+     * <p>
+     * API name: {@code weights}
+     * </p>
+     */
+    @Nonnull
+    public final List<Float> weights() {
+        return this.weights;
+    }
+
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
         super.serializeInternal(generator, mapper);
         if (this.filter != null) {
             generator.writeKey("filter");
             this.filter.serialize(generator, mapper);
+        }
+
+        if (this.fusion != null) {
+            generator.writeKey("fusion");
+            this.fusion.serialize(generator, mapper);
         }
 
         if (this.paginationDepth != null) {
@@ -130,6 +164,15 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
             generator.writeStartArray();
             for (Query item0 : this.queries) {
                 item0.serialize(generator, mapper);
+            }
+            generator.writeEnd();
+        }
+
+        if (ApiTypeHelper.isDefined(this.weights)) {
+            generator.writeKey("weights");
+            generator.writeStartArray();
+            for (Float item0 : this.weights) {
+                generator.write(item0);
             }
             generator.writeEnd();
         }
@@ -155,24 +198,32 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
         @Nullable
         private Query filter;
         @Nullable
+        private HybridFusion fusion;
+        @Nullable
         private Integer paginationDepth;
         @Nullable
         private List<Query> queries;
+        @Nullable
+        private List<Float> weights;
 
         public Builder() {}
 
         private Builder(HybridQuery o) {
             super(o);
             this.filter = o.filter;
+            this.fusion = o.fusion;
             this.paginationDepth = o.paginationDepth;
             this.queries = _listCopy(o.queries);
+            this.weights = _listCopy(o.weights);
         }
 
         private Builder(Builder o) {
             super(o);
             this.filter = o.filter;
+            this.fusion = o.fusion;
             this.paginationDepth = o.paginationDepth;
             this.queries = _listCopy(o.queries);
+            this.weights = _listCopy(o.weights);
         }
 
         @Override
@@ -202,6 +253,23 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
         @Nonnull
         public final Builder filter(Function<Query.Builder, ObjectBuilder<Query>> fn) {
             return filter(fn.apply(new Query.Builder()).build());
+        }
+
+        /**
+         * API name: {@code fusion}
+         */
+        @Nonnull
+        public final Builder fusion(@Nullable HybridFusion value) {
+            this.fusion = value;
+            return this;
+        }
+
+        /**
+         * API name: {@code fusion}
+         */
+        @Nonnull
+        public final Builder fusion(Function<HybridFusion.Builder, ObjectBuilder<HybridFusion>> fn) {
+            return fusion(fn.apply(new HybridFusion.Builder()).build());
         }
 
         /**
@@ -252,6 +320,42 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
         }
 
         /**
+         * The weights applied to the sub-queries when their scores are combined, one for each sub-query, in the same order as
+         * <code>queries</code>. Can't be combined with <code>fusion.combination.parameters.weights</code>. An explicit <code>null</code> is
+         * treated as if the field were omitted.
+         * <p>
+         * API name: {@code weights}
+         * </p>
+         *
+         * <p>
+         * Adds all elements of <code>list</code> to <code>weights</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder weights(List<Float> list) {
+            this.weights = _listAddAll(this.weights, list);
+            return this;
+        }
+
+        /**
+         * The weights applied to the sub-queries when their scores are combined, one for each sub-query, in the same order as
+         * <code>queries</code>. Can't be combined with <code>fusion.combination.parameters.weights</code>. An explicit <code>null</code> is
+         * treated as if the field were omitted.
+         * <p>
+         * API name: {@code weights}
+         * </p>
+         *
+         * <p>
+         * Adds one or more values to <code>weights</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder weights(Float value, Float... values) {
+            this.weights = _listAdd(this.weights, value, values);
+            return this;
+        }
+
+        /**
          * Builds a {@link HybridQuery}.
          *
          * @throws NullPointerException if some of the required fields are null.
@@ -278,16 +382,20 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
     protected static void setupHybridQueryDeserializer(ObjectDeserializer<HybridQuery.Builder> op) {
         setupQueryBaseDeserializer(op);
         op.add(Builder::filter, Query._DESERIALIZER, "filter");
+        op.add(Builder::fusion, HybridFusion._DESERIALIZER, "fusion");
         op.add(Builder::paginationDepth, JsonpDeserializer.integerDeserializer(), "pagination_depth");
         op.add(Builder::queries, JsonpDeserializer.arrayDeserializer(Query._DESERIALIZER), "queries");
+        op.add(Builder::weights, JsonpDeserializer.arrayDeserializer(JsonpDeserializer.floatDeserializer()), "weights");
     }
 
     @Override
     public int hashCode() {
         int result = super.hashCode();
         result = 31 * result + Objects.hashCode(this.filter);
+        result = 31 * result + Objects.hashCode(this.fusion);
         result = 31 * result + Objects.hashCode(this.paginationDepth);
         result = 31 * result + Objects.hashCode(this.queries);
+        result = 31 * result + Objects.hashCode(this.weights);
         return result;
     }
 
@@ -300,7 +408,9 @@ public class HybridQuery extends QueryBase implements QueryVariant, ToCopyableBu
         if (o == null || this.getClass() != o.getClass()) return false;
         HybridQuery other = (HybridQuery) o;
         return Objects.equals(this.filter, other.filter)
+            && Objects.equals(this.fusion, other.fusion)
             && Objects.equals(this.paginationDepth, other.paginationDepth)
-            && Objects.equals(this.queries, other.queries);
+            && Objects.equals(this.queries, other.queries)
+            && Objects.equals(this.weights, other.weights);
     }
 }

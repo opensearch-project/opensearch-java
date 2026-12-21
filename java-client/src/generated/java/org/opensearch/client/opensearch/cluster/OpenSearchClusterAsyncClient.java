@@ -296,6 +296,36 @@ public class OpenSearchClusterAsyncClient extends ApiClient<OpenSearchTransport,
         return getDecommissionAwareness(fn.apply(new GetDecommissionAwarenessRequest.Builder()).build());
     }
 
+    // ----- Endpoint: cluster.get_deployment
+
+    /**
+     * Returns current cluster deployments, optionally filtered by deployment ID. A missing or finished deployment ID returns an empty
+     * deployments object.
+     */
+    public CompletableFuture<GetDeploymentResponse> getDeployment(GetDeploymentRequest request) throws IOException, OpenSearchException {
+        return this.transport.performRequestAsync(request, GetDeploymentRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Returns current cluster deployments, optionally filtered by deployment ID. A missing or finished deployment ID returns an empty
+     * deployments object.
+     *
+     * @param fn a function that initializes a builder to create the {@link GetDeploymentRequest}
+     */
+    public final CompletableFuture<GetDeploymentResponse> getDeployment(
+        Function<GetDeploymentRequest.Builder, ObjectBuilder<GetDeploymentRequest>> fn
+    ) throws IOException, OpenSearchException {
+        return getDeployment(fn.apply(new GetDeploymentRequest.Builder()).build());
+    }
+
+    /**
+     * Returns current cluster deployments, optionally filtered by deployment ID. A missing or finished deployment ID returns an empty
+     * deployments object.
+     */
+    public final CompletableFuture<GetDeploymentResponse> getDeployment() throws IOException, OpenSearchException {
+        return getDeployment(new GetDeploymentRequest.Builder().build());
+    }
+
     // ----- Endpoint: cluster.get_settings
 
     /**
@@ -621,5 +651,26 @@ public class OpenSearchClusterAsyncClient extends ApiClient<OpenSearchTransport,
      */
     public final CompletableFuture<ClusterStatsResponse> stats() throws IOException, OpenSearchException {
         return stats(new ClusterStatsRequest.Builder().build());
+    }
+
+    // ----- Endpoint: cluster.transition_deployment
+
+    /**
+     * Drains nodes matching the supplied attributes or finishes a deployment. Finishing a missing deployment succeeds.
+     */
+    public CompletableFuture<TransitionDeploymentResponse> transitionDeployment(TransitionDeploymentRequest request) throws IOException,
+        OpenSearchException {
+        return this.transport.performRequestAsync(request, TransitionDeploymentRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Drains nodes matching the supplied attributes or finishes a deployment. Finishing a missing deployment succeeds.
+     *
+     * @param fn a function that initializes a builder to create the {@link TransitionDeploymentRequest}
+     */
+    public final CompletableFuture<TransitionDeploymentResponse> transitionDeployment(
+        Function<TransitionDeploymentRequest.Builder, ObjectBuilder<TransitionDeploymentRequest>> fn
+    ) throws IOException, OpenSearchException {
+        return transitionDeployment(fn.apply(new TransitionDeploymentRequest.Builder()).build());
     }
 }

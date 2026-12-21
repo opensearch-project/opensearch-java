@@ -42,6 +42,7 @@ import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.opensearch.client.json.JsonData;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
@@ -70,6 +71,9 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
     private final String format;
 
     @Nullable
+    private final JsonData interval;
+
+    @Nullable
     private final Time offset;
 
     @Nullable
@@ -82,6 +86,7 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
         this.calendarInterval = builder.calendarInterval;
         this.fixedInterval = builder.fixedInterval;
         this.format = builder.format;
+        this.interval = builder.interval;
         this.offset = builder.offset;
         this.timeZone = builder.timeZone;
     }
@@ -117,6 +122,18 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
     }
 
     /**
+     * Deprecated. Parsed as a calendar interval if possible, otherwise as a fixed interval. A number is interpreted as a fixed interval in
+     * milliseconds.
+     * <p>
+     * API name: {@code interval}
+     * </p>
+     */
+    @Nullable
+    public final JsonData interval() {
+        return this.interval;
+    }
+
+    /**
      * API name: {@code offset}
      */
     @Nullable
@@ -147,6 +164,11 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
         if (this.format != null) {
             generator.writeKey("format");
             generator.write(this.format);
+        }
+
+        if (this.interval != null) {
+            generator.writeKey("interval");
+            this.interval.serialize(generator, mapper);
         }
 
         if (this.offset != null) {
@@ -186,6 +208,8 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
         @Nullable
         private String format;
         @Nullable
+        private JsonData interval;
+        @Nullable
         private Time offset;
         @Nullable
         private String timeZone;
@@ -197,6 +221,7 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
             this.calendarInterval = o.calendarInterval;
             this.fixedInterval = o.fixedInterval;
             this.format = o.format;
+            this.interval = o.interval;
             this.offset = o.offset;
             this.timeZone = o.timeZone;
         }
@@ -206,6 +231,7 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
             this.calendarInterval = o.calendarInterval;
             this.fixedInterval = o.fixedInterval;
             this.format = o.format;
+            this.interval = o.interval;
             this.offset = o.offset;
             this.timeZone = o.timeZone;
         }
@@ -266,6 +292,19 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
         }
 
         /**
+         * Deprecated. Parsed as a calendar interval if possible, otherwise as a fixed interval. A number is interpreted as a fixed interval
+         * in milliseconds.
+         * <p>
+         * API name: {@code interval}
+         * </p>
+         */
+        @Nonnull
+        public final Builder interval(@Nullable JsonData value) {
+            this.interval = value;
+            return this;
+        }
+
+        /**
          * API name: {@code offset}
          */
         @Nonnull
@@ -322,6 +361,7 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
         op.add(Builder::calendarInterval, Time._DESERIALIZER, "calendar_interval");
         op.add(Builder::fixedInterval, Time._DESERIALIZER, "fixed_interval");
         op.add(Builder::format, JsonpDeserializer.stringDeserializer(), "format");
+        op.add(Builder::interval, JsonData._DESERIALIZER, "interval");
         op.add(Builder::offset, Time._DESERIALIZER, "offset");
         op.add(Builder::timeZone, JsonpDeserializer.stringDeserializer(), "time_zone");
     }
@@ -332,6 +372,7 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
         result = 31 * result + Objects.hashCode(this.calendarInterval);
         result = 31 * result + Objects.hashCode(this.fixedInterval);
         result = 31 * result + Objects.hashCode(this.format);
+        result = 31 * result + Objects.hashCode(this.interval);
         result = 31 * result + Objects.hashCode(this.offset);
         result = 31 * result + Objects.hashCode(this.timeZone);
         return result;
@@ -348,6 +389,7 @@ public class CompositeDateHistogramAggregationSource extends CompositeValuesSour
         return Objects.equals(this.calendarInterval, other.calendarInterval)
             && Objects.equals(this.fixedInterval, other.fixedInterval)
             && Objects.equals(this.format, other.format)
+            && Objects.equals(this.interval, other.interval)
             && Objects.equals(this.offset, other.offset)
             && Objects.equals(this.timeZone, other.timeZone);
     }

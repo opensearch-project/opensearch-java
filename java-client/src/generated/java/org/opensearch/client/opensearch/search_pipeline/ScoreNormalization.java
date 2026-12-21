@@ -60,16 +60,28 @@ import org.opensearch.client.util.ToCopyableBuilder;
 public class ScoreNormalization implements PlainJsonSerializable, ToCopyableBuilder<ScoreNormalization.Builder, ScoreNormalization> {
 
     @Nullable
+    private final ScoreNormalizationParameters parameters;
+
+    @Nullable
     private final ScoreNormalizationTechnique technique;
 
     // ---------------------------------------------------------------------------------------------
 
     private ScoreNormalization(Builder builder) {
+        this.parameters = builder.parameters;
         this.technique = builder.technique;
     }
 
     public static ScoreNormalization of(Function<ScoreNormalization.Builder, ObjectBuilder<ScoreNormalization>> fn) {
         return fn.apply(new Builder()).build();
+    }
+
+    /**
+     * API name: {@code parameters}
+     */
+    @Nullable
+    public final ScoreNormalizationParameters parameters() {
+        return this.parameters;
     }
 
     /**
@@ -91,6 +103,11 @@ public class ScoreNormalization implements PlainJsonSerializable, ToCopyableBuil
     }
 
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
+        if (this.parameters != null) {
+            generator.writeKey("parameters");
+            this.parameters.serialize(generator, mapper);
+        }
+
         if (this.technique != null) {
             generator.writeKey("technique");
             this.technique.serialize(generator, mapper);
@@ -115,15 +132,19 @@ public class ScoreNormalization implements PlainJsonSerializable, ToCopyableBuil
      */
     public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, ScoreNormalization> {
         @Nullable
+        private ScoreNormalizationParameters parameters;
+        @Nullable
         private ScoreNormalizationTechnique technique;
 
         public Builder() {}
 
         private Builder(ScoreNormalization o) {
+            this.parameters = o.parameters;
             this.technique = o.technique;
         }
 
         private Builder(Builder o) {
+            this.parameters = o.parameters;
             this.technique = o.technique;
         }
 
@@ -131,6 +152,23 @@ public class ScoreNormalization implements PlainJsonSerializable, ToCopyableBuil
         @Nonnull
         public Builder copy() {
             return new Builder(this);
+        }
+
+        /**
+         * API name: {@code parameters}
+         */
+        @Nonnull
+        public final Builder parameters(@Nullable ScoreNormalizationParameters value) {
+            this.parameters = value;
+            return this;
+        }
+
+        /**
+         * API name: {@code parameters}
+         */
+        @Nonnull
+        public final Builder parameters(Function<ScoreNormalizationParameters.Builder, ObjectBuilder<ScoreNormalizationParameters>> fn) {
+            return parameters(fn.apply(new ScoreNormalizationParameters.Builder()).build());
         }
 
         /**
@@ -167,12 +205,14 @@ public class ScoreNormalization implements PlainJsonSerializable, ToCopyableBuil
     );
 
     protected static void setupScoreNormalizationDeserializer(ObjectDeserializer<ScoreNormalization.Builder> op) {
+        op.add(Builder::parameters, ScoreNormalizationParameters._DESERIALIZER, "parameters");
         op.add(Builder::technique, ScoreNormalizationTechnique._DESERIALIZER, "technique");
     }
 
     @Override
     public int hashCode() {
         int result = 17;
+        result = 31 * result + Objects.hashCode(this.parameters);
         result = 31 * result + Objects.hashCode(this.technique);
         return result;
     }
@@ -182,6 +222,6 @@ public class ScoreNormalization implements PlainJsonSerializable, ToCopyableBuil
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         ScoreNormalization other = (ScoreNormalization) o;
-        return Objects.equals(this.technique, other.technique);
+        return Objects.equals(this.parameters, other.parameters) && Objects.equals(this.technique, other.technique);
     }
 }
