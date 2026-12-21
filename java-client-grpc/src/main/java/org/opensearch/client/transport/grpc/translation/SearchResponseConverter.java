@@ -15,11 +15,11 @@ import java.util.List;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.opensearch._types.ShardStatistics;
+import org.opensearch.client.opensearch._types.TotalHitsRelation;
 import org.opensearch.client.opensearch.core.SearchResponse;
 import org.opensearch.client.opensearch.core.search.Hit;
 import org.opensearch.client.opensearch.core.search.HitsMetadata;
 import org.opensearch.client.opensearch.core.search.TotalHits;
-import org.opensearch.client.opensearch.core.search.TotalHitsRelation;
 
 /**
  * Converts protobuf SearchResponse to opensearch-java SearchResponse format.
@@ -155,7 +155,7 @@ public class SearchResponseConverter {
         if (protoHit.hasXScore()) {
             org.opensearch.protobufs.HitXScore score = protoHit.getXScore();
             if (score.hasDouble()) {
-                builder.score(score.getDouble());
+                builder.score((float) score.getDouble());
             }
         }
 

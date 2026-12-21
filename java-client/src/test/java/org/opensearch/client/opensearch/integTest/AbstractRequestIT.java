@@ -419,7 +419,7 @@ public abstract class AbstractRequestIT extends OpenSearchJavaClientTestCase {
 
         assertEquals(404, ex.status());
         assertEquals("index_not_found_exception", ex.error().type());
-        assertEquals("doesnotexist", ex.error().metadata().get("index").to(String.class));
+        assertEquals("doesnotexist", ex.error().index());
 
         ExecutionException ee = assertThrows(ExecutionException.class, () -> {
             OpenSearchAsyncClient aClient = new OpenSearchAsyncClient(javaClient()._transport());

@@ -17,6 +17,7 @@ import org.junit.Test;
 import org.opensearch.client.json.JsonData;
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.jsonb.JsonbJsonpMapper;
+import org.opensearch.client.opensearch._types.TotalHitsRelation;
 
 public class InnerHitsResultTest {
     private final JsonpMapper mapper = new JsonbJsonpMapper();

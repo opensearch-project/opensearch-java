@@ -52,7 +52,7 @@ plugins {
     `java-library`
     `maven-publish`
     id("com.github.jk1.dependency-license-report") version "3.1.6"
-    id("org.owasp.dependencycheck") version "13.0.0"
+    id("org.owasp.dependencycheck") version "13.1.0"
 
     id("opensearch-java.spotless-conventions")
 }
@@ -214,9 +214,9 @@ dependencies {
     api("org.apache.httpcomponents.client5:httpclient5:5.6.6") {
       exclude(group = "org.apache.httpcomponents.core5")
     }
-    api("org.apache.httpcomponents.core5:httpcore5:5.5")
-    api("org.apache.httpcomponents.core5:httpcore5-h2:5.5")
-    api("org.apache.httpcomponents.core5:httpcore5-reactive:5.5")
+    api("org.apache.httpcomponents.core5:httpcore5:5.5.1")
+    api("org.apache.httpcomponents.core5:httpcore5-h2:5.5.1")
+    api("org.apache.httpcomponents.core5:httpcore5-reactive:5.5.1")
 
     // Used by the streaming support of ApacheHttpClient5Transport
     // MIT-0

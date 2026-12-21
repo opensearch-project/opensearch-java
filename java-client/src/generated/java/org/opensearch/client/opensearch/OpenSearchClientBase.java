@@ -43,6 +43,7 @@ import javax.annotation.Nullable;
 import org.opensearch.client.ApiClient;
 import org.opensearch.client.opensearch._types.ErrorResponse;
 import org.opensearch.client.opensearch._types.OpenSearchException;
+import org.opensearch.client.opensearch.block_cache.OpenSearchBlockCacheClient;
 import org.opensearch.client.opensearch.cat.OpenSearchCatClient;
 import org.opensearch.client.opensearch.cluster.OpenSearchClusterClient;
 import org.opensearch.client.opensearch.core.ClearScrollRequest;
@@ -96,6 +97,8 @@ import org.opensearch.client.opensearch.core.ReindexRethrottleRequest;
 import org.opensearch.client.opensearch.core.ReindexRethrottleResponse;
 import org.opensearch.client.opensearch.core.RenderSearchTemplateRequest;
 import org.opensearch.client.opensearch.core.RenderSearchTemplateResponse;
+import org.opensearch.client.opensearch.core.ScriptsPainlessContextRequest;
+import org.opensearch.client.opensearch.core.ScriptsPainlessContextResponse;
 import org.opensearch.client.opensearch.core.ScriptsPainlessExecuteRequest;
 import org.opensearch.client.opensearch.core.ScriptsPainlessExecuteResponse;
 import org.opensearch.client.opensearch.core.ScrollRequest;
@@ -111,6 +114,7 @@ import org.opensearch.client.opensearch.core.UpdateByQueryResponse;
 import org.opensearch.client.opensearch.core.UpdateByQueryRethrottleRequest;
 import org.opensearch.client.opensearch.core.UpdateByQueryRethrottleResponse;
 import org.opensearch.client.opensearch.dangling_indices.OpenSearchDanglingIndicesClient;
+import org.opensearch.client.opensearch.file_cache.OpenSearchFileCacheClient;
 import org.opensearch.client.opensearch.geospatial.OpenSearchGeospatialClient;
 import org.opensearch.client.opensearch.indices.OpenSearchIndicesClient;
 import org.opensearch.client.opensearch.ingest.OpenSearchIngestClient;
@@ -120,12 +124,14 @@ import org.opensearch.client.opensearch.knn.OpenSearchKnnClient;
 import org.opensearch.client.opensearch.ltr.OpenSearchLtrClient;
 import org.opensearch.client.opensearch.ml.OpenSearchMlClient;
 import org.opensearch.client.opensearch.nodes.OpenSearchNodesClient;
+import org.opensearch.client.opensearch.rules.OpenSearchRulesClient;
 import org.opensearch.client.opensearch.search_pipeline.OpenSearchSearchPipelineClient;
 import org.opensearch.client.opensearch.search_relevance.OpenSearchSearchRelevanceClient;
 import org.opensearch.client.opensearch.security.OpenSearchSecurityClient;
 import org.opensearch.client.opensearch.snapshot.OpenSearchSnapshotClient;
 import org.opensearch.client.opensearch.tasks.OpenSearchTasksClient;
 import org.opensearch.client.opensearch.ubi.OpenSearchUbiClient;
+import org.opensearch.client.opensearch.views.OpenSearchViewsClient;
 import org.opensearch.client.transport.JsonEndpoint;
 import org.opensearch.client.transport.OpenSearchTransport;
 import org.opensearch.client.transport.TransportOptions;
@@ -144,6 +150,10 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
 
     // ----- Child clients
 
+    public OpenSearchBlockCacheClient blockCache() {
+        return new OpenSearchBlockCacheClient(this.transport, this.transportOptions);
+    }
+
     public OpenSearchCatClient cat() {
         return new OpenSearchCatClient(this.transport, this.transportOptions);
     }
@@ -154,6 +164,10 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
 
     public OpenSearchDanglingIndicesClient danglingIndices() {
         return new OpenSearchDanglingIndicesClient(this.transport, this.transportOptions);
+    }
+
+    public OpenSearchFileCacheClient fileCache() {
+        return new OpenSearchFileCacheClient(this.transport, this.transportOptions);
     }
 
     public OpenSearchGeospatialClient geospatial() {
@@ -192,6 +206,10 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
         return new OpenSearchNodesClient(this.transport, this.transportOptions);
     }
 
+    public OpenSearchRulesClient rules() {
+        return new OpenSearchRulesClient(this.transport, this.transportOptions);
+    }
+
     public OpenSearchSearchPipelineClient searchPipeline() {
         return new OpenSearchSearchPipelineClient(this.transport, this.transportOptions);
     }
@@ -214,6 +232,10 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
 
     public OpenSearchUbiClient ubi() {
         return new OpenSearchUbiClient(this.transport, this.transportOptions);
+    }
+
+    public OpenSearchViewsClient views() {
+        return new OpenSearchViewsClient(this.transport, this.transportOptions);
     }
 
     // ----- Endpoint: clear_scroll
@@ -271,14 +293,14 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
     // ----- Endpoint: create_pit
 
     /**
-     * Creates point in time context.
+     * Creates point in time context. Delete the PIT when done. Until then it counts against <code>search.max_open_pit_context</code>.
      */
     public CreatePitResponse createPit(CreatePitRequest request) throws IOException, OpenSearchException {
         return this.transport.performRequest(request, CreatePitRequest._ENDPOINT, this.transportOptions);
     }
 
     /**
-     * Creates point in time context.
+     * Creates point in time context. Delete the PIT when done. Until then it counts against <code>search.max_open_pit_context</code>.
      *
      * @param fn a function that initializes a builder to create the {@link CreatePitRequest}
      */
@@ -309,14 +331,18 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
     // ----- Endpoint: delete_all_pits
 
     /**
-     * Deletes all active point in time searches.
+     * Deletes all active point in time searches. The response lists each PIT with <code>successful</code>. The server can answer 200 while
+     * some entries report <code>successful: false</code>. Those PITs were not deleted and stay open until their <code>keep_alive</code>
+     * runs out.
      */
     public DeleteAllPitsResponse deleteAllPits(DeleteAllPitsRequest request) throws IOException, OpenSearchException {
         return this.transport.performRequest(request, DeleteAllPitsRequest._ENDPOINT, this.transportOptions);
     }
 
     /**
-     * Deletes all active point in time searches.
+     * Deletes all active point in time searches. The response lists each PIT with <code>successful</code>. The server can answer 200 while
+     * some entries report <code>successful: false</code>. Those PITs were not deleted and stay open until their <code>keep_alive</code>
+     * runs out.
      *
      * @param fn a function that initializes a builder to create the {@link DeleteAllPitsRequest}
      */
@@ -326,7 +352,9 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
     }
 
     /**
-     * Deletes all active point in time searches.
+     * Deletes all active point in time searches. The response lists each PIT with <code>successful</code>. The server can answer 200 while
+     * some entries report <code>successful: false</code>. Those PITs were not deleted and stay open until their <code>keep_alive</code>
+     * runs out.
      */
     public final DeleteAllPitsResponse deleteAllPits() throws IOException, OpenSearchException {
         return deleteAllPits(new DeleteAllPitsRequest.Builder().build());
@@ -375,14 +403,18 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
     // ----- Endpoint: delete_pit
 
     /**
-     * Deletes one or more point in time searches based on the IDs passed.
+     * Deletes one or more point in time searches based on the IDs passed. The response lists each PIT with <code>successful</code>. The
+     * server can answer 200 while some entries report <code>successful: false</code>. Those PITs were not deleted and stay open until their
+     * <code>keep_alive</code> runs out.
      */
     public DeletePitResponse deletePit(DeletePitRequest request) throws IOException, OpenSearchException {
         return this.transport.performRequest(request, DeletePitRequest._ENDPOINT, this.transportOptions);
     }
 
     /**
-     * Deletes one or more point in time searches based on the IDs passed.
+     * Deletes one or more point in time searches based on the IDs passed. The response lists each PIT with <code>successful</code>. The
+     * server can answer 200 while some entries report <code>successful: false</code>. Those PITs were not deleted and stay open until their
+     * <code>keep_alive</code> runs out.
      *
      * @param fn a function that initializes a builder to create the {@link DeletePitRequest}
      */
@@ -853,6 +885,34 @@ public abstract class OpenSearchClientBase<Self extends OpenSearchClientBase<Sel
      */
     public final RenderSearchTemplateResponse renderSearchTemplate() throws IOException, OpenSearchException {
         return renderSearchTemplate(new RenderSearchTemplateRequest.Builder().build());
+    }
+
+    // ----- Endpoint: scripts_painless_context
+
+    /**
+     * Returns Painless allowlist information for all script contexts or for a specified context.
+     */
+    public ScriptsPainlessContextResponse scriptsPainlessContext(ScriptsPainlessContextRequest request) throws IOException,
+        OpenSearchException {
+        return this.transport.performRequest(request, ScriptsPainlessContextRequest._ENDPOINT, this.transportOptions);
+    }
+
+    /**
+     * Returns Painless allowlist information for all script contexts or for a specified context.
+     *
+     * @param fn a function that initializes a builder to create the {@link ScriptsPainlessContextRequest}
+     */
+    public final ScriptsPainlessContextResponse scriptsPainlessContext(
+        Function<ScriptsPainlessContextRequest.Builder, ObjectBuilder<ScriptsPainlessContextRequest>> fn
+    ) throws IOException, OpenSearchException {
+        return scriptsPainlessContext(fn.apply(new ScriptsPainlessContextRequest.Builder()).build());
+    }
+
+    /**
+     * Returns Painless allowlist information for all script contexts or for a specified context.
+     */
+    public final ScriptsPainlessContextResponse scriptsPainlessContext() throws IOException, OpenSearchException {
+        return scriptsPainlessContext(new ScriptsPainlessContextRequest.Builder().build());
     }
 
     // ----- Endpoint: scripts_painless_execute
