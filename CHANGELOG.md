@@ -12,6 +12,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Removed
 
 ### Fixed
+- Fix the Jackson 3 integration (`org.opensearch.client.json.jackson3`) not being usable on JDK 17: it is now compiled for Java 17 and shipped in `META-INF/versions/17` of the multi-release JAR instead of `META-INF/versions/21` ([#2397](https://github.com/opensearch-project/opensearch-java/pull/2397))
 
 ### Security
 

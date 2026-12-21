@@ -397,28 +397,64 @@ publishing {
     }
 }
 
-if (runtimeJavaVersion >= JavaVersion.VERSION_21) {
-  val java21: SourceSet = sourceSets.create("java21") {
+// Jackson 3 requires JDK 17: its integration (src/main/java17) is shipped in
+// META-INF/versions/17 of the multi-release JAR.
+if (runtimeJavaVersion >= JavaVersion.VERSION_17) {
+  val java17: SourceSet = sourceSets.create("java17") {
     java {
-      compileClasspath += sourceSets.main.get().output + sourceSets.test.get().output
-      runtimeClasspath += sourceSets.main.get().output + sourceSets.test.get().output
-      srcDir("src/test/java11")
-      srcDir("src/test/java21")
-      srcDir("src/main/java21")
+      compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+      srcDir("src/main/java17")
     }
   }
 
+  tasks.named<JavaCompile>(java17.compileJavaTaskName) {
+    options.release = 17
+  }
+
   tasks.withType<Jar>() {
-    into("META-INF/versions/21") {
-      from(java21.output.asFileTree.matching {
+    into("META-INF/versions/17") {
+      from(java17.output.asFileTree.matching {
         includeEmptyDirs = false
-        exclude("**/*Test*.class")
         include("**/jackson3/*.class")
       })
     }
 
     manifest {
       attributes["Multi-Release"] = "true"
+    }
+  }
+
+  // The 'main' source set contains placeholders for the Jackson 3 classes, so
+  // the real ones must come first on the test classpaths.
+  sourceSets.test {
+    java.srcDir("src/test/java17")
+    compileClasspath = java17.output + compileClasspath
+    runtimeClasspath = java17.output + runtimeClasspath
+  }
+
+  dependencies {
+    testImplementation("tools.jackson.core:jackson-core:${jackson3Version}")
+    testImplementation("tools.jackson.core:jackson-databind:${jackson3DatabindVersion}")
+  }
+
+  tasks.named<JavaCompile>("compileTestJava") {
+    targetCompatibility = JavaVersion.VERSION_17.toString()
+    sourceCompatibility = JavaVersion.VERSION_17.toString()
+  }
+
+  tasks.named<Test>("unitTest") {
+    classpath = sourceSets.test.get().runtimeClasspath
+  }
+}
+
+if (runtimeJavaVersion >= JavaVersion.VERSION_21) {
+  val java17: SourceSet = sourceSets["java17"]
+  val java21: SourceSet = sourceSets.create("java21") {
+    java {
+      compileClasspath += sourceSets.main.get().output + sourceSets.test.get().output
+      runtimeClasspath = java17.output + runtimeClasspath + sourceSets.main.get().output + sourceSets.test.get().output
+      srcDir("src/test/java11")
+      srcDir("src/test/java21")
     }
   }
 
@@ -432,8 +468,6 @@ if (runtimeJavaVersion >= JavaVersion.VERSION_21) {
     }
     testImplementation("org.opensearch:opensearch-testcontainers:4.1.1")
     testImplementation("org.testcontainers:testcontainers:2.0.5")
-    testImplementation("tools.jackson.core:jackson-core:${jackson3Version}")
-    testImplementation("tools.jackson.core:jackson-databind:${jackson3DatabindVersion}")
   }
 
   tasks.named<JavaCompile>("compileJava21Java") {
@@ -447,8 +481,8 @@ if (runtimeJavaVersion >= JavaVersion.VERSION_21) {
   }
 
   // The 'main' source set contains the placeholders for the classes of the 
-  // multi-release JAR (see please src/main/java21), exclude them from the classpath
-  // to not conflict with the JDK 21 ones.
+  // multi-release JAR (see please src/main/java17), exclude them from the classpath
+  // to not conflict with the real ones.
   val mainWithoutJackson3 = tasks.register<Sync>("mainWithoutJackson3") {
     from(sourceSets.main.get().output.classesDirs) {
       exclude("**/jackson3/**")

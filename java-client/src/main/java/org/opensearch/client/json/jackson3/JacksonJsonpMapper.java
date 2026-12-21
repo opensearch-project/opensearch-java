@@ -20,16 +20,16 @@ import org.opensearch.client.json.JsonpMapperBase;
 public class JacksonJsonpMapper extends JsonpMapperBase {
     @Override
     public JsonProvider jsonProvider() {
-        throw new UnsupportedOperationException("Use the MR-JAR implementation (JDK-21 and above)");
+        throw new UnsupportedOperationException("Use the MR-JAR implementation (JDK-17 and above)");
     }
 
     @Override
     protected <T> JsonpDeserializer<T> getDefaultDeserializer(Class<T> clazz) {
-        throw new UnsupportedOperationException("Use the MR-JAR implementation (JDK-21 and above)");
+        throw new UnsupportedOperationException("Use the MR-JAR implementation (JDK-17 and above)");
     }
 
     @Override
     public <T> void serialize(T value, JsonGenerator generator) {
-        throw new UnsupportedOperationException("Use the MR-JAR implementation (JDK-21 and above)");
+        throw new UnsupportedOperationException("Use the MR-JAR implementation (JDK-17 and above)");
     }
 }
