@@ -23,7 +23,7 @@ import org.opensearch.client.opensearch.core.BulkResponse;
  * </ul>
  * Users can implement this interface to plug in their own algorithm.
  * <p>
- * The ingester calls both methods while holding its internal lock, so implementations do not need
+ * The ingester calls these methods while holding its internal lock, so implementations do not need
  * their own synchronization for state that is only touched by these methods. A policy instance
  * holds per-ingester state and must not be shared between ingesters.
  */
@@ -34,6 +34,19 @@ public interface SizingPolicy {
      * A negative value disables the threshold.
      */
     long limit();
+
+    /**
+     * Whether a request holding {@code buffered} (in the unit of this policy) is full and must be flushed: no more
+     * operations can be added to it. The ingester checks this after every added operation and after every completed
+     * request, so a policy that lowers its limit in {@link #afterBulk} gets the already buffered operations flushed.
+     * <p>
+     * The default implementation compares with {@link #limit()}: full when the limit is not negative and
+     * {@code buffered} has reached it.
+     */
+    default boolean shouldFlush(long buffered) {
+        long limit = limit();
+        return limit >= 0 && buffered >= limit;
+    }
 
     /**
      * Called once for every completed bulk request, successful or not.

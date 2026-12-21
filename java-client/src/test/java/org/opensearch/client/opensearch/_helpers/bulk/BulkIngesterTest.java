@@ -562,6 +562,36 @@ public class BulkIngesterTest extends Assert {
     }
 
     @Test
+    public void sizingPolicyDecidesWhenToFlush() throws Exception {
+        TestTransport transport = new TestTransport();
+        // A policy with no numeric limit that flushes every 3 operations
+        SizingPolicy everyThree = new SizingPolicy() {
+            @Override
+            public long limit() {
+                return -1;
+            }
+
+            @Override
+            public boolean shouldFlush(long buffered) {
+                return buffered >= 3;
+            }
+
+            @Override
+            public void afterBulk(long sent, long limit, BulkResponse response, Throwable failure) {}
+        };
+
+        BulkIngester<?> ingester = BulkIngester.of(b -> b.client(new OpenSearchAsyncClient(transport)).maxOperations(everyThree));
+        for (int i = 0; i < 9; i++) {
+            ingester.add(operation);
+        }
+        ingester.close();
+        transport.close();
+
+        assertEquals(3, ingester.requestCount());
+        assertEquals(9, transport.operations.get());
+    }
+
+    @Test
     public void shrinkingLimitFlushesBufferedOperations() throws Exception {
         TestTransport transport = new TestTransport();
         // A policy that drops the limit from 10 to 2 after the first response

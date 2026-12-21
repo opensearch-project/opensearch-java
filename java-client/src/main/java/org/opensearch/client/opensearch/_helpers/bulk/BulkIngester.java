@@ -42,7 +42,10 @@ import java.util.LongSummaryStatistics;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -134,9 +137,6 @@ public class BulkIngester<Context> implements AutoCloseable {
     private final int maxRequests;
     private final SizingPolicy maxSizePolicy;
     private final SizingPolicy maxOperationsPolicy;
-    // Current limits, refreshed from the sizing policies after every bulk response
-    private volatile long maxSize;
-    private volatile int maxOperations;
     private final @Nullable BulkListener<Context> listener;
     private final Long flushIntervalMillis;
 
@@ -151,12 +151,10 @@ public class BulkIngester<Context> implements AutoCloseable {
     private long currentSize;
     private int requestsInFlightCount;
     private volatile boolean isClosed = false;
-    // Set when a sizing policy shrank a limit below what is already buffered: the next producer flushes
-    private boolean shrinkFlushNeeded = false;
 
     // Synchronization objects
     private final ReentrantLock lock = new ReentrantLock();
-    private final FnCondition addCondition = new FnCondition(lock, () -> canAddOperation() || shrinkFlushNeeded);
+    private final FnCondition addCondition = new FnCondition(lock, this::canAddOperation);
     private final FnCondition sendRequestCondition = new FnCondition(lock, this::canSendRequest);
     private final FnCondition closeCondition = new FnCondition(lock, this::closedAndFlushed);
     private final AtomicInteger listenerInProgressCount = new AtomicInteger();
@@ -201,7 +199,6 @@ public class BulkIngester<Context> implements AutoCloseable {
         this.maxRequests = builder.maxConcurrentRequests;
         this.maxSizePolicy = builder.bulkSize;
         this.maxOperationsPolicy = builder.bulkOperations;
-        updateLimits();
         this.listener = builder.listener;
         this.backoffPolicy = builder.backoffPolicy;
         this.flushIntervalMillis = builder.flushIntervalMillis;
@@ -248,7 +245,8 @@ public class BulkIngester<Context> implements AutoCloseable {
      * this is the current value, which changes at runtime.
      */
     public int maxOperations() {
-        return this.maxOperations;
+        long limit = maxOperationsPolicy.limit();
+        return limit < 0 ? Integer.MAX_VALUE : (int) Math.min(limit, Integer.MAX_VALUE);
     }
 
     /**
@@ -257,7 +255,8 @@ public class BulkIngester<Context> implements AutoCloseable {
      * this is the current value, which changes at runtime.
      */
     public long maxSize() {
-        return this.maxSize;
+        long limit = maxSizePolicy.limit();
+        return limit < 0 ? Long.MAX_VALUE : limit;
     }
 
     /**
@@ -345,7 +344,7 @@ public class BulkIngester<Context> implements AutoCloseable {
     }
 
     private boolean canAddOperation() {
-        return currentSize < maxSize && operations.size() < maxOperations;
+        return !maxSizePolicy.shouldFlush(currentSize) && !maxOperationsPolicy.shouldFlush(operations.size());
     }
 
     private boolean closedAndFlushed() {
@@ -358,35 +357,33 @@ public class BulkIngester<Context> implements AutoCloseable {
 
     // ----- Sizing
 
-    private void updateLimits() {
-        long size = maxSizePolicy.limit();
-        long ops = maxOperationsPolicy.limit();
-        this.maxSize = size < 0 ? Long.MAX_VALUE : size;
-        this.maxOperations = ops < 0 ? Integer.MAX_VALUE : (int) Math.min(ops, Integer.MAX_VALUE);
-    }
-
     /**
-     * Reports a completed request to the sizing policies and refreshes the limits. Must be called under the lock.
+     * Signals a completed request to the sizing policies. Must be called under the lock.
      * <p>
-     * This runs on the transport's response thread, so it must not send requests: if a limit shrank below what
-     * is already buffered, it wakes a producer to flush instead.
+     * A policy may have changed its limit. If it is lower than what is already buffered, the buffer is flushed from
+     * another thread: this runs on the transport's response thread, which must not send requests.
      */
     private void afterBulkSizing(RequestExecution<Context> exec, @Nullable BulkResponse resp, @Nullable Throwable thr) {
-        long previousMaxSize = maxSize;
-        int previousMaxOperations = maxOperations;
         try {
             maxOperationsPolicy.afterBulk(exec.operationsCount, exec.maxOperationsLimit, resp, thr);
             maxSizePolicy.afterBulk(exec.sizeInBytes, exec.maxSizeLimit, resp, thr);
         } catch (RuntimeException e) {
             logger.error("Error in sizing policy", e);
         }
-        updateLimits();
-        boolean shrunk = maxSize < previousMaxSize || maxOperations < previousMaxOperations;
-        if (shrunk && !canAddOperation() && !operations.isEmpty()) {
-            shrinkFlushNeeded = true;
+        if (!operations.isEmpty() && !canAddOperation()) {
+            flushAsync();
         }
-        // Wake up a producer if limits grew, or to flush if they shrank
+        // A limit may have grown: wake up a producer waiting for room
         addCondition.signalIfReady();
+    }
+
+    private void flushAsync() {
+        Executor executor = scheduler != null ? scheduler : ForkJoinPool.commonPool();
+        try {
+            executor.execute(this::failsafeFlush);
+        } catch (RejectedExecutionException e) {
+            logger.warn("Could not schedule a flush", e);
+        }
     }
 
     // ----- Ingester logic
@@ -683,10 +680,6 @@ public class BulkIngester<Context> implements AutoCloseable {
         IngesterOperation<Context> ingestOp = IngesterOperation.of(repeatableOp, client._transport().jsonpMapper());
 
         addCondition.whenReady(() -> {
-            if (shrinkFlushNeeded) {
-                shrinkFlushNeeded = false;
-                flush();
-            }
             operations.add(ingestOp);
             currentSize += ingestOp.size();
 
@@ -979,6 +972,10 @@ public class BulkIngester<Context> implements AutoCloseable {
             return globalSettings(fn.apply(new BulkRequest.Builder()));
         }
 
+        private static boolean isDisabled(SizingPolicy policy) {
+            return policy instanceof StaticSizing && policy.limit() < 0;
+        }
+
         @Override
         public BulkIngester<Context> build() {
             boolean adaptiveOperations = this.bulkOperations != null && !(this.bulkOperations instanceof StaticSizing);
@@ -997,7 +994,8 @@ public class BulkIngester<Context> implements AutoCloseable {
             }
 
             // Ensure some chunking criteria are defined
-            boolean hasCriteria = this.bulkOperations.limit() >= 0 || this.bulkSize.limit() >= 0 || this.flushIntervalMillis != null;
+            // A non-static policy may flush through shouldFlush() without a numeric limit
+            boolean hasCriteria = !isDisabled(this.bulkOperations) || !isDisabled(this.bulkSize) || this.flushIntervalMillis != null;
 
             if (!hasCriteria) {
                 throw new IllegalStateException("No bulk operation chunking criteria have been set.");
