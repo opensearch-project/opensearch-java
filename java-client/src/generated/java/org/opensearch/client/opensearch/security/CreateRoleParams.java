@@ -1,0 +1,416 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The OpenSearch Contributors require contributions made to
+ * this file be licensed under the Apache-2.0 license or a
+ * compatible open source license.
+ */
+
+/*
+ * Licensed to Elasticsearch B.V. under one or more contributor
+ * license agreements. See the NOTICE file distributed with
+ * this work for additional information regarding copyright
+ * ownership. Elasticsearch B.V. licenses this file to you under
+ * the Apache License, Version 2.0 (the "License"); you may
+ * not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+/*
+ * Modifications Copyright OpenSearch Contributors. See
+ * GitHub history for details.
+ */
+
+//----------------------------------------------------
+// THIS CODE IS GENERATED. MANUAL EDITS WILL BE LOST.
+//----------------------------------------------------
+
+package org.opensearch.client.opensearch.security;
+
+import jakarta.json.stream.JsonGenerator;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import javax.annotation.Generated;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import org.opensearch.client.json.JsonpDeserializer;
+import org.opensearch.client.json.JsonpMapper;
+import org.opensearch.client.json.ObjectDeserializer;
+import org.opensearch.client.json.PlainJsonSerializable;
+import org.opensearch.client.util.ApiTypeHelper;
+import org.opensearch.client.util.ObjectBuilder;
+import org.opensearch.client.util.ObjectBuilderBase;
+
+// typedef: security.CreateRoleParams
+
+@Generated("org.opensearch.client.codegen.CodeGenerator")
+public abstract class CreateRoleParams implements PlainJsonSerializable {
+
+    @Nonnull
+    private final List<String> clusterPermissions;
+
+    @Nullable
+    private final String description;
+
+    @Nullable
+    private final Boolean hidden;
+
+    @Nonnull
+    private final List<IndexPermission> indexPermissions;
+
+    @Nullable
+    private final Boolean reserved;
+
+    @Nonnull
+    private final List<TenantPermission> tenantPermissions;
+
+    // ---------------------------------------------------------------------------------------------
+
+    protected CreateRoleParams(AbstractBuilder<?> builder) {
+        this.clusterPermissions = ApiTypeHelper.unmodifiable(builder.clusterPermissions);
+        this.description = builder.description;
+        this.hidden = builder.hidden;
+        this.indexPermissions = ApiTypeHelper.unmodifiable(builder.indexPermissions);
+        this.reserved = builder.reserved;
+        this.tenantPermissions = ApiTypeHelper.unmodifiable(builder.tenantPermissions);
+    }
+
+    /**
+     * API name: {@code cluster_permissions}
+     */
+    @Nonnull
+    public final List<String> clusterPermissions() {
+        return this.clusterPermissions;
+    }
+
+    /**
+     * API name: {@code description}
+     */
+    @Nullable
+    public final String description() {
+        return this.description;
+    }
+
+    /**
+     * Whether the role is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+     * <p>
+     * API name: {@code hidden}
+     * </p>
+     */
+    @Nullable
+    public final Boolean hidden() {
+        return this.hidden;
+    }
+
+    /**
+     * API name: {@code index_permissions}
+     */
+    @Nonnull
+    public final List<IndexPermission> indexPermissions() {
+        return this.indexPermissions;
+    }
+
+    /**
+     * Whether the role is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an
+     * invalid key.
+     * <p>
+     * API name: {@code reserved}
+     * </p>
+     */
+    @Nullable
+    public final Boolean reserved() {
+        return this.reserved;
+    }
+
+    /**
+     * API name: {@code tenant_permissions}
+     */
+    @Nonnull
+    public final List<TenantPermission> tenantPermissions() {
+        return this.tenantPermissions;
+    }
+
+    /**
+     * Serialize this object to JSON.
+     */
+    @Override
+    public void serialize(JsonGenerator generator, JsonpMapper mapper) {
+        generator.writeStartObject();
+        serializeInternal(generator, mapper);
+        generator.writeEnd();
+    }
+
+    protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
+        if (ApiTypeHelper.isDefined(this.clusterPermissions)) {
+            generator.writeKey("cluster_permissions");
+            generator.writeStartArray();
+            for (String item0 : this.clusterPermissions) {
+                generator.write(item0);
+            }
+            generator.writeEnd();
+        }
+
+        if (this.description != null) {
+            generator.writeKey("description");
+            generator.write(this.description);
+        }
+
+        if (this.hidden != null) {
+            generator.writeKey("hidden");
+            generator.write(this.hidden);
+        }
+
+        if (ApiTypeHelper.isDefined(this.indexPermissions)) {
+            generator.writeKey("index_permissions");
+            generator.writeStartArray();
+            for (IndexPermission item0 : this.indexPermissions) {
+                item0.serialize(generator, mapper);
+            }
+            generator.writeEnd();
+        }
+
+        if (this.reserved != null) {
+            generator.writeKey("reserved");
+            generator.write(this.reserved);
+        }
+
+        if (ApiTypeHelper.isDefined(this.tenantPermissions)) {
+            generator.writeKey("tenant_permissions");
+            generator.writeStartArray();
+            for (TenantPermission item0 : this.tenantPermissions) {
+                item0.serialize(generator, mapper);
+            }
+            generator.writeEnd();
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+
+    public abstract static class AbstractBuilder<BuilderT extends AbstractBuilder<BuilderT>> extends ObjectBuilderBase {
+        @Nullable
+        private List<String> clusterPermissions;
+        @Nullable
+        private String description;
+        @Nullable
+        private Boolean hidden;
+        @Nullable
+        private List<IndexPermission> indexPermissions;
+        @Nullable
+        private Boolean reserved;
+        @Nullable
+        private List<TenantPermission> tenantPermissions;
+
+        protected AbstractBuilder() {}
+
+        protected AbstractBuilder(CreateRoleParams o) {
+            this.clusterPermissions = _listCopy(o.clusterPermissions);
+            this.description = o.description;
+            this.hidden = o.hidden;
+            this.indexPermissions = _listCopy(o.indexPermissions);
+            this.reserved = o.reserved;
+            this.tenantPermissions = _listCopy(o.tenantPermissions);
+        }
+
+        protected AbstractBuilder(AbstractBuilder<BuilderT> o) {
+            this.clusterPermissions = _listCopy(o.clusterPermissions);
+            this.description = o.description;
+            this.hidden = o.hidden;
+            this.indexPermissions = _listCopy(o.indexPermissions);
+            this.reserved = o.reserved;
+            this.tenantPermissions = _listCopy(o.tenantPermissions);
+        }
+
+        @Nonnull
+        protected abstract BuilderT self();
+
+        /**
+         * API name: {@code cluster_permissions}
+         *
+         * <p>
+         * Adds all elements of <code>list</code> to <code>clusterPermissions</code>.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT clusterPermissions(List<String> list) {
+            this.clusterPermissions = _listAddAll(this.clusterPermissions, list);
+            return self();
+        }
+
+        /**
+         * API name: {@code cluster_permissions}
+         *
+         * <p>
+         * Adds one or more values to <code>clusterPermissions</code>.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT clusterPermissions(String value, String... values) {
+            this.clusterPermissions = _listAdd(this.clusterPermissions, value, values);
+            return self();
+        }
+
+        /**
+         * API name: {@code description}
+         */
+        @Nonnull
+        public final BuilderT description(@Nullable String value) {
+            this.description = value;
+            return self();
+        }
+
+        /**
+         * Whether the role is hidden. Only accepted from a super admin (admin certificate) or a REST API admin, on version 2.16 and later.
+         * <p>
+         * API name: {@code hidden}
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT hidden(@Nullable Boolean value) {
+            this.hidden = value;
+            return self();
+        }
+
+        /**
+         * API name: {@code index_permissions}
+         *
+         * <p>
+         * Adds all elements of <code>list</code> to <code>indexPermissions</code>.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT indexPermissions(List<IndexPermission> list) {
+            this.indexPermissions = _listAddAll(this.indexPermissions, list);
+            return self();
+        }
+
+        /**
+         * API name: {@code index_permissions}
+         *
+         * <p>
+         * Adds one or more values to <code>indexPermissions</code>.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT indexPermissions(IndexPermission value, IndexPermission... values) {
+            this.indexPermissions = _listAdd(this.indexPermissions, value, values);
+            return self();
+        }
+
+        /**
+         * API name: {@code index_permissions}
+         *
+         * <p>
+         * Adds a value to <code>indexPermissions</code> using a builder lambda.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT indexPermissions(Function<IndexPermission.Builder, ObjectBuilder<IndexPermission>> fn) {
+            return indexPermissions(fn.apply(new IndexPermission.Builder()).build());
+        }
+
+        /**
+         * Whether the role is reserved. Only accepted from a super admin (admin certificate) or a REST API admin; otherwise rejected as an
+         * invalid key.
+         * <p>
+         * API name: {@code reserved}
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT reserved(@Nullable Boolean value) {
+            this.reserved = value;
+            return self();
+        }
+
+        /**
+         * API name: {@code tenant_permissions}
+         *
+         * <p>
+         * Adds all elements of <code>list</code> to <code>tenantPermissions</code>.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT tenantPermissions(List<TenantPermission> list) {
+            this.tenantPermissions = _listAddAll(this.tenantPermissions, list);
+            return self();
+        }
+
+        /**
+         * API name: {@code tenant_permissions}
+         *
+         * <p>
+         * Adds one or more values to <code>tenantPermissions</code>.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT tenantPermissions(TenantPermission value, TenantPermission... values) {
+            this.tenantPermissions = _listAdd(this.tenantPermissions, value, values);
+            return self();
+        }
+
+        /**
+         * API name: {@code tenant_permissions}
+         *
+         * <p>
+         * Adds a value to <code>tenantPermissions</code> using a builder lambda.
+         * </p>
+         */
+        @Nonnull
+        public final BuilderT tenantPermissions(Function<TenantPermission.Builder, ObjectBuilder<TenantPermission>> fn) {
+            return tenantPermissions(fn.apply(new TenantPermission.Builder()).build());
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------
+
+    protected static <BuilderT extends AbstractBuilder<BuilderT>> void setupCreateRoleParamsDeserializer(ObjectDeserializer<BuilderT> op) {
+        op.add(
+            AbstractBuilder::clusterPermissions,
+            JsonpDeserializer.arrayDeserializer(JsonpDeserializer.stringDeserializer()),
+            "cluster_permissions"
+        );
+        op.add(AbstractBuilder::description, JsonpDeserializer.stringDeserializer(), "description");
+        op.add(AbstractBuilder::hidden, JsonpDeserializer.booleanDeserializer(), "hidden");
+        op.add(AbstractBuilder::indexPermissions, JsonpDeserializer.arrayDeserializer(IndexPermission._DESERIALIZER), "index_permissions");
+        op.add(AbstractBuilder::reserved, JsonpDeserializer.booleanDeserializer(), "reserved");
+        op.add(
+            AbstractBuilder::tenantPermissions,
+            JsonpDeserializer.arrayDeserializer(TenantPermission._DESERIALIZER),
+            "tenant_permissions"
+        );
+    }
+
+    @Override
+    public int hashCode() {
+        int result = 17;
+        result = 31 * result + Objects.hashCode(this.clusterPermissions);
+        result = 31 * result + Objects.hashCode(this.description);
+        result = 31 * result + Objects.hashCode(this.hidden);
+        result = 31 * result + Objects.hashCode(this.indexPermissions);
+        result = 31 * result + Objects.hashCode(this.reserved);
+        result = 31 * result + Objects.hashCode(this.tenantPermissions);
+        return result;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || this.getClass() != o.getClass()) return false;
+        CreateRoleParams other = (CreateRoleParams) o;
+        return Objects.equals(this.clusterPermissions, other.clusterPermissions)
+            && Objects.equals(this.description, other.description)
+            && Objects.equals(this.hidden, other.hidden)
+            && Objects.equals(this.indexPermissions, other.indexPermissions)
+            && Objects.equals(this.reserved, other.reserved)
+            && Objects.equals(this.tenantPermissions, other.tenantPermissions);
+    }
+}

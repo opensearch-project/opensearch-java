@@ -42,26 +42,56 @@ import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import org.opensearch.client.json.JsonEnum;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
+import org.opensearch.client.json.JsonpSerializable;
 import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
 import org.opensearch.client.json.PlainJsonSerializable;
 import org.opensearch.client.util.ApiTypeHelper;
-import org.opensearch.client.util.CopyableBuilder;
 import org.opensearch.client.util.ObjectBuilder;
 import org.opensearch.client.util.ObjectBuilderBase;
-import org.opensearch.client.util.ToCopyableBuilder;
+import org.opensearch.client.util.TaggedUnion;
+import org.opensearch.client.util.TaggedUnionUtils;
 
 // typedef: _types.query_dsl.TermsLookup
 
 @JsonpDeserializable
 @Generated("org.opensearch.client.codegen.CodeGenerator")
-public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<TermsLookup.Builder, TermsLookup> {
+public class TermsLookup implements TaggedUnion<TermsLookup.Kind, Object>, PlainJsonSerializable {
+    /**
+     * {@link TermsLookup} variant kinds.
+     */
+    public enum Kind implements JsonEnum {
+        Id("id"),
+        Query("query");
 
-    @Nullable
-    private final String id;
+        private final String jsonValue;
+
+        Kind(String jsonValue) {
+            this.jsonValue = jsonValue;
+        }
+
+        @Override
+        public String jsonValue() {
+            return jsonValue;
+        }
+    }
+
+    private final Kind _kind;
+    private final Object _value;
+
+    @Override
+    public final Kind _kind() {
+        return _kind;
+    }
+
+    @Override
+    public final Object _get() {
+        return _value;
+    }
 
     @Nonnull
     private final String index;
@@ -70,35 +100,22 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
     private final String path;
 
     @Nullable
-    private final Query query;
-
-    @Nullable
     private final String routing;
 
     @Nullable
     private final Boolean store;
 
-    // ---------------------------------------------------------------------------------------------
-
     private TermsLookup(Builder builder) {
-        this.id = builder.id;
         this.index = ApiTypeHelper.requireNonNull(builder.index, this, "index");
         this.path = ApiTypeHelper.requireNonNull(builder.path, this, "path");
-        this.query = builder.query;
         this.routing = builder.routing;
         this.store = builder.store;
+        this._kind = ApiTypeHelper.requireNonNull(builder._kind, builder, "<variant kind>");
+        this._value = ApiTypeHelper.requireNonNull(builder._value, builder, "<variant value>");
     }
 
     public static TermsLookup of(Function<TermsLookup.Builder, ObjectBuilder<TermsLookup>> fn) {
         return fn.apply(new Builder()).build();
-    }
-
-    /**
-     * API name: {@code id}
-     */
-    @Nullable
-    public final String id() {
-        return this.id;
     }
 
     /**
@@ -118,14 +135,6 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
     }
 
     /**
-     * API name: {@code query}
-     */
-    @Nullable
-    public final Query query() {
-        return this.query;
-    }
-
-    /**
      * API name: {@code routing}
      */
     @Nullable
@@ -142,31 +151,45 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
     }
 
     /**
-     * Serialize this object to JSON.
+     * Is this variant instance of kind {@code id}?
      */
+    public boolean isId() {
+        return _kind == Kind.Id;
+    }
+
+    /**
+     * Get the {@code id} variant value.
+     *
+     * @throws IllegalStateException if the current variant is not the {@code id} kind.
+     */
+    public String id() {
+        return TaggedUnionUtils.get(this, Kind.Id);
+    }
+
+    /**
+     * Is this variant instance of kind {@code query}?
+     */
+    public boolean isQuery() {
+        return _kind == Kind.Query;
+    }
+
+    /**
+     * Get the {@code query} variant value.
+     *
+     * @throws IllegalStateException if the current variant is not the {@code query} kind.
+     */
+    public Query query() {
+        return TaggedUnionUtils.get(this, Kind.Query);
+    }
+
     @Override
     public void serialize(JsonGenerator generator, JsonpMapper mapper) {
         generator.writeStartObject();
-        serializeInternal(generator, mapper);
-        generator.writeEnd();
-    }
-
-    protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
-        if (this.id != null) {
-            generator.writeKey("id");
-            generator.write(this.id);
-        }
-
         generator.writeKey("index");
         generator.write(this.index);
 
         generator.writeKey("path");
         generator.write(this.path);
-
-        if (this.query != null) {
-            generator.writeKey("query");
-            this.query.serialize(generator, mapper);
-        }
 
         if (this.routing != null) {
             generator.writeKey("routing");
@@ -177,11 +200,19 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
             generator.writeKey("store");
             generator.write(this.store);
         }
+        generator.writeKey(_kind.jsonValue());
+        if (_value instanceof JsonpSerializable) {
+            ((JsonpSerializable) _value).serialize(generator, mapper);
+        } else {
+            switch (_kind) {
+                case Id:
+                    generator.write(((String) this._value));
+                    break;
+            }
+        }
+        generator.writeEnd();
     }
 
-    // ---------------------------------------------------------------------------------------------
-
-    @Override
     @Nonnull
     public Builder toBuilder() {
         return new Builder(this);
@@ -192,16 +223,11 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
         return new Builder();
     }
 
-    /**
-     * Builder for {@link TermsLookup}.
-     */
-    public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, TermsLookup> {
-        @Nullable
-        private String id;
+    public static class Builder extends ObjectBuilderBase {
+        private Kind _kind;
+        private Object _value;
         private String index;
         private String path;
-        @Nullable
-        private Query query;
         @Nullable
         private String routing;
         @Nullable
@@ -210,36 +236,12 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
         public Builder() {}
 
         private Builder(TermsLookup o) {
-            this.id = o.id;
             this.index = o.index;
             this.path = o.path;
-            this.query = o.query;
             this.routing = o.routing;
             this.store = o.store;
-        }
-
-        private Builder(Builder o) {
-            this.id = o.id;
-            this.index = o.index;
-            this.path = o.path;
-            this.query = o.query;
-            this.routing = o.routing;
-            this.store = o.store;
-        }
-
-        @Override
-        @Nonnull
-        public Builder copy() {
-            return new Builder(this);
-        }
-
-        /**
-         * API name: {@code id}
-         */
-        @Nonnull
-        public final Builder id(@Nullable String value) {
-            this.id = value;
-            return this;
+            this._kind = o._kind;
+            this._value = o._value;
         }
 
         /**
@@ -261,23 +263,6 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
         }
 
         /**
-         * API name: {@code query}
-         */
-        @Nonnull
-        public final Builder query(@Nullable Query value) {
-            this.query = value;
-            return this;
-        }
-
-        /**
-         * API name: {@code query}
-         */
-        @Nonnull
-        public final Builder query(Function<Query.Builder, ObjectBuilder<Query>> fn) {
-            return query(fn.apply(new Query.Builder()).build());
-        }
-
-        /**
          * API name: {@code routing}
          */
         @Nonnull
@@ -295,46 +280,95 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
             return this;
         }
 
-        /**
-         * Builds a {@link TermsLookup}.
-         *
-         * @throws NullPointerException if some of the required fields are null.
-         */
-        @Override
-        @Nonnull
-        public TermsLookup build() {
-            _checkSingleUse();
+        public ContainerBuilder id(String v) {
+            this._kind = Kind.Id;
+            this._value = v;
+            return new ContainerBuilder();
+        }
 
+        public ContainerBuilder query(Query v) {
+            this._kind = Kind.Query;
+            this._value = v;
+            return new ContainerBuilder();
+        }
+
+        public ContainerBuilder query(Function<Query.Builder, ObjectBuilder<Query>> fn) {
+            return this.query(fn.apply(new Query.Builder()).build());
+        }
+
+        protected TermsLookup build() {
+            _checkSingleUse();
             return new TermsLookup(this);
+        }
+
+        public class ContainerBuilder implements ObjectBuilder<TermsLookup> {
+            private ContainerBuilder() {}
+
+            /**
+             * Required - API name: {@code index}
+             */
+            @Nonnull
+            public final ContainerBuilder index(String value) {
+                Builder.this.index = value;
+                return this;
+            }
+
+            /**
+             * Required - API name: {@code path}
+             */
+            @Nonnull
+            public final ContainerBuilder path(String value) {
+                Builder.this.path = value;
+                return this;
+            }
+
+            /**
+             * API name: {@code routing}
+             */
+            @Nonnull
+            public final ContainerBuilder routing(@Nullable String value) {
+                Builder.this.routing = value;
+                return this;
+            }
+
+            /**
+             * API name: {@code store}
+             */
+            @Nonnull
+            public final ContainerBuilder store(@Nullable Boolean value) {
+                Builder.this.store = value;
+                return this;
+            }
+
+            @Override
+            public TermsLookup build() {
+                return Builder.this.build();
+            }
         }
     }
 
-    // ---------------------------------------------------------------------------------------------
-
-    /**
-     * Json deserializer for {@link TermsLookup}
-     */
-    public static final JsonpDeserializer<TermsLookup> _DESERIALIZER = ObjectBuilderDeserializer.lazy(
-        Builder::new,
-        TermsLookup::setupTermsLookupDeserializer
-    );
-
-    protected static void setupTermsLookupDeserializer(ObjectDeserializer<TermsLookup.Builder> op) {
-        op.add(Builder::id, JsonpDeserializer.stringDeserializer(), "id");
+    protected static void setupTermsLookupDeserializer(ObjectDeserializer<Builder> op) {
         op.add(Builder::index, JsonpDeserializer.stringDeserializer(), "index");
         op.add(Builder::path, JsonpDeserializer.stringDeserializer(), "path");
-        op.add(Builder::query, Query._DESERIALIZER, "query");
         op.add(Builder::routing, JsonpDeserializer.stringDeserializer(), "routing");
         op.add(Builder::store, JsonpDeserializer.booleanDeserializer(), "store");
+        op.add(Builder::id, JsonpDeserializer.stringDeserializer(), "id");
+        op.add(Builder::query, Query._DESERIALIZER, "query");
     }
+
+    public static final JsonpDeserializer<TermsLookup> _DESERIALIZER = ObjectBuilderDeserializer.lazy(
+        Builder::new,
+        TermsLookup::setupTermsLookupDeserializer,
+        Builder::build
+    );
 
     @Override
     public int hashCode() {
         int result = 17;
-        result = 31 * result + Objects.hashCode(this.id);
+        result = 31 * result + Objects.hashCode(this._kind);
+        result = 31 * result + Objects.hashCode(this._value);
         result = 31 * result + this.index.hashCode();
         result = 31 * result + this.path.hashCode();
-        result = 31 * result + Objects.hashCode(this.query);
         result = 31 * result + Objects.hashCode(this.routing);
         result = 31 * result + Objects.hashCode(this.store);
         return result;
@@ -345,10 +379,10 @@ public class TermsLookup implements PlainJsonSerializable, ToCopyableBuilder<Ter
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         TermsLookup other = (TermsLookup) o;
-        return Objects.equals(this.id, other.id)
+        return Objects.equals(this._kind, other._kind)
+            && Objects.equals(this._value, other._value)
             && this.index.equals(other.index)
             && this.path.equals(other.path)
-            && Objects.equals(this.query, other.query)
             && Objects.equals(this.routing, other.routing)
             && Objects.equals(this.store, other.store);
     }

@@ -39,12 +39,12 @@ import java.util.Collections;
 import org.junit.Test;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapperAttributes;
+import org.opensearch.client.opensearch._types.TotalHitsRelation;
 import org.opensearch.client.opensearch._types.aggregations.Aggregate;
 import org.opensearch.client.opensearch._types.aggregations.AvgAggregate;
 import org.opensearch.client.opensearch._types.aggregations.StringTermsAggregate;
 import org.opensearch.client.opensearch._types.aggregations.StringTermsBucket;
 import org.opensearch.client.opensearch.core.SearchResponse;
-import org.opensearch.client.opensearch.core.search.TotalHitsRelation;
 import org.opensearch.client.util.MapBuilder;
 
 public class TypedKeysTest extends ModelTestCase {

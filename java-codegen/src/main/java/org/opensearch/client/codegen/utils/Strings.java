@@ -56,7 +56,8 @@ public final class Strings {
         var specialCase = SPECIAL_CASE_SNAKE_CASE_CONVERSION.get(str);
         if (specialCase != null) return specialCase;
 
-        return str.replaceAll("([A-Z]+)([A-Z][a-z])", "$1_$2")
+        return str.replaceAll("[{}]", "") // e.g. "{dynamic_type}" -> "dynamic_type"
+            .replaceAll("([A-Z]+)([A-Z][a-z])", "$1_$2")
             .replaceAll("([a-z\\d])([A-Z])", "$1_$2")
             .replaceAll("(\\s|[-:.])", "_")
             .toLowerCase(Locale.US);

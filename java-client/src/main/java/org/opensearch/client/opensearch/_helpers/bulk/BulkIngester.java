@@ -141,6 +141,7 @@ public class BulkIngester<Context> implements AutoCloseable {
     private @Nullable ScheduledFuture<?> flushTask;
     private @Nullable ScheduledExecutorService scheduler;
     private @Nullable ScheduledExecutorService retryScheduler;
+    private @Nullable ScheduledExecutorService retryFlushScheduler;
     private boolean isExternalScheduler = false;
     private BackoffPolicy backoffPolicy;
 
@@ -228,7 +229,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         if (backoffPolicy == null) {
             backoffPolicy = BackoffPolicy.noBackoff();
         }
-        // preparing a scheduler that will trigger flushes to retry failed requests
+        // preparing the schedulers that will add failed requests back to the buffer and trigger flushes to retry them
         else {
             retryScheduler = Executors.newScheduledThreadPool(maxRequests + 1, (r) -> {
                 Thread t = Executors.defaultThreadFactory().newThread(r);
@@ -236,6 +237,18 @@ public class BulkIngester<Context> implements AutoCloseable {
                 t.setDaemon(true);
                 return t;
             });
+            // Separate from retryScheduler, whose threads can all be blocked waiting for space in the buffer
+            // that only these flushes can free. The periodic flush scheduler already is.
+            if (flushIntervalMillis != null) {
+                retryFlushScheduler = scheduler;
+            } else {
+                retryFlushScheduler = Executors.newSingleThreadScheduledExecutor((r) -> {
+                    Thread t = Executors.defaultThreadFactory().newThread(r);
+                    t.setName("bulk-ingester-retry-flush#" + ingesterId + "#" + t.getId());
+                    t.setDaemon(true);
+                    return t;
+                });
+            }
         }
     }
 
@@ -423,7 +436,8 @@ public class BulkIngester<Context> implements AutoCloseable {
      * <p>
      * This method is non-blocking and returns immediately. Flushing happens asynchronously,
      * subject to the maxConcurrentRequests limit. Operations that are scheduled for retry
-     * will only be sent once their retry delay has elapsed.
+     * will only be sent once their retry delay has elapsed, unless the ingester is closed:
+     * they are then sent right away for a last attempt.
      * <p>
      * This method is useful when you want to ensure operations are sent without waiting for
      * automatic flush triggers (maxOperations, maxSize, or flushInterval).
@@ -432,7 +446,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         List<IngesterOperation<Context>> sentRequests = new ArrayList<>();
         RequestExecution<Context> exec = sendRequestCondition.whenReadyIf(() -> {
             // May happen on manual and periodic flushes
-            return !operations.isEmpty() && operations.stream().anyMatch(IngesterOperation::isSendable);
+            return !operations.isEmpty() && (operations.stream().anyMatch(IngesterOperation::isSendable) || isClosed);
         }, () -> {
             // Selecting operations that can be sent immediately,
             // Dividing actual operations from contexts
@@ -442,7 +456,7 @@ public class BulkIngester<Context> implements AutoCloseable {
 
             for (Iterator<IngesterOperation<Context>> it = operations.iterator(); it.hasNext();) {
                 IngesterOperation<Context> op = it.next();
-                if (op.isSendable()) {
+                if (op.isSendable() || isClosed) {
                     immediateOps.add(op.operation());
                     contexts.add(op.context());
 
@@ -496,7 +510,7 @@ public class BulkIngester<Context> implements AutoCloseable {
             exec.futureResponse.handle((resp, thr) -> {
                 if (resp != null) {
 
-                    // Success? Checking if total or partial
+                    // Success? Checking if total or partial. Once closed, the last attempt is not retried.
                     List<BulkResponseItem> failedRequestsCanRetry = resp.items()
                         .stream()
                         .filter(i -> i.error() != null && i.status() == 429)
@@ -513,13 +527,15 @@ public class BulkIngester<Context> implements AutoCloseable {
                         List<RetryableBulkOperation<Context>> refires = new ArrayList<>();
                         List<BulkResponseItem> retryableResp = new ArrayList<>();
 
-                        for (BulkResponseItem bulkItemResponse : failedRequestsCanRetry) {
-                            int index = resp.items().indexOf(bulkItemResponse);
-                            selectingRetries(index, bulkItemResponse, sentRequests, retryableResp, retryableReq, refires);
-                        }
-                        // Scheduling flushes for just sent out retryable requests
-                        if (!refires.isEmpty()) {
-                            scheduleRetries(refires);
+                        if (!isClosed) {
+                            for (BulkResponseItem bulkItemResponse : failedRequestsCanRetry) {
+                                int index = resp.items().indexOf(bulkItemResponse);
+                                selectingRetries(index, bulkItemResponse, sentRequests, retryableResp, retryableReq, refires);
+                            }
+                            // Scheduling flushes for just sent out retryable requests
+                            if (!refires.isEmpty()) {
+                                scheduleRetries(refires);
+                            }
                         }
                         // Retrieving list of remaining successful or not retryable requests
                         retryableReq.forEach(sentRequests::remove);
@@ -570,6 +586,9 @@ public class BulkIngester<Context> implements AutoCloseable {
                 });
                 return null;
             });
+        } else {
+            // A flush woken up by a completed request may have found nothing to send: wake up the next waiting one
+            sendRequestCondition.signalIfReady();
         }
     }
 
@@ -633,8 +652,8 @@ public class BulkIngester<Context> implements AutoCloseable {
             .summaryStatistics();
 
         // scheduling earlier and latest delay
-        retryScheduler.schedule(this::flush, statsDelays.getMin(), TimeUnit.MILLISECONDS);
-        retryScheduler.schedule(this::flush, statsDelays.getMax(), TimeUnit.MILLISECONDS);
+        retryFlushScheduler.schedule(this::flush, statsDelays.getMin(), TimeUnit.MILLISECONDS);
+        retryFlushScheduler.schedule(this::flush, statsDelays.getMax(), TimeUnit.MILLISECONDS);
 
     }
 
@@ -662,7 +681,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         innerAdd(repeatableOp);
     }
 
-    // Same as "add", but skips the closed check to allow retries to be added even after ingester closure
+    // Same as "add", but skips the closed check: once closed, innerAdd() sends the retry right away for a last attempt
     private void addRetry(RetryableBulkOperation<Context> repeatableOp) {
         // Sending the operation back in the queue using the retry scheduler
         retriesInProgressCount.incrementAndGet();
@@ -684,7 +703,8 @@ public class BulkIngester<Context> implements AutoCloseable {
             operations.add(ingestOp);
             currentSize += ingestOp.size();
 
-            if (!canAddOperation()) {
+            // Once closed, close() has already flushed: an operation that was waiting for space has to be sent here
+            if (!canAddOperation() || isClosed) {
                 flush();
             } else {
                 addCondition.signalIfReady();
@@ -733,7 +753,8 @@ public class BulkIngester<Context> implements AutoCloseable {
     }
 
     /**
-     * Close this ingester, first flushing any buffered operations. This <strong>does not close</strong>
+     * Close this ingester, first flushing any buffered operations. Operations waiting to be retried are sent
+     * right away for a last attempt, and are not retried again. This <strong>does not close</strong>
      * the underlying {@link OpenSearchClient} and {@link org.opensearch.client.transport.Transport}.
      */
     @Override
@@ -743,7 +764,7 @@ public class BulkIngester<Context> implements AutoCloseable {
         }
 
         isClosed = true;
-        // Flush buffered operations
+        // Flush buffered operations, including retries that are still waiting for their backoff
         flush();
         // and wait for all requests to be completed
         closeCondition.whenReady(() -> {});
@@ -758,6 +779,10 @@ public class BulkIngester<Context> implements AutoCloseable {
 
         if (retryScheduler != null) {
             retryScheduler.shutdownNow();
+        }
+
+        if (retryFlushScheduler != null && retryFlushScheduler != scheduler) {
+            retryFlushScheduler.shutdownNow();
         }
     }
 
