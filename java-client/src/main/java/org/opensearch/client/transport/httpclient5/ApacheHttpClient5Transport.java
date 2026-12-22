@@ -179,9 +179,6 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
                 future.cancel(true);
                 throw ex;
             }
-        } catch (final InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("thread waiting for the response was interrupted", ex);
         } catch (final Exception ex) {
             Exception cause = extractAndWrapCause(ex);
             if (cause instanceof IOException) {
@@ -211,7 +208,7 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
         try {
             performRequestAsync(nextNodes(), requestOptions, clientReq, warningsHandler, endpoint, future);
         } catch (final IOException ex) {
-            future.fail(ex);
+            future.completeExceptionally(ex);
         }
 
         return future;
@@ -420,16 +417,16 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
                             warningsHandler
                         );
                         if (responseOrResponseException.responseException == null) {
-                            listener.succeed(prepareResponse(responseOrResponseException.response, endpoint));
+                            listener.complete(prepareResponse(responseOrResponseException.response, endpoint));
                         } else {
                             if (nodeTuple.nodes.hasNext()) {
                                 performRequestAsync(nodeTuple, options, request, warningsHandler, endpoint, listener);
                             } else {
-                                listener.fail(responseOrResponseException.responseException);
+                                listener.completeExceptionally(responseOrResponseException.responseException);
                             }
                         }
                     } catch (Throwable e) {
-                        listener.fail(e);
+                        listener.completeExceptionally(e);
                     }
                 }
 
@@ -440,16 +437,16 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
                         if (nodeTuple.nodes.hasNext()) {
                             performRequestAsync(nodeTuple, options, request, warningsHandler, endpoint, listener);
                         } else {
-                            listener.fail(failure);
+                            listener.completeExceptionally(failure);
                         }
                     } catch (Exception e) {
-                        listener.fail(e);
+                        listener.completeExceptionally(e);
                     }
                 }
 
                 @Override
                 public void cancelled() {
-                    listener.fail(new CancellationException("request was cancelled"));
+                    listener.completeExceptionally(new CancellationException("request was cancelled"));
                 }
             }
         );
@@ -1356,14 +1353,6 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
             }
         }
 
-        void succeed(T value) {
-            super.complete(value);
-        }
-
-        void fail(Throwable failure) {
-            super.completeExceptionally(failure instanceof CompletionException ? failure : new CompletionException(failure));
-        }
-
         @Override
         public boolean complete(T value) {
             return abortIf(super.complete(value), true);
@@ -1371,7 +1360,7 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
 
         @Override
         public boolean completeExceptionally(Throwable ex) {
-            return abortIf(super.completeExceptionally(ex), true);
+            return abortIf(super.completeExceptionally(ex instanceof CompletionException ? ex : new CompletionException(ex)), true);
         }
 
         @Override
@@ -1381,7 +1370,7 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
 
         private boolean abortIf(boolean transitioned, boolean mayInterruptIfRunning) {
             Future<?> attempt = currentAttempt.get();
-            if (transitioned && attempt != null) {
+            if (transitioned && attempt != null && attempt.isDone() == false) {
                 attempt.cancel(mayInterruptIfRunning);
             }
             return transitioned;
@@ -1569,6 +1558,10 @@ public class ApacheHttpClient5Transport implements OpenSearchStreamingTransport 
      * where possible so async and sync code don't have to check different exceptions.
      */
     private static Exception extractAndWrapCause(Exception exception) {
+        if (exception instanceof InterruptedException) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("thread waiting for the response was interrupted", exception);
+        }
         if (exception instanceof ExecutionException) {
             ExecutionException executionException = (ExecutionException) exception;
             Throwable t = executionException.getCause() == null ? executionException : executionException.getCause();

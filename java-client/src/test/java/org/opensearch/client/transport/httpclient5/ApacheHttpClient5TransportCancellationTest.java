@@ -18,6 +18,7 @@ import java.net.ConnectException;
 import java.net.SocketTimeoutException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -160,6 +161,10 @@ public class ApacheHttpClient5TransportCancellationTest {
     }
 
     private static ApacheHttpClient5Transport newTransport(CloseableHttpAsyncClient httpClient) {
+        return newTransport(httpClient, NodeSelector.ANY);
+    }
+
+    private static ApacheHttpClient5Transport newTransport(CloseableHttpAsyncClient httpClient, NodeSelector nodeSelector) {
         return new ApacheHttpClient5Transport(
             httpClient,
             new Header[0],
@@ -168,7 +173,7 @@ public class ApacheHttpClient5TransportCancellationTest {
             null,
             null,
             null,
-            NodeSelector.ANY,
+            nodeSelector,
             false,
             false,
             false
@@ -398,6 +403,25 @@ public class ApacheHttpClient5TransportCancellationTest {
             ExecutionException thrown = assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
             assertTrue(thrown.getCause() instanceof NoSuchMethodError);
             assertEquals(1, client.attempts.get());
+        }
+    }
+
+    @Test
+    public void testNodeSelectorRejectingAllNodesFailsReturnedFuture() throws Exception {
+        HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        NodeSelector rejectAll = nodes -> {
+            for (Iterator<Node> it = nodes.iterator(); it.hasNext();) {
+                it.next();
+                it.remove();
+            }
+        };
+        try (ApacheHttpClient5Transport transport = newTransport(client, rejectAll)) {
+            CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
+
+            ExecutionException thrown = assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
+            assertTrue(thrown.getCause() instanceof IOException);
+            assertThrows(IOException.class, () -> transport.performRequest(new Object(), TEST_ENDPOINT, null));
+            assertEquals(0, client.attempts.get());
         }
     }
 }
