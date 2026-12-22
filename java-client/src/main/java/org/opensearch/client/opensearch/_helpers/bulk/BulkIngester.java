@@ -374,17 +374,19 @@ public class BulkIngester<Context> implements AutoCloseable {
     /**
      * Signals a completed request to the sizing policies. Must be called under the lock.
      * <p>
-     * A policy may have changed its limit. If it is lower than what is already buffered, the buffer is flushed from
-     * another thread: this runs on the transport's response thread, which must not send requests.
+     * A policy may have lowered its limit below what is already buffered. No producer reached that limit, so the
+     * buffer is flushed from the scheduler: this runs on the transport's response thread, which must not send requests.
+     * A buffer that was already full before is not flushed here: the producer that filled it has flushed it.
      */
     private void afterBulkSizing(RequestExecution<Context> exec, @Nullable BulkResponse resp, @Nullable Throwable thr) {
+        boolean wasFull = !canAddOperation();
         try {
             maxOperationsPolicy.afterBulk(exec.operationsCount, exec.maxOperationsLimit, resp, thr);
             maxSizePolicy.afterBulk(exec.sizeInBytes, exec.maxSizeLimit, resp, thr);
         } catch (RuntimeException e) {
             logger.error("Error in sizing policy", e);
         }
-        if (!operations.isEmpty() && !canAddOperation()) {
+        if (!wasFull && !canAddOperation() && !operations.isEmpty()) {
             flushAsync();
         }
         // A limit may have grown: wake up a producer waiting for room
@@ -392,7 +394,7 @@ public class BulkIngester<Context> implements AutoCloseable {
     }
 
     private void flushAsync() {
-        // The scheduler exists: limits only change with a non-static sizing policy, which creates it
+        // The scheduler exists: only a non-static sizing policy can make the buffer full here, and it creates one
         try {
             scheduler.execute(this::failsafeFlush);
         } catch (RejectedExecutionException e) {
