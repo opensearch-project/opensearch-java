@@ -43,6 +43,7 @@ import jakarta.json.stream.JsonParser;
 import jakarta.json.stream.JsonParser.Event;
 import jakarta.json.stream.JsonParsingException;
 import java.io.StringReader;
+import java.io.StringWriter;
 import java.util.AbstractMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -157,6 +158,39 @@ public class JsonpUtils {
         } else {
             mapper.serialize(value, generator);
         }
+    }
+
+    /**
+     * Serializes the data of a custom variant of a union discriminated by a type property. The property is added
+     * if the data is an object that doesn't have it, as the server needs it to find out the variant.
+     */
+    public static void serializeCustomVariant(
+        String typeProperty,
+        String type,
+        JsonData data,
+        JsonGenerator generator,
+        JsonpMapper mapper
+    ) {
+        // Not data.toJson(mapper): it would prefer this mapper over the one the data was created with
+        StringWriter buffer = new StringWriter();
+        try (JsonGenerator bufferGenerator = mapper.jsonProvider().createGenerator(buffer)) {
+            data.serialize(bufferGenerator, mapper);
+        }
+        JsonValue value;
+        try (JsonParser parser = mapper.jsonProvider().createParser(new StringReader(buffer.toString()))) {
+            parser.next();
+            value = parser.getValue();
+        }
+
+        if (value.getValueType() != JsonValue.ValueType.OBJECT || value.asJsonObject().containsKey(typeProperty)) {
+            data.serialize(generator, mapper);
+            return;
+        }
+
+        generator.writeStartObject();
+        generator.write(typeProperty, type);
+        value.asJsonObject().forEach(generator::write);
+        generator.writeEnd();
     }
 
     /**

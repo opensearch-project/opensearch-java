@@ -26,6 +26,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Generate the ML Commons `predict` and `predict_model` operations ([#2319](https://github.com/opensearch-project/opensearch-java/pull/2319))
 - Extend MimeType with `image/x-icon` ([#2342](https://github.com/opensearch-project/opensearch-java/issues/2342))⁠
 - Add the `{dynamic_type}` variant (`DynamicProperty`) to `Property`, so dynamic templates can use the `{dynamic_type}` template variable ([#585](https://github.com/opensearch-project/opensearch-java/issues/585))
+- Add `_Custom` variant kind to non-exhaustive tagged unions (e.g. `Aggregate`, `Query`, `Property`, `Processor`) to gracefully handle plugin-provided types without deserialization failures ([#2083](https://github.com/opensearch-project/opensearch-java/pull/2083))
 
 ### Dependencies
 - Bump Jackson to 2.23.0 / 3.3.0 ([#2292](https://github.com/opensearch-project/opensearch-java/pull/2292))
