@@ -37,13 +37,11 @@
 package org.opensearch.client.opensearch._types.query_dsl;
 
 import jakarta.json.stream.JsonGenerator;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import org.opensearch.client.json.JsonData;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
@@ -72,8 +70,8 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
     @Nullable
     private final Float maxDistance;
 
-    @Nonnull
-    private final Map<String, JsonData> methodParameters;
+    @Nullable
+    private final KnnMethodParameters methodParameters;
 
     @Nullable
     private final Float minScore;
@@ -95,7 +93,7 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
         this.filter = builder.filter;
         this.k = builder.k;
         this.maxDistance = builder.maxDistance;
-        this.methodParameters = ApiTypeHelper.unmodifiable(builder.methodParameters);
+        this.methodParameters = builder.methodParameters;
         this.minScore = builder.minScore;
         this.modelId = builder.modelId;
         this.queryImage = builder.queryImage;
@@ -149,8 +147,8 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
     /**
      * API name: {@code method_parameters}
      */
-    @Nonnull
-    public final Map<String, JsonData> methodParameters() {
+    @Nullable
+    public final KnnMethodParameters methodParameters() {
         return this.methodParameters;
     }
 
@@ -204,14 +202,9 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
             generator.write(this.maxDistance);
         }
 
-        if (ApiTypeHelper.isDefined(this.methodParameters)) {
+        if (this.methodParameters != null) {
             generator.writeKey("method_parameters");
-            generator.writeStartObject();
-            for (Map.Entry<String, JsonData> item0 : this.methodParameters.entrySet()) {
-                generator.writeKey(item0.getKey());
-                item0.getValue().serialize(generator, mapper);
-            }
-            generator.writeEnd();
+            this.methodParameters.serialize(generator, mapper);
         }
 
         if (this.minScore != null) {
@@ -261,7 +254,7 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
         @Nullable
         private Float maxDistance;
         @Nullable
-        private Map<String, JsonData> methodParameters;
+        private KnnMethodParameters methodParameters;
         @Nullable
         private Float minScore;
         @Nullable
@@ -279,7 +272,7 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
             this.filter = o.filter;
             this.k = o.k;
             this.maxDistance = o.maxDistance;
-            this.methodParameters = _mapCopy(o.methodParameters);
+            this.methodParameters = o.methodParameters;
             this.minScore = o.minScore;
             this.modelId = o.modelId;
             this.queryImage = o.queryImage;
@@ -292,7 +285,7 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
             this.filter = o.filter;
             this.k = o.k;
             this.maxDistance = o.maxDistance;
-            this.methodParameters = _mapCopy(o.methodParameters);
+            this.methodParameters = o.methodParameters;
             this.minScore = o.minScore;
             this.modelId = o.modelId;
             this.queryImage = o.queryImage;
@@ -357,28 +350,19 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
 
         /**
          * API name: {@code method_parameters}
-         *
-         * <p>
-         * Adds all elements of <code>map</code> to <code>methodParameters</code>.
-         * </p>
          */
         @Nonnull
-        public final Builder methodParameters(Map<String, JsonData> map) {
-            this.methodParameters = _mapPutAll(this.methodParameters, map);
+        public final Builder methodParameters(@Nullable KnnMethodParameters value) {
+            this.methodParameters = value;
             return this;
         }
 
         /**
          * API name: {@code method_parameters}
-         *
-         * <p>
-         * Adds an entry to <code>methodParameters</code>.
-         * </p>
          */
         @Nonnull
-        public final Builder methodParameters(String key, JsonData value) {
-            this.methodParameters = _mapPut(this.methodParameters, key, value);
-            return this;
+        public final Builder methodParameters(Function<KnnMethodParameters.Builder, ObjectBuilder<KnnMethodParameters>> fn) {
+            return methodParameters(fn.apply(new KnnMethodParameters.Builder()).build());
         }
 
         /**
@@ -446,7 +430,7 @@ public class NeuralQuery extends QueryBase implements QueryVariant, ToCopyableBu
         op.add(Builder::filter, Query._DESERIALIZER, "filter");
         op.add(Builder::k, JsonpDeserializer.integerDeserializer(), "k");
         op.add(Builder::maxDistance, JsonpDeserializer.floatDeserializer(), "max_distance");
-        op.add(Builder::methodParameters, JsonpDeserializer.stringMapDeserializer(JsonData._DESERIALIZER), "method_parameters");
+        op.add(Builder::methodParameters, KnnMethodParameters._DESERIALIZER, "method_parameters");
         op.add(Builder::minScore, JsonpDeserializer.floatDeserializer(), "min_score");
         op.add(Builder::modelId, JsonpDeserializer.stringDeserializer(), "model_id");
         op.add(Builder::queryImage, JsonpDeserializer.stringDeserializer(), "query_image");

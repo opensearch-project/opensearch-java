@@ -1786,6 +1786,62 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/cluster.put_decommission_awareness___200'
+  /_cluster/deployment:
+    get:
+      operationId: cluster.get_deployment.0
+      x-operation-group: cluster.get_deployment
+      tags:
+        - Cluster
+      x-version-added: '3.9'
+      description: Returns current cluster deployments, optionally filtered by deployment ID. A missing or finished deployment ID returns an empty deployments object.
+      responses:
+        '200':
+          $ref: '#/components/responses/cluster.get_deployment___200'
+      parameters:
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+  /_cluster/deployment/{deployment_id}:
+    get:
+      operationId: cluster.get_deployment.1
+      x-operation-group: cluster.get_deployment
+      tags:
+        - Cluster
+      x-version-added: '3.9'
+      description: Returns current cluster deployments, optionally filtered by deployment ID. A missing or finished deployment ID returns an empty deployments object.
+      parameters:
+        - $ref: '#/components/parameters/cluster.get_deployment___path.deployment_id'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      responses:
+        '200':
+          $ref: '#/components/responses/cluster.get_deployment___200'
+  /_cluster/deployment/{deployment_id}/{action}:
+    post:
+      operationId: cluster.transition_deployment.0
+      x-operation-group: cluster.transition_deployment
+      tags:
+        - Cluster
+      x-version-added: '3.9'
+      description: Drains nodes matching the supplied attributes or finishes a deployment. Finishing a missing deployment succeeds.
+      parameters:
+        - $ref: '#/components/parameters/cluster.transition_deployment___path.action'
+        - $ref: '#/components/parameters/cluster.transition_deployment___path.deployment_id'
+        - $ref: '#/components/parameters/_global___query.pretty'
+        - $ref: '#/components/parameters/_global___query.human'
+        - $ref: '#/components/parameters/_global___query.error_trace'
+        - $ref: '#/components/parameters/_global___query.source'
+        - $ref: '#/components/parameters/_global___query.filter_path'
+      requestBody:
+        $ref: '#/components/requestBodies/cluster.transition_deployment'
+      responses:
+        '200':
+          $ref: '#/components/responses/cluster.transition_deployment___200'
   /_cluster/health:
     get:
       operationId: cluster.health.0
@@ -2446,6 +2502,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/cluster.exists_component_template___200'
+        '404':
+          $ref: '#/components/responses/cluster.exists_component_template___404'
     post:
       operationId: cluster.put_component_template.0
       x-operation-group: cluster.put_component_template
@@ -3150,6 +3208,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/indices.exists_index_template___200'
+        '404':
+          $ref: '#/components/responses/indices.exists_index_template___404'
     post:
       operationId: indices.put_index_template.0
       x-operation-group: indices.put_index_template
@@ -14654,6 +14714,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/indices.exists_template___200'
+        '404':
+          $ref: '#/components/responses/indices.exists_template___404'
     post:
       operationId: indices.put_template.0
       x-operation-group: indices.put_template
@@ -23678,6 +23740,14 @@ components:
         type: string
         description: The name of the awareness attribute.
       required: true
+    cluster.get_deployment___path.deployment_id:
+      name: deployment_id
+      in: path
+      required: true
+      description: The deployment ID.
+      schema:
+        type: string
+      style: simple
     cluster.get_settings___query.cluster_manager_timeout:
       name: cluster_manager_timeout
       description: The amount of time to wait for a response from the cluster manager node. For more information about supported time units, see [Common parameters](https://docs.opensearch.org/latest/api-reference/common-parameters/#time-units).
@@ -24176,6 +24246,22 @@ components:
       schema:
         $ref: '#/components/schemas/_common___Duration'
       style: form
+    cluster.transition_deployment___path.action:
+      name: action
+      in: path
+      required: true
+      description: The deployment action.
+      schema:
+        $ref: '#/components/schemas/cluster.deployment___DeploymentAction'
+      style: simple
+    cluster.transition_deployment___path.deployment_id:
+      name: deployment_id
+      in: path
+      required: true
+      description: The deployment ID. For `drain`, it must not start with an underscore or contain whitespace.
+      schema:
+        type: string
+      style: simple
     count___path.index:
       in: path
       name: index
@@ -35660,6 +35746,13 @@ components:
                 items:
                   $ref: '#/components/schemas/cluster.reroute___Command'
             description: The definition of `commands` to perform (`move`, `cancel`, `allocate`)
+    cluster.transition_deployment:
+      description: Required for `drain`. Omit the body for `finish`.
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/cluster.deployment___TransitionDeploymentRequest'
     count:
       content:
         application/json:
@@ -39010,6 +39103,10 @@ components:
       content:
         application/json: {}
       description: ''
+    cluster.exists_component_template___404:
+      content:
+        application/json: {}
+      description: ''
     cluster.get_component_template___200:
       content:
         application/json:
@@ -39030,6 +39127,12 @@ components:
             type: object
             additionalProperties:
               $ref: '#/components/schemas/cluster.decommission_awareness___DecommissionStatus'
+      description: ''
+    cluster.get_deployment___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/cluster.deployment___GetDeploymentResponse'
       description: ''
     cluster.get_settings___200:
       content:
@@ -39182,6 +39285,12 @@ components:
                   - cluster_uuid
                   - status
                   - timestamp
+      description: ''
+    cluster.transition_deployment___200:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/_common___AcknowledgedResponseBase'
       description: ''
     count___200:
       content:
@@ -39997,7 +40106,15 @@ components:
       content:
         application/json: {}
       description: ''
+    indices.exists_index_template___404:
+      content:
+        application/json: {}
+      description: ''
     indices.exists_template___200:
+      content:
+        application/json: {}
+      description: ''
+    indices.exists_template___404:
       content:
         application/json: {}
       description: ''
@@ -40738,7 +40855,18 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/_common___ShardsOperationResponseBase'
+            allOf:
+              - $ref: '#/components/schemas/_common___ShardsOperationResponseBase'
+              - type: object
+                properties:
+                  indices:
+                    description: |-
+                      Per-index warmup details, keyed by index name. Present when at least one
+                      targeted index produced a shard result.
+                    type: object
+                    x-version-added: 3.11.0
+                    additionalProperties:
+                      $ref: '#/components/schemas/knn._common___KnnWarmupIndexStats'
       description: ''
     list.help___200:
       content:
@@ -48319,14 +48447,20 @@ components:
         geotile_grid:
           $ref: '#/components/schemas/_common.aggregations___CompositeGeoTileGridAggregationSource'
     _common.aggregations___CompositeBucket:
-      allOf:
-        - $ref: '#/components/schemas/_common.aggregations___MultiBucketBase'
-        - type: object
-          properties:
-            key:
-              $ref: '#/components/schemas/_common.aggregations___CompositeAggregateKey'
-          required:
-            - key
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/_common.aggregations___CompositeAggregateKey'
+        doc_count:
+          type: integer
+          format: int64
+      additionalProperties:
+        title: aggregations
+        description: Nested aggregations.
+        $ref: '#/components/schemas/_common.aggregations___Aggregate'
+      required:
+        - doc_count
+        - key
     _common.aggregations___CompositeDateHistogramAggregationSource:
       allOf:
         - $ref: '#/components/schemas/_common.aggregations___CompositeValuesSource'
@@ -48338,6 +48472,18 @@ components:
               $ref: '#/components/schemas/_common___DurationLarge'
             fixed_interval:
               $ref: '#/components/schemas/_common___DurationLarge'
+            interval:
+              description: |-
+                Deprecated. Parsed as a calendar interval if possible, otherwise as a fixed interval.
+                A number is interpreted as a fixed interval in milliseconds.
+              oneOf:
+                - $ref: '#/components/schemas/_common___DurationLarge'
+                - type: integer
+                  format: int64
+              deprecated: true
+              x-version-deprecated: '1.0'
+              x-deprecation-message: Use `calendar_interval` or `fixed_interval` instead.
+              x-union-kind: scalar
             offset:
               $ref: '#/components/schemas/_common___Duration'
             time_zone:
@@ -52565,6 +52711,10 @@ components:
               $ref: '#/components/schemas/_common.analysis___SynonymFormat'
             lenient:
               type: boolean
+            synonym_analyzer:
+              type: string
+              x-version-added: '2.19'
+              description: The name of the analyzer used to parse the synonym rules instead of the filter's own analysis chain. Built-in and plugin-provided analyzers are supported; analyzers defined in the index settings are supported starting with OpenSearch 3.6. An unresolved name falls back to the filter's analysis chain.
             synonyms:
               type: array
               items:
@@ -52592,6 +52742,10 @@ components:
               $ref: '#/components/schemas/_common.analysis___SynonymFormat'
             lenient:
               type: boolean
+            synonym_analyzer:
+              type: string
+              x-version-added: '2.19'
+              description: The name of the analyzer used to parse the synonym rules instead of the filter's own analysis chain. Built-in and plugin-provided analyzers are supported; analyzers defined in the index settings are supported starting with OpenSearch 3.6. An unresolved name falls back to the filter's analysis chain.
             synonyms:
               type: array
               items:
@@ -54867,6 +55021,47 @@ components:
           required:
             - parent_type
             - query
+    _common.query_dsl___HybridFusion:
+      description: |-
+        Runs the hybrid query in fusion mode, in which the sub-query scores are normalized and combined
+        on the coordinating node. Specified either as the string `pipeline`, to read the configuration
+        from a search pipeline, or as an inline configuration.
+      oneOf:
+        - title: source
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionSource'
+        - title: config
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionConfig'
+      x-union-kind: titled
+    _common.query_dsl___HybridFusionCombination:
+      description: |-
+        The score combination configuration, in the form used by either the normalization processor
+        or the score ranker processor.
+      oneOf:
+        - title: score
+          $ref: '#/components/schemas/search_pipeline._common___ScoreCombination'
+        - title: rank
+          $ref: '#/components/schemas/search_pipeline._common___ScoreRankerCombination'
+      x-union-kind: titled
+    _common.query_dsl___HybridFusionConfig:
+      type: object
+      properties:
+        normalization:
+          $ref: '#/components/schemas/search_pipeline._common___ScoreNormalization'
+        combination:
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionCombination'
+        window_size:
+          description: The number of results that each sub-query contributes to fusion.
+          type: integer
+          format: int32
+          minimum: 1
+        source:
+          description: Set to `pipeline` to read the normalization and combination from the search pipeline. Can't be combined with inline `normalization` or `combination`.
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionSource'
+    _common.query_dsl___HybridFusionSource:
+      description: Where the normalization and combination configuration is read from.
+      type: string
+      enum:
+        - pipeline
     _common.query_dsl___HybridQuery:
       allOf:
         - $ref: '#/components/schemas/_common.query_dsl___QueryBase'
@@ -54882,6 +55077,24 @@ components:
             filter:
               $ref: '#/components/schemas/_common.query_dsl___QueryContainer'
               x-version-added: '3.0'
+            weights:
+              description: |-
+                The weights applied to the sub-queries when their scores are combined,
+                one for each sub-query, in the same order as `queries`.
+                Can't be combined with `fusion.combination.parameters.weights`.
+                An explicit `null` is treated as if the field were omitted.
+              oneOf:
+                - type: array
+                  items:
+                    type: number
+                    format: float
+                  minItems: 1
+                - type: 'null'
+              x-version-added: '3.10'
+              x-union-kind: scalar
+            fusion:
+              $ref: '#/components/schemas/_common.query_dsl___HybridFusion'
+              x-version-added: '3.10'
     _common.query_dsl___IdsQuery:
       allOf:
         - $ref: '#/components/schemas/_common.query_dsl___QueryBase'
@@ -55061,6 +55274,33 @@ components:
           $ref: '#/components/schemas/_common___Field'
       required:
         - pattern
+    _common.query_dsl___KnnMethodParameters:
+      description: |-
+        Additional parameters for fine-tuning vector search.
+        `ef_search` sets the number of vectors to examine with HNSW.
+        `nprobes` sets the number of buckets to examine with IVF.
+        Starting with k-NN 3.9, engines may accept additional engine-specific parameters, so other keys are allowed.
+      type: object
+      x-version-added: '2.16'
+      additionalProperties: true
+      minProperties: 1
+      properties:
+        ef_search:
+          description: |-
+            The number of candidate vectors to examine during HNSW search.
+            Higher `ef_search` values improve recall at the cost of increased search latency.
+          type: integer
+          format: int32
+          minimum: 1
+          x-version-added: '2.16'
+        nprobes:
+          description: |-
+            The number of buckets to examine during Faiss IVF search.
+            Higher `nprobes` values improve recall at the cost of increased search latency.
+          type: integer
+          format: int32
+          minimum: 1
+          x-version-added: '2.16'
     _common.query_dsl___KnnQuery:
       allOf:
         - $ref: '#/components/schemas/_common.query_dsl___QueryBase'
@@ -55086,15 +55326,16 @@ components:
               description: The filter for the k-NN search query.
               $ref: '#/components/schemas/_common.query_dsl___QueryContainer'
             method_parameters:
-              type: object
-              x-version-added: '2.16'
-              additionalProperties: true
+              $ref: '#/components/schemas/_common.query_dsl___KnnMethodParameters'
             rescore:
               $ref: '#/components/schemas/_common.query_dsl___KnnQueryRescore'
               x-version-added: '2.17'
             expand_nested_docs:
               type: boolean
               x-version-added: '2.19'
+            ignore_unmapped:
+              $ref: '#/components/schemas/_common.query_dsl___IgnoreUnmapped'
+              x-version-added: '2.11'
           required:
             - vector
     _common.query_dsl___KnnQueryRescore:
@@ -55479,9 +55720,7 @@ components:
               type: number
               format: float
             method_parameters:
-              type: object
-              x-version-added: '2.16'
-              additionalProperties: true
+              $ref: '#/components/schemas/_common.query_dsl___KnnMethodParameters'
             max_distance:
               type: number
               format: float
@@ -62241,6 +62480,56 @@ components:
           const: FAILED
           description: Decommission request failed.
       x-union-kind: scalar
+    cluster.deployment___Deployment:
+      type: object
+      properties:
+        state:
+          description: The current state of the deployment.
+          $ref: '#/components/schemas/cluster.deployment___DeploymentState'
+        attributes:
+          description: The node attributes that select the nodes in this deployment.
+          $ref: '#/components/schemas/cluster.deployment___DeploymentAttributes'
+      required:
+        - attributes
+        - state
+    cluster.deployment___DeploymentAction:
+      description: The action to take on the deployment.
+      type: string
+      enum:
+        - drain
+        - finish
+    cluster.deployment___DeploymentAttributes:
+      description: The node attribute names and values used to select nodes in a deployment.
+      type: object
+      minProperties: 1
+      additionalProperties:
+        type: string
+        pattern: ^[^*]+$
+    cluster.deployment___DeploymentState:
+      description: The deployment state. Finished deployments are removed, so only `DRAIN` is returned.
+      type: string
+      enum:
+        - DRAIN
+        - FINISH
+    cluster.deployment___GetDeploymentResponse:
+      description: The current cluster deployments returned by the get deployment API.
+      type: object
+      properties:
+        deployments:
+          description: Current deployments keyed by deployment ID.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/cluster.deployment___Deployment'
+      required:
+        - deployments
+    cluster.deployment___TransitionDeploymentRequest:
+      type: object
+      properties:
+        attributes:
+          description: |-
+            Required for `drain`. Specifies the node attributes used to select nodes to drain.
+            The keys must match those used by any current deployments, and each key-value pair must be unique across deployments.
+          $ref: '#/components/schemas/cluster.deployment___DeploymentAttributes'
     cluster.health___AwarenessAttributeStats:
       type: object
       x-version-added: '2.5'
@@ -68041,6 +68330,9 @@ components:
           $ref: '#/components/schemas/ingest._common___UppercaseProcessor'
         urldecode:
           $ref: '#/components/schemas/ingest._common___UrlDecodeProcessor'
+        uri_parts:
+          $ref: '#/components/schemas/ingest._common___UriPartsProcessor'
+          x-version-added: '3.11'
         bytes:
           $ref: '#/components/schemas/ingest._common___BytesProcessor'
         dissect:
@@ -68051,6 +68343,9 @@ components:
           $ref: '#/components/schemas/ingest._common___PipelineProcessor'
         drop:
           $ref: '#/components/schemas/ingest._common___DropProcessor'
+        terminate:
+          $ref: '#/components/schemas/ingest._common___TerminateProcessor'
+          x-version-added: '3.11'
         circle:
           $ref: '#/components/schemas/ingest._common___CircleProcessor'
         text_embedding:
@@ -68167,6 +68462,10 @@ components:
             batch_size:
               type: integer
               format: int32
+            skip_existing:
+              description: Whether to skip generating sparse vectors when the target field already exists and the source text has not changed. Default is false.
+              type: boolean
+              x-version-added: '3.0'
           required:
             - field_map
             - model_id
@@ -68191,6 +68490,15 @@ components:
           required:
             - field
             - separator
+    ingest._common___TerminateProcessor:
+      description: |-
+        Ends the pipeline that it runs in: the processors that follow it in that pipeline are skipped, and the document is indexed as if the pipeline had finished.
+        Unlike `drop`, the document is not discarded, and unlike `fail`, this is not an error.
+        A pipeline that called this one with the `pipeline` processor carries on, and the `final_pipeline` of the index still runs.
+        Inside a `foreach` processor, the loop still finishes all its iterations before the pipeline ends.
+      allOf:
+        - $ref: '#/components/schemas/ingest._common___ProcessorBase'
+        - type: object
     ingest._common___TextChunkingProcessor:
       allOf:
         - $ref: '#/components/schemas/ingest._common___ProcessorBase'
@@ -68225,6 +68533,10 @@ components:
             batch_size:
               type: integer
               format: int32
+            skip_existing:
+              description: Whether to skip generating an embedding when the target field already exists and the source text has not changed. Default is false.
+              type: boolean
+              x-version-added: '3.0'
           required:
             - field_map
             - model_id
@@ -68240,6 +68552,10 @@ components:
               type: object
               additionalProperties:
                 type: string
+            skip_existing:
+              description: Whether to skip generating an embedding when the target field already exists and the mapped text and image fields have not changed. Default is false.
+              type: boolean
+              x-version-added: '3.0'
           required:
             - field_map
             - model_id
@@ -68269,6 +68585,37 @@ components:
               type: boolean
             target_field:
               $ref: '#/components/schemas/_common___Field'
+          required:
+            - field
+    ingest._common___UriPartsProcessor:
+      description: |-
+        Parses a URI and writes its parts to `target_field`: `original`, `scheme`, `domain`, `port`, `path`, `extension`, `query`, `fragment`, `user_info`, `username` and `password`.
+        A part that is absent or empty is omitted. `port` is an integer, every other part is a string, and for an IPv6 host `domain` keeps its brackets. `path`, `query`, `fragment`, `user_info`, `username` and `password` are not percent-decoded.
+      allOf:
+        - $ref: '#/components/schemas/ingest._common___ProcessorBase'
+        - type: object
+          properties:
+            field:
+              description: The field that contains the URI. The processor fails if the field is missing or `null` (unless `ignore_missing` is `true`), or if the value is not a string, is empty, is not a valid URI, is an opaque URI such as `mailto:`, or has a port above 65535.
+              $ref: '#/components/schemas/_common___Field'
+            ignore_missing:
+              description: If `true` and `field` does not exist or is `null`, the processor quietly exits without modifying the document.
+              type: boolean
+              default: false
+            keep_original:
+              description: If `true`, the processor copies the URI as it was given to `<target_field>.original`.
+              type: boolean
+              default: true
+            remove_if_successful:
+              description: |-
+                If `true`, the processor removes `field` after it parses the URI.
+                The pipeline cannot be created if `field` is the same as `target_field` or is nested in it.
+              type: boolean
+              default: false
+            target_field:
+              description: The field that receives the parts of the URI. The processor replaces an existing value of this field.
+              $ref: '#/components/schemas/_common___Field'
+              default: url
           required:
             - field
     ingest._common___UrlDecodeProcessor:
@@ -69708,6 +70055,58 @@ components:
         - training_memory_usage
         - training_memory_usage_percentage
         - training_requests
+    knn._common___KnnWarmupIndexStats:
+      description: |-
+        Warmup result for one index. `skip_reasons` is returned only when at least one of the
+        index's shards was skipped. `skipped_fields` lists the k-NN fields that were not loaded,
+        including on a mixed-engine index whose warmup itself ran.
+      type: object
+      properties:
+        _shards:
+          description: Shard counts for this index. `skipped` is a subset of `successful`.
+          $ref: '#/components/schemas/knn._common___KnnWarmupShardCounts'
+        skip_reasons:
+          description: Distinct reasons this index's shards were skipped.
+          type: array
+          x-version-added: 3.11.0
+          items:
+            $ref: '#/components/schemas/knn._common___KnnWarmupSkipReason'
+        skipped_fields:
+          description: |-
+            Names of the k-NN fields that were not loaded. An engine that does not create custom
+            segment files, currently Lucene, has nothing to load off-heap.
+          type: array
+          x-version-added: 3.11.0
+          items:
+            type: string
+    knn._common___KnnWarmupShardCounts:
+      description: Shard counts for one index's warmup. `skipped` is a subset of `successful`.
+      type: object
+      properties:
+        total:
+          $ref: '#/components/schemas/_common___uint'
+        successful:
+          $ref: '#/components/schemas/_common___uint'
+        skipped:
+          $ref: '#/components/schemas/_common___uint'
+        failed:
+          $ref: '#/components/schemas/_common___uint'
+      required:
+        - failed
+        - skipped
+        - successful
+        - total
+    knn._common___KnnWarmupSkipReason:
+      description: |-
+        Why a shard's warmup was skipped.
+        - `warm_tier_index`: the shard belongs to a warm-tier index. Loading graphs into native memory is skipped because the data is fetched on demand from remote storage.
+        - `no_off_heap_warmup`: no k-NN field uses an engine that creates custom segment files, so there is nothing to load off-heap. Currently this means every field uses the Lucene engine.
+        - `unknown`: the reason was not recognized, for example a reason written by a newer node during a rolling upgrade.
+      type: string
+      enum:
+        - no_off_heap_warmup
+        - unknown
+        - warm_tier_index
     knn._common___ModelResponse:
       type: object
       properties:
@@ -77355,12 +77754,24 @@ components:
       properties:
         technique:
           $ref: '#/components/schemas/search_pipeline._common___ScoreNormalizationTechnique'
+        parameters:
+          $ref: '#/components/schemas/search_pipeline._common___ScoreNormalizationParameters'
+          x-version-added: '3.0'
+    search_pipeline._common___ScoreNormalizationParameters:
+      type: object
+      properties:
+        rank_constant:
+          description: The constant added to each document's rank when the normalization technique is `rrf`.
+          type: integer
+          format: int32
+          minimum: 1
     search_pipeline._common___ScoreNormalizationTechnique:
       type: string
-      description: The score normalization technique. `z_score` is available since OpenSearch 3.0 and can only be combined with the `arithmetic_mean` combination technique.
+      description: The score normalization technique. `rrf` is available since OpenSearch 2.19. `z_score` is available since OpenSearch 3.0 and can only be combined with the `arithmetic_mean` combination technique.
       enum:
         - l2
         - min_max
+        - rrf
         - z_score
     search_pipeline._common___ScoreRankerCombination:
       type: object
@@ -77371,6 +77782,10 @@ components:
           type: integer
           format: int32
           minimum: 1
+        parameters:
+          description: Combination parameters. `weights` holds one weight per sub-query of the hybrid query.
+          $ref: '#/components/schemas/search_pipeline._common___ScoreCombinationParameters'
+          x-version-added: '3.1'
       required:
         - technique
     search_pipeline._common___ScoreRankerCombinationTechnique:
