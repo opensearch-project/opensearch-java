@@ -37,6 +37,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
 - Fix org.opensearch.client.json.jackson3 not visible to Kotlin compiler (multi-release JAR) ([#2297](https://github.com/opensearch-project/opensearch-java/issues/2297))
 - Read specifications of up to 5 Mi code points in the code generator; the YAML parser's default limit is 3 Mi code points and the bundled specification is just under it ([#2364](https://github.com/opensearch-project/opensearch-java/pull/2364))
+- Stop `ApacheHttpClient5Transport` from retrying a request on other nodes after the caller cancels it or interrupts `performRequest`: cancelling now aborts the in-flight request, and `performRequest` restores the thread's interrupt flag ([#2378](https://github.com/opensearch-project/opensearch-java/pull/2378))
 
 ### Security
 
