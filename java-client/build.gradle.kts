@@ -209,12 +209,12 @@ dependencies {
     }
     testImplementation("org.opensearch.client", "opensearch-rest-client", opensearchVersion)
 
-    api("org.apache.httpcomponents.client5:httpclient5:5.6.6") {
+    api("org.apache.httpcomponents.client5:httpclient5:5.7") {
       exclude(group = "org.apache.httpcomponents.core5")
     }
-    api("org.apache.httpcomponents.core5:httpcore5:5.4.4")
-    api("org.apache.httpcomponents.core5:httpcore5-h2:5.4.4")
-    api("org.apache.httpcomponents.core5:httpcore5-reactive:5.4.4")
+    api("org.apache.httpcomponents.core5:httpcore5:5.5.1")
+    api("org.apache.httpcomponents.core5:httpcore5-h2:5.5.1")
+    api("org.apache.httpcomponents.core5:httpcore5-reactive:5.5.1")
 
     // Used by the streaming support of ApacheHttpClient5Transport
     // MIT-0
