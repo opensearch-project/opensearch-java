@@ -72,7 +72,8 @@ public class StringsTests {
         "dot.separated, dot_separated",
         "colon:separated, colon_separated",
         "oneword, oneword",
-        "Spaced out, spaced_out" })
+        "Spaced out, spaced_out",
+        "{dynamic_type}, dynamic_type" })
     public void toSnakeCase_shouldReturnSnakeCaseOfInput(String input, String expected) {
         var output = Strings.toSnakeCase(input);
         assertEquals(expected, output);
@@ -89,7 +90,8 @@ public class StringsTests {
         "dot.separated, dotSeparated",
         "colon:separated, colonSeparated",
         "oneword, oneword",
-        "Spaced out, spacedOut" })
+        "Spaced out, spacedOut",
+        "{dynamic_type}, dynamicType" })
     public void toCamelCase_shouldReturnCamelCaseOfInput(String input, String expected) {
         var output = Strings.toCamelCase(input);
         assertEquals(expected, output);
@@ -106,7 +108,8 @@ public class StringsTests {
         "dot.separated, DotSeparated",
         "colon:separated, ColonSeparated",
         "oneword, Oneword",
-        "Spaced out, SpacedOut" })
+        "Spaced out, SpacedOut",
+        "{dynamic_type}, DynamicType" })
     public void toPascalCase_shouldReturnPascalCaseOfInput(String input, String expected) {
         var output = Strings.toPascalCase(input);
         assertEquals(expected, output);
