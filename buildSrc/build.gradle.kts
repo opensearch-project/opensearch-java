@@ -43,7 +43,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.ajoberstar.grgit:grgit-gradle:5.3.3")
+    implementation("org.ajoberstar.grgit:grgit-gradle:5.3.4")
     implementation("com.diffplug.spotless", "spotless-plugin-gradle", "8.8.0")
 }
 
