@@ -25,7 +25,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -355,15 +358,25 @@ public class ApacheHttpClient5TransportCancellationTest {
     @Test
     public void testOrTimeoutOnReturnedFutureAbortsInFlight() throws Exception {
         HangingHttpAsyncClient client = new HangingHttpAsyncClient();
+        final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
         try (ApacheHttpClient5Transport transport = newTransport(client)) {
             CompletableFuture<Void> result = transport.performRequestAsync(new Object(), TEST_ENDPOINT, null);
 
-            result.orTimeout(10, TimeUnit.MILLISECONDS);
+            final ScheduledFuture<?> timer = scheduler.schedule(
+                () -> result.completeExceptionally(new TimeoutException()),
+                10,
+                TimeUnit.MILLISECONDS
+            );
 
             ExecutionException thrown = assertThrows(ExecutionException.class, () -> result.get(5, TimeUnit.SECONDS));
             assertTrue(thrown.getCause() instanceof TimeoutException);
             assertThrows(CancellationException.class, () -> client.inFlight.get(5, TimeUnit.SECONDS));
             assertCancelledWithoutHopping(client);
+        } finally {
+            scheduler.shutdown();
+            if (scheduler.awaitTermination(5, TimeUnit.SECONDS) == false) {
+                scheduler.shutdownNow();
+            }
         }
     }
 
