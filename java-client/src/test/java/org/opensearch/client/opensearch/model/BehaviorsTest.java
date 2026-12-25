@@ -154,7 +154,7 @@ public class BehaviorsTest extends ModelTestCase {
 
         assertEquals("Some failure", err.reason());
         assertEquals(1, err.metadata().get("retries").to(int.class).intValue());
-        assertEquals("test", err.metadata().get("index").to(String.class));
+        assertEquals("test", err.index());
     }
 
     @Test
