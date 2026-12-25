@@ -4,6 +4,8 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased 3.x]
 
 ### Added
+- Generate the ML Commons `predict` and `predict_model` operations ([#2319](https://github.com/opensearch-project/opensearch-java/pull/2319))
+- Add the `{dynamic_type}` variant (`DynamicProperty`) to `Property`, so dynamic templates can use the `{dynamic_type}` template variable ([#585](https://github.com/opensearch-project/opensearch-java/issues/585))
 
 ### Dependencies
 
@@ -24,7 +26,6 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Make `ApacheHttpClient5Transport.setNodes(Collection<Node>)` public so the nodes of an existing transport can be replaced without rebuilding it ([#2299](https://github.com/opensearch-project/opensearch-java/pull/2299))
 - Add the `semantic` value to the `FieldType` enum ([#2317](https://github.com/opensearch-project/opensearch-java/pull/2317))
 - Extend MimeType with `image/x-icon` ([#2342](https://github.com/opensearch-project/opensearch-java/issues/2342))⁠
-- Add the `{dynamic_type}` variant (`DynamicProperty`) to `Property`, so dynamic templates can use the `{dynamic_type}` template variable ([#585](https://github.com/opensearch-project/opensearch-java/issues/585))
 
 ### Dependencies
 - Bump Yasson to 2.0.5 ([#2361](https://github.com/opensearch-project/opensearch-java/pull/2361))
