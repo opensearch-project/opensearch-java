@@ -373,4 +373,11 @@ public class PropertyBuilders {
     public static XyShapeProperty.Builder xyShape() {
         return new XyShapeProperty.Builder();
     }
+
+    /**
+     * Creates a builder for the {@link DynamicProperty {dynamic_type}} {@code Property} variant.
+     */
+    public static DynamicProperty.Builder dynamicType() {
+        return new DynamicProperty.Builder();
+    }
 }

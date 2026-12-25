@@ -109,7 +109,8 @@ public class Property implements TaggedUnion<Property.Kind, PropertyVariant>, Pl
         Version("version"),
         Wildcard("wildcard"),
         XyPoint("xy_point"),
-        XyShape("xy_shape");
+        XyShape("xy_shape"),
+        DynamicType("{dynamic_type}");
 
         private final String jsonValue;
 
@@ -902,6 +903,22 @@ public class Property implements TaggedUnion<Property.Kind, PropertyVariant>, Pl
         return TaggedUnionUtils.get(this, Kind.XyShape);
     }
 
+    /**
+     * Is this variant instance of kind {@code {dynamic_type}}?
+     */
+    public boolean isDynamicType() {
+        return _kind == Kind.DynamicType;
+    }
+
+    /**
+     * Get the {@code {dynamic_type}} variant value.
+     *
+     * @throws IllegalStateException if the current variant is not the {@code {dynamic_type}} kind.
+     */
+    public DynamicProperty dynamicType() {
+        return TaggedUnionUtils.get(this, Kind.DynamicType);
+    }
+
     @Override
     public void serialize(JsonGenerator generator, JsonpMapper mapper) {
         mapper.serialize(_value, generator);
@@ -1410,6 +1427,16 @@ public class Property implements TaggedUnion<Property.Kind, PropertyVariant>, Pl
             return this.xyShape(fn.apply(new XyShapeProperty.Builder()).build());
         }
 
+        public ObjectBuilder<Property> dynamicType(DynamicProperty v) {
+            this._kind = Kind.DynamicType;
+            this._value = v;
+            return this;
+        }
+
+        public ObjectBuilder<Property> dynamicType(Function<DynamicProperty.Builder, ObjectBuilder<DynamicProperty>> fn) {
+            return this.dynamicType(fn.apply(new DynamicProperty.Builder()).build());
+        }
+
         @Override
         public Property build() {
             _checkSingleUse();
@@ -1465,6 +1492,7 @@ public class Property implements TaggedUnion<Property.Kind, PropertyVariant>, Pl
         op.add(Builder::wildcard, WildcardProperty._DESERIALIZER, "wildcard");
         op.add(Builder::xyPoint, XyPointProperty._DESERIALIZER, "xy_point");
         op.add(Builder::xyShape, XyShapeProperty._DESERIALIZER, "xy_shape");
+        op.add(Builder::dynamicType, DynamicProperty._DESERIALIZER, "{dynamic_type}");
         op.setTypeProperty("type", Kind.Object.jsonValue());
     }
 
