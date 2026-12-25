@@ -4,20 +4,42 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ## [Unreleased 3.x]
 
 ### Added
-- Make `ApacheHttpClient5Transport.setNodes(Collection<Node>)` public so the nodes of an existing transport can be replaced without rebuilding it ([#2299](https://github.com/opensearch-project/opensearch-java/pull/2299))
-- Add the `semantic` value to the `FieldType` enum ([#2317](https://github.com/opensearch-project/opensearch-java/pull/2317))
 
 ### Dependencies
-
-### Changed
 
 ### Deprecated
 
 ### Removed
 
 ### Fixed
-- Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
 - Make `AwsSdk2Transport` and the gRPC `GrpcSigV4Interceptor` work with AWS SDK versions older than 2.26.0, where they failed with `NoSuchMethodError: ContentStreamProvider.fromByteArrayUnsafe`, and document the supported AWS SDK versions ([#2339](https://github.com/opensearch-project/opensearch-java/issues/2339))
+- Read specifications of up to 5 Mi code points in the code generator; the YAML parser's default limit is 3 Mi code points and the bundled specification is just under it ([#2364](https://github.com/opensearch-project/opensearch-java/pull/2364))
+- Stop `ApacheHttpClient5Transport` from retrying a request on other nodes after the caller cancels it or interrupts `performRequest`: cancelling now aborts the in-flight request, and `performRequest` restores the thread's interrupt flag ([#2378](https://github.com/opensearch-project/opensearch-java/pull/2378))
+
+### Security
+
+## [3.11.1] - 11/20/2026
+
+### Added
+- Make `ApacheHttpClient5Transport.setNodes(Collection<Node>)` public so the nodes of an existing transport can be replaced without rebuilding it ([#2299](https://github.com/opensearch-project/opensearch-java/pull/2299))
+- Add the `semantic` value to the `FieldType` enum ([#2317](https://github.com/opensearch-project/opensearch-java/pull/2317))
+- Extend MimeType with `image/x-icon` ([#2342](https://github.com/opensearch-project/opensearch-java/issues/2342))⁠
+- Add the `{dynamic_type}` variant (`DynamicProperty`) to `Property`, so dynamic templates can use the `{dynamic_type}` template variable ([#585](https://github.com/opensearch-project/opensearch-java/issues/585))
+
+### Dependencies
+- Bump Yasson to 2.0.5 ([#2361](https://github.com/opensearch-project/opensearch-java/pull/2361))
+
+### Changed
+- Branch off Java and Kotlin based samples ([#2301](https://github.com/opensearch-project/opensearch-java/pull/2301))
+
+### Deprecated
+
+### Removed
+
+### Fixed
+- Restore the typed buckets of the `terms` aggregates (`StringTermsAggregate` etc. extended `TermsAggregateBase<JsonData>` since the October regeneration) by binding a generic type parameter from the narrowed union branch of an instantiation; `TermsBucketBase` regains `doc_count_error_upper_bound` ([#2302](https://github.com/opensearch-project/opensearch-java/issues/2302))
+- Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
+- Fix org.opensearch.client.json.jackson3 not visible to Kotlin compiler (multi-release JAR) ([#2297](https://github.com/opensearch-project/opensearch-java/issues/2297))
 
 ### Security
 
@@ -52,6 +74,7 @@ and preserving JDK-8 compatibility at the same time.
 - Add missing `analyzer`, `search_analyzer` and other supported parameters to `MatchOnlyTextProperty` ([#2217](https://github.com/opensearch-project/opensearch-java/pull/2217))
 - Fix `NullPointerException` in `_listAddAll` when server returns JSON `null` for a list field ([#2041](https://github.com/opensearch-project/opensearch-java/pull/2041))
 - Fix code generation failing with a `NullPointerException` on an `allOf` with no `$ref` or composition member, such as `allOf: [{ properties }, { anyOf }]` (`SemanticProperty` in the normalized spec). `allOf` now always maps to its last, most specific member, which is what it already did whenever it did not fail ([#2238](https://github.com/opensearch-project/opensearch-java/pull/2238))
+- Fix `BulkIngester` hanging when retried operations fill the buffer before their backoff delay has passed, and on `close()`. Operations waiting to be retried are now sent right away on `close()` for a last attempt, and are not retried again ([#2256](https://github.com/opensearch-project/opensearch-java/pull/2256))
 - Fix a race in `JsonpDeserializer.arrayDeserializer` and `arrayOrNullDeserializer` where a thread could see its accepted events before the item events were added, and reject a single value in place of a list ([#2254](https://github.com/opensearch-project/opensearch-java/pull/2254))
 - Fix Jackson 3 `JacksonJsonpParserTest` importing Jackson 2 classes and document that a user-supplied Jackson 3 `ObjectMapper` needs `FAIL_ON_TRAILING_TOKENS` disabled ([#2237](https://github.com/opensearch-project/opensearch-java/pull/2237))
 - Convert GRPC status to HTTP status for each BulkResponseItem ([#2277](https://github.com/opensearch-project/opensearch-java/pull/2277))
@@ -753,8 +776,9 @@ and preserving JDK-8 compatibility at the same time.
 - Fix catching JsonParsingException ([#494](https://github.com/opensearch-project/opensearch-java/issues/494))
 - Fix StoryStats numeric value out of range of int ([#489](https://github.com/opensearch-project/opensearch-java/pull/489))
 
-[Unreleased 3.x]: https://github.com/opensearch-project/opensearch-java/compare/v3.11.0...3.x
+[Unreleased 3.x]: https://github.com/opensearch-project/opensearch-java/compare/v3.11.1...3.x
 [Unreleased 2.x]: https://github.com/opensearch-project/opensearch-java/compare/v2.26.0...2.x
+[3.11.1]: https://github.com/opensearch-project/opensearch-java/compare/v3.11.0...v3.11.1
 [3.11.0]: https://github.com/opensearch-project/opensearch-java/compare/v3.10.0...v3.11.0
 [3.10.0]: https://github.com/opensearch-project/opensearch-java/compare/v3.9.0...v3.10.0
 [3.9.0]: https://github.com/opensearch-project/opensearch-java/compare/v3.8.0...v3.9.0
