@@ -43,7 +43,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.0")
+        "classpath"(group = "org.opensearch.gradle", name = "build-tools", version = "3.10.1")
     }
 }
 
@@ -51,8 +51,8 @@ plugins {
     java
     `java-library`
     `maven-publish`
-    id("com.github.jk1.dependency-license-report") version "3.1.5"
-    id("org.owasp.dependencycheck") version "13.0.0"
+    id("com.github.jk1.dependency-license-report") version "3.1.6"
+    id("org.owasp.dependencycheck") version "13.1.0"
 
     id("opensearch-java.spotless-conventions")
 }
@@ -270,7 +270,7 @@ dependencies {
 
     // EPL-2.0 OR BSD-3-Clause
     // https://eclipse-ee4j.github.io/yasson/
-    implementation("org.eclipse", "yasson", "2.0.2")
+    implementation("org.eclipse.yasson", "yasson", "2.0.5")
 
     // https://github.com/classgraph/classgraph
     testImplementation("io.github.classgraph:classgraph:4.8.197")
@@ -446,9 +446,19 @@ if (runtimeJavaVersion >= JavaVersion.VERSION_21) {
     sourceCompatibility = JavaVersion.VERSION_21.toString()
   }
 
+  // The 'main' source set contains the placeholders for the classes of the 
+  // multi-release JAR (see please src/main/java21), exclude them from the classpath
+  // to not conflict with the JDK 21 ones.
+  val mainWithoutJackson3 = tasks.register<Sync>("mainWithoutJackson3") {
+    from(sourceSets.main.get().output.classesDirs) {
+      exclude("**/jackson3/**")
+    }
+    into(layout.buildDirectory.dir("classes/java/main-without-jackson3"))
+  }
+
   tasks.named<Test>("integrationTest") {
     testClassesDirs += java21.output.classesDirs
-    classpath = sourceSets["java21"].runtimeClasspath
+    classpath = sourceSets["java21"].runtimeClasspath - sourceSets.main.get().output.classesDirs + files(mainWithoutJackson3)
   }
 
   tasks.named<Test>("unitTest") {
