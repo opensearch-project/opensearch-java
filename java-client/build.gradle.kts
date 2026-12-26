@@ -209,19 +209,19 @@ dependencies {
     }
     testImplementation("org.opensearch.client", "opensearch-rest-client", opensearchVersion)
 
-    api("org.apache.httpcomponents.client5:httpclient5:5.6.6") {
+    api("org.apache.httpcomponents.client5:httpclient5:5.7") {
       exclude(group = "org.apache.httpcomponents.core5")
     }
-    api("org.apache.httpcomponents.core5:httpcore5:5.4.4")
-    api("org.apache.httpcomponents.core5:httpcore5-h2:5.4.4")
-    api("org.apache.httpcomponents.core5:httpcore5-reactive:5.4.4")
+    api("org.apache.httpcomponents.core5:httpcore5:5.5.1")
+    api("org.apache.httpcomponents.core5:httpcore5-h2:5.5.1")
+    api("org.apache.httpcomponents.core5:httpcore5-reactive:5.5.1")
 
     // Used by the streaming support of ApacheHttpClient5Transport
     // MIT-0
     // https://github.com/reactive-streams/reactive-streams-jvm
     api("org.reactivestreams:reactive-streams:1.0.4")
     // Apache 2.0
-    api("io.projectreactor:reactor-core:3.8.8")
+    api("io.projectreactor:reactor-core:3.9.1")
 
     // Apache 2.0
     // https://search.maven.org/artifact/com.google.code.findbugs/jsr305
