@@ -8,6 +8,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Add the `{dynamic_type}` variant (`DynamicProperty`) to `Property`, so dynamic templates can use the `{dynamic_type}` template variable ([#585](https://github.com/opensearch-project/opensearch-java/issues/585))
 
 ### Dependencies
+- Bump Jackson to 2.23.0 / 3.3.0 ([#2292](https://github.com/opensearch-project/opensearch-java/pull/2292))
 
 ### Deprecated
 
@@ -15,7 +16,6 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 
 ### Fixed
 - Make `AwsSdk2Transport` and the gRPC `GrpcSigV4Interceptor` work with AWS SDK versions older than 2.26.0, where they failed with `NoSuchMethodError: ContentStreamProvider.fromByteArrayUnsafe`, and document the supported AWS SDK versions ([#2339](https://github.com/opensearch-project/opensearch-java/issues/2339))
-- Read specifications of up to 5 Mi code points in the code generator; the YAML parser's default limit is 3 Mi code points and the bundled specification is just under it ([#2364](https://github.com/opensearch-project/opensearch-java/pull/2364))
 - Stop `ApacheHttpClient5Transport` from retrying a request on other nodes after the caller cancels it or interrupts `performRequest`: cancelling now aborts the in-flight request, and `performRequest` restores the thread's interrupt flag ([#2378](https://github.com/opensearch-project/opensearch-java/pull/2378))
 
 ### Security
@@ -41,6 +41,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Restore the typed buckets of the `terms` aggregates (`StringTermsAggregate` etc. extended `TermsAggregateBase<JsonData>` since the October regeneration) by binding a generic type parameter from the narrowed union branch of an instantiation; `TermsBucketBase` regains `doc_count_error_upper_bound` ([#2302](https://github.com/opensearch-project/opensearch-java/issues/2302))
 - Declare the dependencies the streaming support of `ApacheHttpClient5Transport` needs, without which building the transport failed with `NoClassDefFoundError: org/reactivestreams/Publisher` ([#2294](https://github.com/opensearch-project/opensearch-java/issues/2294))
 - Fix org.opensearch.client.json.jackson3 not visible to Kotlin compiler (multi-release JAR) ([#2297](https://github.com/opensearch-project/opensearch-java/issues/2297))
+- Read specifications of up to 5 Mi code points in the code generator; the YAML parser's default limit is 3 Mi code points and the bundled specification is just under it ([#2364](https://github.com/opensearch-project/opensearch-java/pull/2364))
 
 ### Security
 
