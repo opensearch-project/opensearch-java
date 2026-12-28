@@ -71,6 +71,9 @@ public class TextEmbeddingProcessor extends ProcessorBase
     @Nonnull
     private final String modelId;
 
+    @Nullable
+    private final Boolean skipExisting;
+
     // ---------------------------------------------------------------------------------------------
 
     private TextEmbeddingProcessor(Builder builder) {
@@ -78,6 +81,7 @@ public class TextEmbeddingProcessor extends ProcessorBase
         this.batchSize = builder.batchSize;
         this.fieldMap = ApiTypeHelper.unmodifiableRequired(builder.fieldMap, this, "fieldMap");
         this.modelId = ApiTypeHelper.requireNonNull(builder.modelId, this, "modelId");
+        this.skipExisting = builder.skipExisting;
     }
 
     public static TextEmbeddingProcessor of(Function<TextEmbeddingProcessor.Builder, ObjectBuilder<TextEmbeddingProcessor>> fn) {
@@ -119,6 +123,17 @@ public class TextEmbeddingProcessor extends ProcessorBase
         return this.modelId;
     }
 
+    /**
+     * Whether to skip generating an embedding when the target field already exists and the source text has not changed. Default is false.
+     * <p>
+     * API name: {@code skip_existing}
+     * </p>
+     */
+    @Nullable
+    public final Boolean skipExisting() {
+        return this.skipExisting;
+    }
+
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
         super.serializeInternal(generator, mapper);
         if (this.batchSize != null) {
@@ -136,6 +151,11 @@ public class TextEmbeddingProcessor extends ProcessorBase
 
         generator.writeKey("model_id");
         generator.write(this.modelId);
+
+        if (this.skipExisting != null) {
+            generator.writeKey("skip_existing");
+            generator.write(this.skipExisting);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -159,6 +179,8 @@ public class TextEmbeddingProcessor extends ProcessorBase
         private Integer batchSize;
         private Map<String, String> fieldMap;
         private String modelId;
+        @Nullable
+        private Boolean skipExisting;
 
         public Builder() {}
 
@@ -167,6 +189,7 @@ public class TextEmbeddingProcessor extends ProcessorBase
             this.batchSize = o.batchSize;
             this.fieldMap = _mapCopy(o.fieldMap);
             this.modelId = o.modelId;
+            this.skipExisting = o.skipExisting;
         }
 
         private Builder(Builder o) {
@@ -174,6 +197,7 @@ public class TextEmbeddingProcessor extends ProcessorBase
             this.batchSize = o.batchSize;
             this.fieldMap = _mapCopy(o.fieldMap);
             this.modelId = o.modelId;
+            this.skipExisting = o.skipExisting;
         }
 
         @Override
@@ -239,6 +263,19 @@ public class TextEmbeddingProcessor extends ProcessorBase
         }
 
         /**
+         * Whether to skip generating an embedding when the target field already exists and the source text has not changed. Default is
+         * false.
+         * <p>
+         * API name: {@code skip_existing}
+         * </p>
+         */
+        @Nonnull
+        public final Builder skipExisting(@Nullable Boolean value) {
+            this.skipExisting = value;
+            return this;
+        }
+
+        /**
          * Builds a {@link TextEmbeddingProcessor}.
          *
          * @throws NullPointerException if some of the required fields are null.
@@ -267,6 +304,7 @@ public class TextEmbeddingProcessor extends ProcessorBase
         op.add(Builder::batchSize, JsonpDeserializer.integerDeserializer(), "batch_size");
         op.add(Builder::fieldMap, JsonpDeserializer.stringMapDeserializer(JsonpDeserializer.stringDeserializer()), "field_map");
         op.add(Builder::modelId, JsonpDeserializer.stringDeserializer(), "model_id");
+        op.add(Builder::skipExisting, JsonpDeserializer.booleanDeserializer(), "skip_existing");
     }
 
     @Override
@@ -275,6 +313,7 @@ public class TextEmbeddingProcessor extends ProcessorBase
         result = 31 * result + Objects.hashCode(this.batchSize);
         result = 31 * result + this.fieldMap.hashCode();
         result = 31 * result + this.modelId.hashCode();
+        result = 31 * result + Objects.hashCode(this.skipExisting);
         return result;
     }
 
@@ -288,6 +327,7 @@ public class TextEmbeddingProcessor extends ProcessorBase
         TextEmbeddingProcessor other = (TextEmbeddingProcessor) o;
         return Objects.equals(this.batchSize, other.batchSize)
             && this.fieldMap.equals(other.fieldMap)
-            && this.modelId.equals(other.modelId);
+            && this.modelId.equals(other.modelId)
+            && Objects.equals(this.skipExisting, other.skipExisting);
     }
 }

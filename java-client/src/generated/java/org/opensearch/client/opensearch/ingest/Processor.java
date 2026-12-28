@@ -94,11 +94,13 @@ public class Processor implements TaggedUnion<Processor.Kind, ProcessorVariant>,
         Sort("sort"),
         SparseEncoding("sparse_encoding"),
         Split("split"),
+        Terminate("terminate"),
         TextChunking("text_chunking"),
         TextEmbedding("text_embedding"),
         TextImageEmbedding("text_image_embedding"),
         Trim("trim"),
         Uppercase("uppercase"),
+        UriParts("uri_parts"),
         Urldecode("urldecode"),
         UserAgent("user_agent");
 
@@ -606,6 +608,22 @@ public class Processor implements TaggedUnion<Processor.Kind, ProcessorVariant>,
     }
 
     /**
+     * Is this variant instance of kind {@code terminate}?
+     */
+    public boolean isTerminate() {
+        return _kind == Kind.Terminate;
+    }
+
+    /**
+     * Get the {@code terminate} variant value.
+     *
+     * @throws IllegalStateException if the current variant is not the {@code terminate} kind.
+     */
+    public TerminateProcessor terminate() {
+        return TaggedUnionUtils.get(this, Kind.Terminate);
+    }
+
+    /**
      * Is this variant instance of kind {@code text_chunking}?
      */
     public boolean isTextChunking() {
@@ -683,6 +701,22 @@ public class Processor implements TaggedUnion<Processor.Kind, ProcessorVariant>,
      */
     public UppercaseProcessor uppercase() {
         return TaggedUnionUtils.get(this, Kind.Uppercase);
+    }
+
+    /**
+     * Is this variant instance of kind {@code uri_parts}?
+     */
+    public boolean isUriParts() {
+        return _kind == Kind.UriParts;
+    }
+
+    /**
+     * Get the {@code uri_parts} variant value.
+     *
+     * @throws IllegalStateException if the current variant is not the {@code uri_parts} kind.
+     */
+    public UriPartsProcessor uriParts() {
+        return TaggedUnionUtils.get(this, Kind.UriParts);
     }
 
     /**
@@ -1042,6 +1076,16 @@ public class Processor implements TaggedUnion<Processor.Kind, ProcessorVariant>,
             return this.split(fn.apply(new SplitProcessor.Builder()).build());
         }
 
+        public ObjectBuilder<Processor> terminate(TerminateProcessor v) {
+            this._kind = Kind.Terminate;
+            this._value = v;
+            return this;
+        }
+
+        public ObjectBuilder<Processor> terminate(Function<TerminateProcessor.Builder, ObjectBuilder<TerminateProcessor>> fn) {
+            return this.terminate(fn.apply(new TerminateProcessor.Builder()).build());
+        }
+
         public ObjectBuilder<Processor> textChunking(TextChunkingProcessor v) {
             this._kind = Kind.TextChunking;
             this._value = v;
@@ -1092,6 +1136,16 @@ public class Processor implements TaggedUnion<Processor.Kind, ProcessorVariant>,
 
         public ObjectBuilder<Processor> uppercase(Function<UppercaseProcessor.Builder, ObjectBuilder<UppercaseProcessor>> fn) {
             return this.uppercase(fn.apply(new UppercaseProcessor.Builder()).build());
+        }
+
+        public ObjectBuilder<Processor> uriParts(UriPartsProcessor v) {
+            this._kind = Kind.UriParts;
+            this._value = v;
+            return this;
+        }
+
+        public ObjectBuilder<Processor> uriParts(Function<UriPartsProcessor.Builder, ObjectBuilder<UriPartsProcessor>> fn) {
+            return this.uriParts(fn.apply(new UriPartsProcessor.Builder()).build());
         }
 
         public ObjectBuilder<Processor> urldecode(UrlDecodeProcessor v) {
@@ -1151,11 +1205,13 @@ public class Processor implements TaggedUnion<Processor.Kind, ProcessorVariant>,
         op.add(Builder::sort, SortProcessor._DESERIALIZER, "sort");
         op.add(Builder::sparseEncoding, SparseEncodingProcessor._DESERIALIZER, "sparse_encoding");
         op.add(Builder::split, SplitProcessor._DESERIALIZER, "split");
+        op.add(Builder::terminate, TerminateProcessor._DESERIALIZER, "terminate");
         op.add(Builder::textChunking, TextChunkingProcessor._DESERIALIZER, "text_chunking");
         op.add(Builder::textEmbedding, TextEmbeddingProcessor._DESERIALIZER, "text_embedding");
         op.add(Builder::textImageEmbedding, TextImageEmbeddingProcessor._DESERIALIZER, "text_image_embedding");
         op.add(Builder::trim, TrimProcessor._DESERIALIZER, "trim");
         op.add(Builder::uppercase, UppercaseProcessor._DESERIALIZER, "uppercase");
+        op.add(Builder::uriParts, UriPartsProcessor._DESERIALIZER, "uri_parts");
         op.add(Builder::urldecode, UrlDecodeProcessor._DESERIALIZER, "urldecode");
         op.add(Builder::userAgent, UserAgentProcessor._DESERIALIZER, "user_agent");
     }
