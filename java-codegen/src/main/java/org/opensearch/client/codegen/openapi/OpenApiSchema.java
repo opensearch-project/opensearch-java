@@ -102,6 +102,8 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
     @Nullable
     private Boolean isGenericTypeParameter;
     @Nullable
+    private final String unionKind;
+    @Nullable
     private OpenApiSchema $extends;
     private boolean isGeneric;
     private boolean isInstantiatedGeneric;
@@ -132,6 +134,7 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
         versionDeprecated = builder.versionDeprecated;
         supportsTypedKeys = builder.supportsTypedKeys;
         isGenericTypeParameter = builder.isGenericTypeParameter;
+        unionKind = builder.unionKind;
         set$extends(builder.$extends);
     }
 
@@ -181,6 +184,7 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
 
         supportsTypedKeys = Maps.tryGet(extensions, "x-supports-typed-keys").map(Boolean.class::cast).orElse(null);
         isGenericTypeParameter = Maps.tryGet(extensions, "x-is-generic-type-parameter").map(Boolean.class::cast).orElse(null);
+        unionKind = Maps.tryGet(extensions, "x-union-kind").map(String::valueOf).orElse(null);
     }
 
     @Override
@@ -518,6 +522,21 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
         isGenericTypeParameter = value;
     }
 
+    @Nonnull
+    public Optional<String> getUnionKind() {
+        return Optional.ofNullable(unionKind);
+    }
+
+    /**
+     * Whether this union is labeled {@code x-union-kind: presence}: it only constrains which of the declared fields are set (e.g. "exactly
+     * one of {@code id} or {@code query}") and does not define variants, so it is never a tagged union.
+     */
+    public boolean isPresenceUnion() {
+        return UNION_KIND_PRESENCE.equals(unionKind);
+    }
+
+    private static final String UNION_KIND_PRESENCE = "presence";
+
     private Boolean isTaggedUnion;
 
     public boolean isTaggedUnion() {
@@ -528,6 +547,9 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
     }
 
     private boolean isTaggedUnionInner() {
+        if (isPresenceUnion()) {
+            return false;
+        }
         if (oneOf != null) {
             if (discriminator != null) {
                 return true;
@@ -771,6 +793,9 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
         if (isGenericTypeParameter != null) {
             generator.writeField("x-is-generic-type-parameter", isGenericTypeParameter);
         }
+        if (unionKind != null) {
+            generator.writeField("x-union-kind", unionKind);
+        }
         if ($extends != null) {
             generator.writeField("$extends", $extends);
         }
@@ -808,7 +833,8 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
             .withVersionRemoved(versionRemoved)
             .withVersionDeprecated(versionDeprecated)
             .withSupportsTypedKeys(supportsTypedKeys)
-            .withIsGenericTypeParameter(isGenericTypeParameter);
+            .withIsGenericTypeParameter(isGenericTypeParameter)
+            .withUnionKind(unionKind);
     }
 
     @Nonnull
@@ -865,6 +891,8 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
         private Boolean supportsTypedKeys;
         @Nullable
         private Boolean isGenericTypeParameter;
+        @Nullable
+        private String unionKind;
         @Nullable
         private OpenApiSchema $extends;
 
@@ -1072,6 +1100,12 @@ public class OpenApiSchema extends OpenApiRefElement<OpenApiSchema> implements T
         @Nonnull
         public Builder withIsGenericTypeParameter(@Nullable Boolean isGenericTypeParameter) {
             this.isGenericTypeParameter = isGenericTypeParameter;
+            return this;
+        }
+
+        @Nonnull
+        public Builder withUnionKind(@Nullable String unionKind) {
+            this.unionKind = unionKind;
             return this;
         }
 
