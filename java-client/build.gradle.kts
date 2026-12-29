@@ -197,10 +197,10 @@ val integrationTest = task<Test>("integrationTest") {
 }
 
 dependencies {
-    val jacksonVersion = "2.23.0"
-    val jacksonDatabindVersion = "2.23.0"
-    val jackson3Version = "3.3.0"
-    val jackson3DatabindVersion = "3.3.0"
+    val jacksonVersion = "2.23.1"
+    val jacksonDatabindVersion = "2.23.1"
+    val jackson3Version = "3.3.1"
+    val jackson3DatabindVersion = "3.3.1"
 
     // Apache 2.0
     api("commons-logging:commons-logging:1.4.0")
