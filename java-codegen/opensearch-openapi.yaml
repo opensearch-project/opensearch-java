@@ -55007,6 +55007,47 @@ components:
           required:
             - parent_type
             - query
+    _common.query_dsl___HybridFusion:
+      description: |-
+        Runs the hybrid query in fusion mode, in which the sub-query scores are normalized and combined
+        on the coordinating node. Specified either as the string `pipeline`, to read the configuration
+        from a search pipeline, or as an inline configuration.
+      oneOf:
+        - title: source
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionSource'
+        - title: config
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionConfig'
+      x-union-kind: titled
+    _common.query_dsl___HybridFusionCombination:
+      description: |-
+        The score combination configuration, in the form used by either the normalization processor
+        or the score ranker processor.
+      oneOf:
+        - title: score
+          $ref: '#/components/schemas/search_pipeline._common___ScoreCombination'
+        - title: rank
+          $ref: '#/components/schemas/search_pipeline._common___ScoreRankerCombination'
+      x-union-kind: titled
+    _common.query_dsl___HybridFusionConfig:
+      type: object
+      properties:
+        normalization:
+          $ref: '#/components/schemas/search_pipeline._common___ScoreNormalization'
+        combination:
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionCombination'
+        window_size:
+          description: The number of results that each sub-query contributes to fusion.
+          type: integer
+          format: int32
+          minimum: 1
+        source:
+          description: Set to `pipeline` to read the normalization and combination from the search pipeline. Can't be combined with inline `normalization` or `combination`.
+          $ref: '#/components/schemas/_common.query_dsl___HybridFusionSource'
+    _common.query_dsl___HybridFusionSource:
+      description: Where the normalization and combination configuration is read from.
+      type: string
+      enum:
+        - pipeline
     _common.query_dsl___HybridQuery:
       allOf:
         - $ref: '#/components/schemas/_common.query_dsl___QueryBase'
@@ -55022,6 +55063,24 @@ components:
             filter:
               $ref: '#/components/schemas/_common.query_dsl___QueryContainer'
               x-version-added: '3.0'
+            weights:
+              description: |-
+                The weights applied to the sub-queries when their scores are combined,
+                one for each sub-query, in the same order as `queries`.
+                Can't be combined with `fusion.combination.parameters.weights`.
+                An explicit `null` is treated as if the field were omitted.
+              oneOf:
+                - type: array
+                  items:
+                    type: number
+                    format: float
+                  minItems: 1
+                - type: 'null'
+              x-version-added: '3.10'
+              x-union-kind: scalar
+            fusion:
+              $ref: '#/components/schemas/_common.query_dsl___HybridFusion'
+              x-version-added: '3.10'
     _common.query_dsl___IdsQuery:
       allOf:
         - $ref: '#/components/schemas/_common.query_dsl___QueryBase'
