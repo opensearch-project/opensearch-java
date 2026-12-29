@@ -38,9 +38,11 @@ package org.opensearch.client.opensearch.ingest;
 
 import jakarta.json.stream.JsonGenerator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
@@ -66,12 +68,16 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
     @Nonnull
     private final String modelId;
 
+    @Nullable
+    private final Boolean skipExisting;
+
     // ---------------------------------------------------------------------------------------------
 
     private TextImageEmbeddingProcessor(Builder builder) {
         super(builder);
         this.fieldMap = ApiTypeHelper.unmodifiableRequired(builder.fieldMap, this, "fieldMap");
         this.modelId = ApiTypeHelper.requireNonNull(builder.modelId, this, "modelId");
+        this.skipExisting = builder.skipExisting;
     }
 
     public static TextImageEmbeddingProcessor of(
@@ -107,6 +113,18 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
         return this.modelId;
     }
 
+    /**
+     * Whether to skip generating an embedding when the target field already exists and the mapped text and image fields have not changed.
+     * Default is false.
+     * <p>
+     * API name: {@code skip_existing}
+     * </p>
+     */
+    @Nullable
+    public final Boolean skipExisting() {
+        return this.skipExisting;
+    }
+
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
         super.serializeInternal(generator, mapper);
         generator.writeKey("field_map");
@@ -119,6 +137,11 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
 
         generator.writeKey("model_id");
         generator.write(this.modelId);
+
+        if (this.skipExisting != null) {
+            generator.writeKey("skip_existing");
+            generator.write(this.skipExisting);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -142,6 +165,8 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
             CopyableBuilder<Builder, TextImageEmbeddingProcessor> {
         private Map<String, String> fieldMap;
         private String modelId;
+        @Nullable
+        private Boolean skipExisting;
 
         public Builder() {}
 
@@ -149,12 +174,14 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
             super(o);
             this.fieldMap = _mapCopy(o.fieldMap);
             this.modelId = o.modelId;
+            this.skipExisting = o.skipExisting;
         }
 
         private Builder(Builder o) {
             super(o);
             this.fieldMap = _mapCopy(o.fieldMap);
             this.modelId = o.modelId;
+            this.skipExisting = o.skipExisting;
         }
 
         @Override
@@ -211,6 +238,19 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
         }
 
         /**
+         * Whether to skip generating an embedding when the target field already exists and the mapped text and image fields have not
+         * changed. Default is false.
+         * <p>
+         * API name: {@code skip_existing}
+         * </p>
+         */
+        @Nonnull
+        public final Builder skipExisting(@Nullable Boolean value) {
+            this.skipExisting = value;
+            return this;
+        }
+
+        /**
          * Builds a {@link TextImageEmbeddingProcessor}.
          *
          * @throws NullPointerException if some of the required fields are null.
@@ -238,6 +278,7 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
         setupProcessorBaseDeserializer(op);
         op.add(Builder::fieldMap, JsonpDeserializer.stringMapDeserializer(JsonpDeserializer.stringDeserializer()), "field_map");
         op.add(Builder::modelId, JsonpDeserializer.stringDeserializer(), "model_id");
+        op.add(Builder::skipExisting, JsonpDeserializer.booleanDeserializer(), "skip_existing");
     }
 
     @Override
@@ -245,6 +286,7 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
         int result = super.hashCode();
         result = 31 * result + this.fieldMap.hashCode();
         result = 31 * result + this.modelId.hashCode();
+        result = 31 * result + Objects.hashCode(this.skipExisting);
         return result;
     }
 
@@ -256,6 +298,8 @@ public class TextImageEmbeddingProcessor extends ProcessorBase
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         TextImageEmbeddingProcessor other = (TextImageEmbeddingProcessor) o;
-        return this.fieldMap.equals(other.fieldMap) && this.modelId.equals(other.modelId);
+        return this.fieldMap.equals(other.fieldMap)
+            && this.modelId.equals(other.modelId)
+            && Objects.equals(this.skipExisting, other.skipExisting);
     }
 }

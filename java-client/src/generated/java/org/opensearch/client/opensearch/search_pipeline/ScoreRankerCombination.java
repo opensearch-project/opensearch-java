@@ -64,6 +64,9 @@ public class ScoreRankerCombination
         ToCopyableBuilder<ScoreRankerCombination.Builder, ScoreRankerCombination> {
 
     @Nullable
+    private final ScoreCombinationParameters parameters;
+
+    @Nullable
     private final Integer rankConstant;
 
     @Nonnull
@@ -72,12 +75,24 @@ public class ScoreRankerCombination
     // ---------------------------------------------------------------------------------------------
 
     private ScoreRankerCombination(Builder builder) {
+        this.parameters = builder.parameters;
         this.rankConstant = builder.rankConstant;
         this.technique = ApiTypeHelper.requireNonNull(builder.technique, this, "technique");
     }
 
     public static ScoreRankerCombination of(Function<ScoreRankerCombination.Builder, ObjectBuilder<ScoreRankerCombination>> fn) {
         return fn.apply(new Builder()).build();
+    }
+
+    /**
+     * Combination parameters. <code>weights</code> holds one weight per sub-query of the hybrid query.
+     * <p>
+     * API name: {@code parameters}
+     * </p>
+     */
+    @Nullable
+    public final ScoreCombinationParameters parameters() {
+        return this.parameters;
     }
 
     /**
@@ -107,6 +122,11 @@ public class ScoreRankerCombination
     }
 
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
+        if (this.parameters != null) {
+            generator.writeKey("parameters");
+            this.parameters.serialize(generator, mapper);
+        }
+
         if (this.rankConstant != null) {
             generator.writeKey("rank_constant");
             generator.write(this.rankConstant);
@@ -134,17 +154,21 @@ public class ScoreRankerCombination
      */
     public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, ScoreRankerCombination> {
         @Nullable
+        private ScoreCombinationParameters parameters;
+        @Nullable
         private Integer rankConstant;
         private ScoreRankerCombinationTechnique technique;
 
         public Builder() {}
 
         private Builder(ScoreRankerCombination o) {
+            this.parameters = o.parameters;
             this.rankConstant = o.rankConstant;
             this.technique = o.technique;
         }
 
         private Builder(Builder o) {
+            this.parameters = o.parameters;
             this.rankConstant = o.rankConstant;
             this.technique = o.technique;
         }
@@ -153,6 +177,29 @@ public class ScoreRankerCombination
         @Nonnull
         public Builder copy() {
             return new Builder(this);
+        }
+
+        /**
+         * Combination parameters. <code>weights</code> holds one weight per sub-query of the hybrid query.
+         * <p>
+         * API name: {@code parameters}
+         * </p>
+         */
+        @Nonnull
+        public final Builder parameters(@Nullable ScoreCombinationParameters value) {
+            this.parameters = value;
+            return this;
+        }
+
+        /**
+         * Combination parameters. <code>weights</code> holds one weight per sub-query of the hybrid query.
+         * <p>
+         * API name: {@code parameters}
+         * </p>
+         */
+        @Nonnull
+        public final Builder parameters(Function<ScoreCombinationParameters.Builder, ObjectBuilder<ScoreCombinationParameters>> fn) {
+            return parameters(fn.apply(new ScoreCombinationParameters.Builder()).build());
         }
 
         /**
@@ -198,6 +245,7 @@ public class ScoreRankerCombination
     );
 
     protected static void setupScoreRankerCombinationDeserializer(ObjectDeserializer<ScoreRankerCombination.Builder> op) {
+        op.add(Builder::parameters, ScoreCombinationParameters._DESERIALIZER, "parameters");
         op.add(Builder::rankConstant, JsonpDeserializer.integerDeserializer(), "rank_constant");
         op.add(Builder::technique, ScoreRankerCombinationTechnique._DESERIALIZER, "technique");
     }
@@ -205,6 +253,7 @@ public class ScoreRankerCombination
     @Override
     public int hashCode() {
         int result = 17;
+        result = 31 * result + Objects.hashCode(this.parameters);
         result = 31 * result + Objects.hashCode(this.rankConstant);
         result = 31 * result + this.technique.hashCode();
         return result;
@@ -215,6 +264,8 @@ public class ScoreRankerCombination
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         ScoreRankerCombination other = (ScoreRankerCombination) o;
-        return Objects.equals(this.rankConstant, other.rankConstant) && this.technique.equals(other.technique);
+        return Objects.equals(this.parameters, other.parameters)
+            && Objects.equals(this.rankConstant, other.rankConstant)
+            && this.technique.equals(other.technique);
     }
 }
