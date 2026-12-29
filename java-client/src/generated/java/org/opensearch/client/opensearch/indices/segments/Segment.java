@@ -37,6 +37,7 @@
 package org.opensearch.client.opensearch.indices.segments;
 
 import jakarta.json.stream.JsonGenerator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -92,6 +93,9 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
     private final long sizeInBytes;
 
     @Nonnull
+    private final List<SegmentSortField> sort;
+
+    @Nonnull
     private final String version;
 
     // ---------------------------------------------------------------------------------------------
@@ -108,6 +112,7 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
         this.search = ApiTypeHelper.requireNonNull(builder.search, this, "search");
         this.size = builder.size;
         this.sizeInBytes = ApiTypeHelper.requireNonNull(builder.sizeInBytes, this, "sizeInBytes");
+        this.sort = ApiTypeHelper.unmodifiable(builder.sort);
         this.version = ApiTypeHelper.requireNonNull(builder.version, this, "version");
     }
 
@@ -219,6 +224,17 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
     }
 
     /**
+     * The index sort fields for the segment, in sort priority order.
+     * <p>
+     * API name: {@code sort}
+     * </p>
+     */
+    @Nonnull
+    public final List<SegmentSortField> sort() {
+        return this.sort;
+    }
+
+    /**
      * Required - API name: {@code version}
      */
     @Nonnull
@@ -285,6 +301,15 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
         generator.writeKey("size_in_bytes");
         generator.write(this.sizeInBytes);
 
+        if (ApiTypeHelper.isDefined(this.sort)) {
+            generator.writeKey("sort");
+            generator.writeStartArray();
+            for (SegmentSortField item0 : this.sort) {
+                item0.serialize(generator, mapper);
+            }
+            generator.writeEnd();
+        }
+
         generator.writeKey("version");
         generator.write(this.version);
     }
@@ -322,6 +347,8 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
         @Nullable
         private String size;
         private Long sizeInBytes;
+        @Nullable
+        private List<SegmentSortField> sort;
         private String version;
 
         public Builder() {}
@@ -338,6 +365,7 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
             this.search = o.search;
             this.size = o.size;
             this.sizeInBytes = o.sizeInBytes;
+            this.sort = _listCopy(o.sort);
             this.version = o.version;
         }
 
@@ -353,6 +381,7 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
             this.search = o.search;
             this.size = o.size;
             this.sizeInBytes = o.sizeInBytes;
+            this.sort = _listCopy(o.sort);
             this.version = o.version;
         }
 
@@ -503,6 +532,53 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
         }
 
         /**
+         * The index sort fields for the segment, in sort priority order.
+         * <p>
+         * API name: {@code sort}
+         * </p>
+         *
+         * <p>
+         * Adds all elements of <code>list</code> to <code>sort</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder sort(List<SegmentSortField> list) {
+            this.sort = _listAddAll(this.sort, list);
+            return this;
+        }
+
+        /**
+         * The index sort fields for the segment, in sort priority order.
+         * <p>
+         * API name: {@code sort}
+         * </p>
+         *
+         * <p>
+         * Adds one or more values to <code>sort</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder sort(SegmentSortField value, SegmentSortField... values) {
+            this.sort = _listAdd(this.sort, value, values);
+            return this;
+        }
+
+        /**
+         * The index sort fields for the segment, in sort priority order.
+         * <p>
+         * API name: {@code sort}
+         * </p>
+         *
+         * <p>
+         * Adds a value to <code>sort</code> using a builder lambda.
+         * </p>
+         */
+        @Nonnull
+        public final Builder sort(Function<SegmentSortField.Builder, ObjectBuilder<SegmentSortField>> fn) {
+            return sort(fn.apply(new SegmentSortField.Builder()).build());
+        }
+
+        /**
          * Required - API name: {@code version}
          */
         @Nonnull
@@ -547,6 +623,7 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
         op.add(Builder::search, JsonpDeserializer.booleanDeserializer(), "search");
         op.add(Builder::size, JsonpDeserializer.stringDeserializer(), "size");
         op.add(Builder::sizeInBytes, JsonpDeserializer.longDeserializer(), "size_in_bytes");
+        op.add(Builder::sort, JsonpDeserializer.arrayDeserializer(SegmentSortField._DESERIALIZER), "sort");
         op.add(Builder::version, JsonpDeserializer.stringDeserializer(), "version");
     }
 
@@ -564,6 +641,7 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
         result = 31 * result + Boolean.hashCode(this.search);
         result = 31 * result + Objects.hashCode(this.size);
         result = 31 * result + Long.hashCode(this.sizeInBytes);
+        result = 31 * result + Objects.hashCode(this.sort);
         result = 31 * result + this.version.hashCode();
         return result;
     }
@@ -584,6 +662,7 @@ public class Segment implements PlainJsonSerializable, ToCopyableBuilder<Segment
             && this.search == other.search
             && Objects.equals(this.size, other.size)
             && this.sizeInBytes == other.sizeInBytes
+            && Objects.equals(this.sort, other.sort)
             && this.version.equals(other.version);
     }
 }

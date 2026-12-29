@@ -36,14 +36,20 @@
 
 package org.opensearch.client.opensearch.knn;
 
+import jakarta.json.stream.JsonGenerator;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
+import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
 import org.opensearch.client.opensearch._types.ShardsOperationResponseBase;
+import org.opensearch.client.util.ApiTypeHelper;
 import org.opensearch.client.util.CopyableBuilder;
 import org.opensearch.client.util.ObjectBuilder;
 import org.opensearch.client.util.ToCopyableBuilder;
@@ -54,14 +60,42 @@ import org.opensearch.client.util.ToCopyableBuilder;
 @Generated("org.opensearch.client.codegen.CodeGenerator")
 public class WarmupResponse extends ShardsOperationResponseBase implements ToCopyableBuilder<WarmupResponse.Builder, WarmupResponse> {
 
+    @Nonnull
+    private final Map<String, KnnWarmupIndexStats> indices;
+
     // ---------------------------------------------------------------------------------------------
 
     private WarmupResponse(Builder builder) {
         super(builder);
+        this.indices = ApiTypeHelper.unmodifiable(builder.indices);
     }
 
     public static WarmupResponse of(Function<WarmupResponse.Builder, ObjectBuilder<WarmupResponse>> fn) {
         return fn.apply(new Builder()).build();
+    }
+
+    /**
+     * Per-index warmup details, keyed by index name. Present when at least one targeted index produced a shard result.
+     * <p>
+     * API name: {@code indices}
+     * </p>
+     */
+    @Nonnull
+    public final Map<String, KnnWarmupIndexStats> indices() {
+        return this.indices;
+    }
+
+    protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
+        super.serializeInternal(generator, mapper);
+        if (ApiTypeHelper.isDefined(this.indices)) {
+            generator.writeKey("indices");
+            generator.writeStartObject();
+            for (Map.Entry<String, KnnWarmupIndexStats> item0 : this.indices.entrySet()) {
+                generator.writeKey(item0.getKey());
+                item0.getValue().serialize(generator, mapper);
+            }
+            generator.writeEnd();
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -83,15 +117,19 @@ public class WarmupResponse extends ShardsOperationResponseBase implements ToCop
     public static class Builder extends ShardsOperationResponseBase.AbstractBuilder<Builder>
         implements
             CopyableBuilder<Builder, WarmupResponse> {
+        @Nullable
+        private Map<String, KnnWarmupIndexStats> indices;
 
         public Builder() {}
 
         private Builder(WarmupResponse o) {
             super(o);
+            this.indices = _mapCopy(o.indices);
         }
 
         private Builder(Builder o) {
             super(o);
+            this.indices = _mapCopy(o.indices);
         }
 
         @Override
@@ -104,6 +142,53 @@ public class WarmupResponse extends ShardsOperationResponseBase implements ToCop
         @Nonnull
         protected Builder self() {
             return this;
+        }
+
+        /**
+         * Per-index warmup details, keyed by index name. Present when at least one targeted index produced a shard result.
+         * <p>
+         * API name: {@code indices}
+         * </p>
+         *
+         * <p>
+         * Adds all elements of <code>map</code> to <code>indices</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder indices(Map<String, KnnWarmupIndexStats> map) {
+            this.indices = _mapPutAll(this.indices, map);
+            return this;
+        }
+
+        /**
+         * Per-index warmup details, keyed by index name. Present when at least one targeted index produced a shard result.
+         * <p>
+         * API name: {@code indices}
+         * </p>
+         *
+         * <p>
+         * Adds an entry to <code>indices</code>.
+         * </p>
+         */
+        @Nonnull
+        public final Builder indices(String key, KnnWarmupIndexStats value) {
+            this.indices = _mapPut(this.indices, key, value);
+            return this;
+        }
+
+        /**
+         * Per-index warmup details, keyed by index name. Present when at least one targeted index produced a shard result.
+         * <p>
+         * API name: {@code indices}
+         * </p>
+         *
+         * <p>
+         * Adds a value to <code>indices</code> using a builder lambda.
+         * </p>
+         */
+        @Nonnull
+        public final Builder indices(String key, Function<KnnWarmupIndexStats.Builder, ObjectBuilder<KnnWarmupIndexStats>> fn) {
+            return indices(key, fn.apply(new KnnWarmupIndexStats.Builder()).build());
         }
 
         /**
@@ -132,11 +217,13 @@ public class WarmupResponse extends ShardsOperationResponseBase implements ToCop
 
     protected static void setupWarmupResponseDeserializer(ObjectDeserializer<WarmupResponse.Builder> op) {
         setupShardsOperationResponseBaseDeserializer(op);
+        op.add(Builder::indices, JsonpDeserializer.stringMapDeserializer(KnnWarmupIndexStats._DESERIALIZER), "indices");
     }
 
     @Override
     public int hashCode() {
         int result = super.hashCode();
+        result = 31 * result + Objects.hashCode(this.indices);
         return result;
     }
 
@@ -147,6 +234,7 @@ public class WarmupResponse extends ShardsOperationResponseBase implements ToCop
         }
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
-        return true;
+        WarmupResponse other = (WarmupResponse) o;
+        return Objects.equals(this.indices, other.indices);
     }
 }

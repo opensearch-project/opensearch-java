@@ -71,6 +71,9 @@ public class SynonymTokenFilter extends TokenFilterBase
     @Nullable
     private final Boolean lenient;
 
+    @Nullable
+    private final String synonymAnalyzer;
+
     @Nonnull
     private final List<String> synonyms;
 
@@ -90,6 +93,7 @@ public class SynonymTokenFilter extends TokenFilterBase
         this.expand = builder.expand;
         this.format = builder.format;
         this.lenient = builder.lenient;
+        this.synonymAnalyzer = builder.synonymAnalyzer;
         this.synonyms = ApiTypeHelper.unmodifiable(builder.synonyms);
         this.synonymsPath = builder.synonymsPath;
         this.tokenizer = builder.tokenizer;
@@ -130,6 +134,19 @@ public class SynonymTokenFilter extends TokenFilterBase
     @Nullable
     public final Boolean lenient() {
         return this.lenient;
+    }
+
+    /**
+     * The name of the analyzer used to parse the synonym rules instead of the filter's own analysis chain. Built-in and plugin-provided
+     * analyzers are supported; analyzers defined in the index settings are supported starting with OpenSearch 3.6. An unresolved name falls
+     * back to the filter's analysis chain.
+     * <p>
+     * API name: {@code synonym_analyzer}
+     * </p>
+     */
+    @Nullable
+    public final String synonymAnalyzer() {
+        return this.synonymAnalyzer;
     }
 
     /**
@@ -182,6 +199,11 @@ public class SynonymTokenFilter extends TokenFilterBase
             generator.write(this.lenient);
         }
 
+        if (this.synonymAnalyzer != null) {
+            generator.writeKey("synonym_analyzer");
+            generator.write(this.synonymAnalyzer);
+        }
+
         if (ApiTypeHelper.isDefined(this.synonyms)) {
             generator.writeKey("synonyms");
             generator.writeStartArray();
@@ -231,6 +253,8 @@ public class SynonymTokenFilter extends TokenFilterBase
         @Nullable
         private Boolean lenient;
         @Nullable
+        private String synonymAnalyzer;
+        @Nullable
         private List<String> synonyms;
         @Nullable
         private String synonymsPath;
@@ -246,6 +270,7 @@ public class SynonymTokenFilter extends TokenFilterBase
             this.expand = o.expand;
             this.format = o.format;
             this.lenient = o.lenient;
+            this.synonymAnalyzer = o.synonymAnalyzer;
             this.synonyms = _listCopy(o.synonyms);
             this.synonymsPath = o.synonymsPath;
             this.tokenizer = o.tokenizer;
@@ -257,6 +282,7 @@ public class SynonymTokenFilter extends TokenFilterBase
             this.expand = o.expand;
             this.format = o.format;
             this.lenient = o.lenient;
+            this.synonymAnalyzer = o.synonymAnalyzer;
             this.synonyms = _listCopy(o.synonyms);
             this.synonymsPath = o.synonymsPath;
             this.tokenizer = o.tokenizer;
@@ -299,6 +325,20 @@ public class SynonymTokenFilter extends TokenFilterBase
         @Nonnull
         public final Builder lenient(@Nullable Boolean value) {
             this.lenient = value;
+            return this;
+        }
+
+        /**
+         * The name of the analyzer used to parse the synonym rules instead of the filter's own analysis chain. Built-in and plugin-provided
+         * analyzers are supported; analyzers defined in the index settings are supported starting with OpenSearch 3.6. An unresolved name
+         * falls back to the filter's analysis chain.
+         * <p>
+         * API name: {@code synonym_analyzer}
+         * </p>
+         */
+        @Nonnull
+        public final Builder synonymAnalyzer(@Nullable String value) {
+            this.synonymAnalyzer = value;
             return this;
         }
 
@@ -384,6 +424,7 @@ public class SynonymTokenFilter extends TokenFilterBase
         op.add(Builder::expand, JsonpDeserializer.booleanDeserializer(), "expand");
         op.add(Builder::format, SynonymFormat._DESERIALIZER, "format");
         op.add(Builder::lenient, JsonpDeserializer.booleanDeserializer(), "lenient");
+        op.add(Builder::synonymAnalyzer, JsonpDeserializer.stringDeserializer(), "synonym_analyzer");
         op.add(Builder::synonyms, JsonpDeserializer.arrayDeserializer(JsonpDeserializer.stringDeserializer()), "synonyms");
         op.add(Builder::synonymsPath, JsonpDeserializer.stringDeserializer(), "synonyms_path");
         op.add(Builder::tokenizer, JsonpDeserializer.stringDeserializer(), "tokenizer");
@@ -398,6 +439,7 @@ public class SynonymTokenFilter extends TokenFilterBase
         result = 31 * result + Objects.hashCode(this.expand);
         result = 31 * result + Objects.hashCode(this.format);
         result = 31 * result + Objects.hashCode(this.lenient);
+        result = 31 * result + Objects.hashCode(this.synonymAnalyzer);
         result = 31 * result + Objects.hashCode(this.synonyms);
         result = 31 * result + Objects.hashCode(this.synonymsPath);
         result = 31 * result + Objects.hashCode(this.tokenizer);
@@ -416,6 +458,7 @@ public class SynonymTokenFilter extends TokenFilterBase
         return Objects.equals(this.expand, other.expand)
             && Objects.equals(this.format, other.format)
             && Objects.equals(this.lenient, other.lenient)
+            && Objects.equals(this.synonymAnalyzer, other.synonymAnalyzer)
             && Objects.equals(this.synonyms, other.synonyms)
             && Objects.equals(this.synonymsPath, other.synonymsPath)
             && Objects.equals(this.tokenizer, other.tokenizer)

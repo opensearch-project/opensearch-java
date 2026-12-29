@@ -38,13 +38,11 @@ package org.opensearch.client.opensearch._types.query_dsl;
 
 import jakarta.json.stream.JsonGenerator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import org.opensearch.client.json.JsonData;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
@@ -71,13 +69,16 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
     private final Query filter;
 
     @Nullable
+    private final Boolean ignoreUnmapped;
+
+    @Nullable
     private final Integer k;
 
     @Nullable
     private final Float maxDistance;
 
-    @Nonnull
-    private final Map<String, JsonData> methodParameters;
+    @Nullable
+    private final KnnMethodParameters methodParameters;
 
     @Nullable
     private final Float minScore;
@@ -95,9 +96,10 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
         this.expandNestedDocs = builder.expandNestedDocs;
         this.field = ApiTypeHelper.requireNonNull(builder.field, this, "field");
         this.filter = builder.filter;
+        this.ignoreUnmapped = builder.ignoreUnmapped;
         this.k = builder.k;
         this.maxDistance = builder.maxDistance;
-        this.methodParameters = ApiTypeHelper.unmodifiable(builder.methodParameters);
+        this.methodParameters = builder.methodParameters;
         this.minScore = builder.minScore;
         this.rescore = builder.rescore;
         this.vector = ApiTypeHelper.unmodifiableRequired(builder.vector, this, "vector");
@@ -143,6 +145,14 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
     }
 
     /**
+     * API name: {@code ignore_unmapped}
+     */
+    @Nullable
+    public final Boolean ignoreUnmapped() {
+        return this.ignoreUnmapped;
+    }
+
+    /**
      * The total number of nearest neighbors to return as top hits.
      * <p>
      * API name: {@code k}
@@ -167,8 +177,8 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
     /**
      * API name: {@code method_parameters}
      */
-    @Nonnull
-    public final Map<String, JsonData> methodParameters() {
+    @Nullable
+    public final KnnMethodParameters methodParameters() {
         return this.methodParameters;
     }
 
@@ -212,6 +222,11 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
             this.filter.serialize(generator, mapper);
         }
 
+        if (this.ignoreUnmapped != null) {
+            generator.writeKey("ignore_unmapped");
+            generator.write(this.ignoreUnmapped);
+        }
+
         if (this.k != null) {
             generator.writeKey("k");
             generator.write(this.k);
@@ -222,14 +237,9 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
             generator.write(this.maxDistance);
         }
 
-        if (ApiTypeHelper.isDefined(this.methodParameters)) {
+        if (this.methodParameters != null) {
             generator.writeKey("method_parameters");
-            generator.writeStartObject();
-            for (Map.Entry<String, JsonData> item0 : this.methodParameters.entrySet()) {
-                generator.writeKey(item0.getKey());
-                item0.getValue().serialize(generator, mapper);
-            }
-            generator.writeEnd();
+            this.methodParameters.serialize(generator, mapper);
         }
 
         if (this.minScore != null) {
@@ -274,11 +284,13 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
         @Nullable
         private Query filter;
         @Nullable
+        private Boolean ignoreUnmapped;
+        @Nullable
         private Integer k;
         @Nullable
         private Float maxDistance;
         @Nullable
-        private Map<String, JsonData> methodParameters;
+        private KnnMethodParameters methodParameters;
         @Nullable
         private Float minScore;
         @Nullable
@@ -292,9 +304,10 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
             this.expandNestedDocs = o.expandNestedDocs;
             this.field = o.field;
             this.filter = o.filter;
+            this.ignoreUnmapped = o.ignoreUnmapped;
             this.k = o.k;
             this.maxDistance = o.maxDistance;
-            this.methodParameters = _mapCopy(o.methodParameters);
+            this.methodParameters = o.methodParameters;
             this.minScore = o.minScore;
             this.rescore = o.rescore;
             this.vector = _listCopy(o.vector);
@@ -305,9 +318,10 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
             this.expandNestedDocs = o.expandNestedDocs;
             this.field = o.field;
             this.filter = o.filter;
+            this.ignoreUnmapped = o.ignoreUnmapped;
             this.k = o.k;
             this.maxDistance = o.maxDistance;
-            this.methodParameters = _mapCopy(o.methodParameters);
+            this.methodParameters = o.methodParameters;
             this.minScore = o.minScore;
             this.rescore = o.rescore;
             this.vector = _listCopy(o.vector);
@@ -367,6 +381,15 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
         }
 
         /**
+         * API name: {@code ignore_unmapped}
+         */
+        @Nonnull
+        public final Builder ignoreUnmapped(@Nullable Boolean value) {
+            this.ignoreUnmapped = value;
+            return this;
+        }
+
+        /**
          * The total number of nearest neighbors to return as top hits.
          * <p>
          * API name: {@code k}
@@ -392,28 +415,19 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
 
         /**
          * API name: {@code method_parameters}
-         *
-         * <p>
-         * Adds all elements of <code>map</code> to <code>methodParameters</code>.
-         * </p>
          */
         @Nonnull
-        public final Builder methodParameters(Map<String, JsonData> map) {
-            this.methodParameters = _mapPutAll(this.methodParameters, map);
+        public final Builder methodParameters(@Nullable KnnMethodParameters value) {
+            this.methodParameters = value;
             return this;
         }
 
         /**
          * API name: {@code method_parameters}
-         *
-         * <p>
-         * Adds an entry to <code>methodParameters</code>.
-         * </p>
          */
         @Nonnull
-        public final Builder methodParameters(String key, JsonData value) {
-            this.methodParameters = _mapPut(this.methodParameters, key, value);
-            return this;
+        public final Builder methodParameters(Function<KnnMethodParameters.Builder, ObjectBuilder<KnnMethodParameters>> fn) {
+            return methodParameters(fn.apply(new KnnMethodParameters.Builder()).build());
         }
 
         /**
@@ -499,9 +513,10 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
         setupQueryBaseDeserializer(op);
         op.add(Builder::expandNestedDocs, JsonpDeserializer.booleanDeserializer(), "expand_nested_docs");
         op.add(Builder::filter, Query._DESERIALIZER, "filter");
+        op.add(Builder::ignoreUnmapped, JsonpDeserializer.booleanDeserializer(), "ignore_unmapped");
         op.add(Builder::k, JsonpDeserializer.integerDeserializer(), "k");
         op.add(Builder::maxDistance, JsonpDeserializer.floatDeserializer(), "max_distance");
-        op.add(Builder::methodParameters, JsonpDeserializer.stringMapDeserializer(JsonData._DESERIALIZER), "method_parameters");
+        op.add(Builder::methodParameters, KnnMethodParameters._DESERIALIZER, "method_parameters");
         op.add(Builder::minScore, JsonpDeserializer.floatDeserializer(), "min_score");
         op.add(Builder::rescore, KnnQueryRescore._DESERIALIZER, "rescore");
         op.add(Builder::vector, JsonpDeserializer.arrayDeserializer(JsonpDeserializer.floatDeserializer()), "vector");
@@ -514,6 +529,7 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
         result = 31 * result + Objects.hashCode(this.expandNestedDocs);
         result = 31 * result + this.field.hashCode();
         result = 31 * result + Objects.hashCode(this.filter);
+        result = 31 * result + Objects.hashCode(this.ignoreUnmapped);
         result = 31 * result + Objects.hashCode(this.k);
         result = 31 * result + Objects.hashCode(this.maxDistance);
         result = 31 * result + Objects.hashCode(this.methodParameters);
@@ -534,6 +550,7 @@ public class KnnQuery extends QueryBase implements QueryVariant, ToCopyableBuild
         return Objects.equals(this.expandNestedDocs, other.expandNestedDocs)
             && this.field.equals(other.field)
             && Objects.equals(this.filter, other.filter)
+            && Objects.equals(this.ignoreUnmapped, other.ignoreUnmapped)
             && Objects.equals(this.k, other.k)
             && Objects.equals(this.maxDistance, other.maxDistance)
             && Objects.equals(this.methodParameters, other.methodParameters)

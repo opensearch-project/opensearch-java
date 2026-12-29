@@ -250,6 +250,13 @@ public class ProcessorBuilders {
     }
 
     /**
+     * Creates a builder for the {@link TerminateProcessor terminate} {@code Processor} variant.
+     */
+    public static TerminateProcessor.Builder terminate() {
+        return new TerminateProcessor.Builder();
+    }
+
+    /**
      * Creates a builder for the {@link TextChunkingProcessor text_chunking} {@code Processor} variant.
      */
     public static TextChunkingProcessor.Builder textChunking() {
@@ -282,6 +289,13 @@ public class ProcessorBuilders {
      */
     public static UppercaseProcessor.Builder uppercase() {
         return new UppercaseProcessor.Builder();
+    }
+
+    /**
+     * Creates a builder for the {@link UriPartsProcessor uri_parts} {@code Processor} variant.
+     */
+    public static UriPartsProcessor.Builder uriParts() {
+        return new UriPartsProcessor.Builder();
     }
 
     /**
