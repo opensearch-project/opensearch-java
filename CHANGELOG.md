@@ -15,6 +15,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Removed
 
 ### Fixed
+- Throw `JsonParsingException` instead of `StringIndexOutOfBoundsException` if the name of a suggestion has no type ([#2422](https://github.com/opensearch-project/opensearch-java/pull/2422))
 
 ### Security
 

@@ -33,10 +33,12 @@
 package org.opensearch.client.opensearch.model;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.json.stream.JsonParsingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import org.junit.Test;
+import org.opensearch.client.json.JsonData;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapperAttributes;
 import org.opensearch.client.opensearch._types.TotalHitsRelation;
@@ -70,6 +72,39 @@ public class TypedKeysTest extends ModelTestCase {
         assertEquals(1, resp.took());
         assertEquals(3.14, resp.aggregations().get("foo").avg().value(), 0.001);
 
+    }
+
+    @Test
+    public void testSuggestionRoundTrip() {
+        String json = "{\"took\":4,\"timed_out\":false,\"_shards\":{\"failed\":0,\"successful\":1,\"total\":1},\"hits\":{\"hits\":[]},"
+            + "\"suggest\":{\"term#correction\":[{\"length\":5,\"offset\":0,\"text\":\"talbe\","
+            + "\"options\":[{\"text\":\"table\",\"freq\":22,\"score\":0.8}]}]}}";
+        JsonpDeserializer<SearchResponse<JsonData>> deserializer = SearchResponse.createSearchResponseDeserializer(JsonData._DESERIALIZER);
+
+        String serialized = toJson(fromJson(json, deserializer));
+        assertTrue(serialized.contains("\"term#correction\""));
+        SearchResponse<JsonData> response = fromJson(serialized, deserializer);
+        assertEquals("table", response.suggest().get("correction").get(0).term().options().get(0).text());
+    }
+
+    @Test
+    public void testMissingTypedKey() {
+        JsonpDeserializer<SearchResponse<JsonData>> deserializer = SearchResponse.createSearchResponseDeserializer(JsonData._DESERIALIZER);
+        JsonParsingException aggregation = assertThrows(
+            JsonParsingException.class,
+            () -> fromJson("{\"aggregations\":{\"correction\":{\"value\":1}}}", deserializer)
+        );
+        JsonParsingException suggestion = assertThrows(
+            JsonParsingException.class,
+            () -> fromJson("{\"suggest\":{\"correction\":[]}}", deserializer)
+        );
+
+        assertEquals(
+            "Property name 'correction' is not in the 'type#name' format. Make sure the request has 'typed_keys' set.",
+            aggregation.getMessage()
+        );
+        assertEquals(aggregation.getMessage(), suggestion.getMessage());
+        assertNotNull(suggestion.getLocation());
     }
 
     @Test
