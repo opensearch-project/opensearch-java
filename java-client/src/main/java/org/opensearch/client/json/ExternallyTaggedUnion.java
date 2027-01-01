@@ -122,19 +122,23 @@ public class ExternallyTaggedUnion {
         }
 
         public void deserializeEntry(String key, JsonParser parser, JsonpMapper mapper, Map<String, Union> targetMap) {
-            int hashPos = key.indexOf('#');
-            if (hashPos == -1) {
-                throw new JsonParsingException(
-                    "Property name '" + key + "' is not in the 'type#name' format. Make sure the request has 'typed_keys' set.",
-                    parser.getLocation()
-                );
-            }
-
+            int hashPos = typedKeySeparator(key, parser);
             String type = key.substring(0, hashPos);
             String name = key.substring(hashPos + 1);
 
             targetMap.put(name, deserializer.deserialize(type, parser, mapper, parser.next()));
         }
+    }
+
+    private static int typedKeySeparator(String key, JsonParser parser) {
+        int hashPos = key.indexOf('#');
+        if (hashPos == -1) {
+            throw new JsonParsingException(
+                "Property name '" + key + "' is not in the 'type#name' format. Make sure the request has 'typed_keys' set.",
+                parser.getLocation()
+            );
+        }
+        return hashPos;
     }
 
     public static <T extends TaggedUnion<?, ?>> JsonpDeserializer<Map<String, List<T>>> arrayDeserializer(
@@ -147,8 +151,7 @@ public class ExternallyTaggedUnion {
                 JsonpUtils.expectEvent(parser, event, Event.KEY_NAME);
                 // Split key and type
                 key = parser.getString();
-                int hashPos = key.indexOf('#');
-
+                int hashPos = typedKeySeparator(key, parser);
                 String type = key.substring(0, hashPos);
                 String name = key.substring(hashPos + 1);
 
