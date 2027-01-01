@@ -37,16 +37,17 @@
 package org.opensearch.client.opensearch.nodes.info;
 
 import jakarta.json.stream.JsonGenerator;
+import java.util.Objects;
 import java.util.function.Function;
 import javax.annotation.Generated;
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import org.opensearch.client.json.JsonpDeserializable;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.ObjectBuilderDeserializer;
 import org.opensearch.client.json.ObjectDeserializer;
 import org.opensearch.client.json.PlainJsonSerializable;
-import org.opensearch.client.util.ApiTypeHelper;
 import org.opensearch.client.util.CopyableBuilder;
 import org.opensearch.client.util.ObjectBuilder;
 import org.opensearch.client.util.ObjectBuilderBase;
@@ -61,13 +62,13 @@ import org.opensearch.client.util.ToCopyableBuilder;
 @Generated("org.opensearch.client.codegen.CodeGenerator")
 public class NodeInfoAction implements PlainJsonSerializable, ToCopyableBuilder<NodeInfoAction.Builder, NodeInfoAction> {
 
-    @Nonnull
+    @Nullable
     private final String destructiveRequiresName;
 
     // ---------------------------------------------------------------------------------------------
 
     private NodeInfoAction(Builder builder) {
-        this.destructiveRequiresName = ApiTypeHelper.requireNonNull(builder.destructiveRequiresName, this, "destructiveRequiresName");
+        this.destructiveRequiresName = builder.destructiveRequiresName;
     }
 
     public static NodeInfoAction of(Function<NodeInfoAction.Builder, ObjectBuilder<NodeInfoAction>> fn) {
@@ -75,12 +76,12 @@ public class NodeInfoAction implements PlainJsonSerializable, ToCopyableBuilder<
     }
 
     /**
-     * Required - Whether destructive actions require explicit names.
+     * Whether destructive actions require explicit names.
      * <p>
      * API name: {@code destructive_requires_name}
      * </p>
      */
-    @Nonnull
+    @Nullable
     public final String destructiveRequiresName() {
         return this.destructiveRequiresName;
     }
@@ -96,8 +97,10 @@ public class NodeInfoAction implements PlainJsonSerializable, ToCopyableBuilder<
     }
 
     protected void serializeInternal(JsonGenerator generator, JsonpMapper mapper) {
-        generator.writeKey("destructive_requires_name");
-        generator.write(this.destructiveRequiresName);
+        if (this.destructiveRequiresName != null) {
+            generator.writeKey("destructive_requires_name");
+            generator.write(this.destructiveRequiresName);
+        }
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -117,6 +120,7 @@ public class NodeInfoAction implements PlainJsonSerializable, ToCopyableBuilder<
      * Builder for {@link NodeInfoAction}.
      */
     public static class Builder extends ObjectBuilderBase implements CopyableBuilder<Builder, NodeInfoAction> {
+        @Nullable
         private String destructiveRequiresName;
 
         public Builder() {}
@@ -136,13 +140,13 @@ public class NodeInfoAction implements PlainJsonSerializable, ToCopyableBuilder<
         }
 
         /**
-         * Required - Whether destructive actions require explicit names.
+         * Whether destructive actions require explicit names.
          * <p>
          * API name: {@code destructive_requires_name}
          * </p>
          */
         @Nonnull
-        public final Builder destructiveRequiresName(String value) {
+        public final Builder destructiveRequiresName(@Nullable String value) {
             this.destructiveRequiresName = value;
             return this;
         }
@@ -178,7 +182,7 @@ public class NodeInfoAction implements PlainJsonSerializable, ToCopyableBuilder<
     @Override
     public int hashCode() {
         int result = 17;
-        result = 31 * result + this.destructiveRequiresName.hashCode();
+        result = 31 * result + Objects.hashCode(this.destructiveRequiresName);
         return result;
     }
 
@@ -187,6 +191,6 @@ public class NodeInfoAction implements PlainJsonSerializable, ToCopyableBuilder<
         if (this == o) return true;
         if (o == null || this.getClass() != o.getClass()) return false;
         NodeInfoAction other = (NodeInfoAction) o;
-        return this.destructiveRequiresName.equals(other.destructiveRequiresName);
+        return Objects.equals(this.destructiveRequiresName, other.destructiveRequiresName);
     }
 }

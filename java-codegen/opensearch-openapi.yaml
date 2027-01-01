@@ -73127,8 +73127,6 @@ components:
         destructive_requires_name:
           type: string
           description: Whether destructive actions require explicit names.
-      required:
-        - destructive_requires_name
     nodes.info___NodeInfoAggregation:
       description: The aggregation configuration.
       type: object

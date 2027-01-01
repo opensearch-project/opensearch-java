@@ -15,6 +15,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Removed
 
 ### Fixed
+- Make `NodeInfoAction.destructiveRequiresName` optional so `nodes.info` responses that contain other `action.*` settings without `action.destructive_requires_name` can be deserialized ([#894](https://github.com/opensearch-project/opensearch-java/issues/894))
 
 ### Security
 
